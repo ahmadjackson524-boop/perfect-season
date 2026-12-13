@@ -89,7 +89,7 @@ header p{margin:0;color:#b9b4ac;font-size:14px;flex:1 1 220px}
 <section id="modes"><div class="wrap mb">
  <div class="mrow" id="modeRow" role="group" aria-label="Game mode"><button data-m="classic" class="on">Classic</button><button data-m="hard">Hard mode<small>PRO</small></button><button data-m="team">One franchise<small>PRO</small></button></div>
  <select id="teamSel" hidden aria-label="Pick your franchise"></select>
- <div id="proBox" hidden><b>Unlock Perfect Season Pro</b><p>$2.99 a month. Hard mode, one-franchise mode, and every new sport and feature as it's added. Test mode: use card 4242 4242 4242 4242.</p><a href="https://buy.stripe.com/test_6oU5kFgl19iPebTeGL28800" target="_blank" rel="noopener">Get Pro</a><button class="x" id="proX">Not now</button></div>
+ <div id="proBox" hidden><b>Unlock Perfect Season Pro</b><p>$2.99 a month. Hard mode, one-franchise mode, baseball, hockey, and every new feature. Saved to your account, so it works on all your devices. Test mode: use card 4242 4242 4242 4242.</p><a href="https://buy.stripe.com/test_6oU5kFgl19iPebTeGL28800" target="_blank" rel="noopener">Get Pro</a><button class="x" id="proX">Not now</button></div>
 </div></section>
 <div class="wrap"><div id="h2hBar" hidden style="margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--or);color:#111;font-weight:800"></div></div>
 <section id="draft"><div class="wrap">
@@ -345,6 +345,7 @@ addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.da
  if(d.t==='h2hEnd'){H2H=null;$('h2hBar').hidden=true;$('simBtn').textContent=SIMTXT}
  if(d.t==='posted'){$('postMsg').textContent=d.msg;$('postBtn').disabled=!!d.ok}
 });
+{const a=document.querySelector('#proBox a'),LINK=a.href.split('?')[0];a.onclick=e=>{let uid=null;try{uid=localStorage.getItem('pss-uid')}catch(_){}if(!uid){e.preventDefault();note('Sign in on the Online tab first, so Pro is saved to your account.');if(window.parent!==window)parent.postMessage({pss:1,t:'goOnline'},location.origin);return}a.href=LINK+'?client_reference_id='+encodeURIComponent(uid)}}
 reset();
 }
 </script>

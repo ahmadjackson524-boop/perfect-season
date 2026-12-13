@@ -99,7 +99,7 @@ td.r,th.r{text-align:right}
     <p class="msg">Usernames are 3 to 20 letters, numbers or underscores. No email needed.</p>
    </div>
    <div id="signedIn" hidden>
-    <div class="row"><span>Signed in as <b id="meName"></b></span><button class="btn ghost" id="signOut" style="margin-left:auto">Sign out</button></div>
+    <div class="row"><span>Signed in as <b id="meName"></b> <b id="proTag" hidden style="background:var(--acc);color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;margin-left:4px">PRO</b></span><button class="btn ghost" id="signOut" style="margin-left:auto">Sign out</button></div>
    </div>
    <p class="msg" id="acctMsg" role="status"></p>
   </div>
@@ -156,7 +156,7 @@ if(isIOS&&!standalone){let seen=false;try{seen=localStorage.getItem('pss-ios')}c
 $('iosX').onclick=()=>{$('ios').style.display='none';try{localStorage.setItem('pss-ios','1')}catch(e){}};
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 const toast=t=>{const d=document.createElement('div');d.textContent=t;d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;top:calc(70px + env(safe-area-inset-top));background:#fff;color:#111;border-radius:12px;padding:12px 14px;font-weight:800;z-index:9;box-shadow:0 8px 30px rgba(0,0,0,.4)';document.body.append(d);setTimeout(()=>d.remove(),5000)};
-const qs=new URLSearchParams(location.search);if(qs.get('pro')==='1'){try{localStorage.setItem('pss-pro','1')}catch(e){}history.replaceState(null,'',location.pathname);toast('Pro unlocked. Hard mode and one-franchise mode are yours.')}
+const qs=new URLSearchParams(location.search);const PAID=qs.get('pro')==='1';if(PAID){history.replaceState(null,'',location.pathname);toast('Payment received. Unlocking Pro on your account…')}
 
 /* ---------- online ---------- */
 const SB_URL='https://dxrzbmzgtircnfmknajq.supabase.co',SB_KEY='sb_publishable_uEzoUvtFOU19B9TW6JwDHw_IRGUf7yW';
@@ -176,7 +176,8 @@ async function loadMe(){
  if(!me){const u=session.user.user_metadata&&session.user.user_metadata.username;if(u){const r=await sb.from('profiles').insert({id:session.user.id,username:u}).select().single();me=r.data||null}}
  drawAcct();
 }
-function drawAcct(){$('signedOut').hidden=!!me;$('signedIn').hidden=!me;if(me)$('meName').textContent=me.username}
+function syncPro(){try{if(me){localStorage.setItem('pss-uid',me.id);me.pro?localStorage.setItem('pss-pro','1'):localStorage.removeItem('pss-pro')}else{localStorage.removeItem('pss-uid');localStorage.removeItem('pss-pro')}}catch(e){}}
+function drawAcct(){syncPro();$('signedOut').hidden=!!me;$('signedIn').hidden=!me;if(me){$('meName').textContent=me.username;$('proTag').hidden=!me.pro}}
 async function auth(create){
  if(!sb)return offline();
  const u=$('uName').value.trim(),p=$('uPass').value;
@@ -223,6 +224,7 @@ addEventListener('message',async e=>{
   reply(d.sport,{t:'posted',ok:!error,msg:error?'Could not post. Try again.':'Posted to the leaderboard.'});
   if(!error){lbS=d.sport;lbM=d.mode}
  }
+ if(d.t==='goOnline'){show('online');setMsg('acctMsg','Sign in or create an account first, so Pro is saved to your account.',1);$('uName').focus();return}
  if(d.t==='lineup'){
   if(!room||room.code!==d.code)return;
   await patchState(me.id===room.host?'host_team':'guest_team',{net:d.net,roster:d.roster});
@@ -312,6 +314,7 @@ async function drawRoom(){
 
 (async()=>{
  await loadMe();
+ if(PAID&&sb){let n=0;const iv=setInterval(async()=>{n++;await loadMe();if(me&&me.pro){clearInterval(iv);toast('Pro unlocked on your account. Enjoy!')}else if(n>=20){clearInterval(iv);toast(me?'Still waiting on the payment. Reopen the app in a minute.':'Sign in on the Online tab to finish unlocking Pro.')}},3000)}
  if(sb){sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){me=null;drawAcct()}});
   let code=null;try{code=localStorage.getItem('pss-room')}catch(e){}
   if(code&&me){const{data}=await sb.from('rooms').select('*').eq('code',code).maybeSingle();if(data&&(data.host===me.id||data.guest===me.id))enter(data)}}
