@@ -44,6 +44,7 @@ nav button[data-g=online]{flex:1.6}
 .view[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="ads.js" defer></script>
 </head>
 <body>
 <nav>
@@ -136,7 +137,8 @@ td.r,th.r{text-align:right}
    <div id="lb"><p class="msg">Loading…</p></div>
    <p class="msg">Finish a season, then tap "Post to leaderboard" under your results. Each player's best season counts.</p>
   </div>
-  <p class="msg" style="text-align:center"><a href="terms.html" style="color:var(--ink)">Terms and privacy</a></p>
+  <div class="adslot" hidden style="margin:18px 0;min-height:90px;text-align:center"><small style="display:block;color:var(--mute);font-size:13px">Advertisement</small></div>
+  <p class="msg" style="text-align:center"><a href="how-to-play.html" style="color:var(--ink)">How to play</a> · <a href="terms.html" style="color:var(--ink)">Terms and privacy</a></p>
  </div>
 </div>
 
@@ -149,7 +151,7 @@ const VIEWS=['nba','nfl','mlb','nhl','online'];
 const show=g=>{
  for(const b of document.querySelectorAll('nav button[data-g]')){const on=b.dataset.g===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
  for(const v of VIEWS){$(v).hidden=v!==g}
- const f=$(g);if(f.tagName==='IFRAME'&&!f.getAttribute('src'))f.src=g+'.html?v=9';
+ const f=$(g);if(f.tagName==='IFRAME'&&!f.getAttribute('src'))f.src=g+'.html?v=10';
  if(g==='online')loadBoard();
  try{localStorage.setItem('pss-game',g)}catch(e){}
 };
