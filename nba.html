@@ -91,6 +91,7 @@ header p{margin:0;color:#b9b4ac;font-size:14px;flex:1 1 220px}
  <select id="teamSel" hidden aria-label="Pick your franchise"></select>
  <div id="proBox" hidden><b>Unlock Perfect Season Pro</b><p>$2.99 a month. Hard mode, one-franchise mode, and every new sport and feature as it's added. Test mode: use card 4242 4242 4242 4242.</p><a href="https://buy.stripe.com/test_6oU5kFgl19iPebTeGL28800" target="_blank" rel="noopener">Get Pro</a><button class="x" id="proX">Not now</button></div>
 </div></section>
+<div class="wrap"><div id="h2hBar" hidden style="margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--or);color:#111;font-weight:800"></div></div>
 <section id="draft"><div class="wrap">
  <div class="card">
   <div class="row" style="justify-content:space-between"><span class="round" id="roundLbl">Round 1 of 5</span><span class="round" id="rrLbl">2 re-spins left</span></div>
@@ -162,6 +163,7 @@ h3{font-size:20px;margin:26px 0 8px}
    <h3>Playoffs</h3>
    <div class="row"><button class="go" id="poBtn">Play the playoffs</button></div>
    <div class="po" id="po"></div>
+   <div class="row" style="margin-top:14px" id="postRow"><button class="go" id="postBtn">Post to leaderboard</button><span id="postMsg" style="color:var(--mute);font-weight:600"></span></div>
    <div class="row" style="margin-top:22px"><button class="go" id="againBtn">Draft a new team</button><button class="ghost" id="copyBtn">Copy result</button><button class="ghost" id="resimBtn">Re-simulate same five</button></div>
   </div>
  </div>
@@ -324,13 +326,25 @@ function step(){const g=SEA.games[SEA.shown++];g.W?(SEA.w++,SEA.streak++):(SEA.l
 function run(){clearTimeout(timer);if(SEA.shown>=82){finish();return}if(speed===0){while(SEA.shown<82)step();finish();return}step();timer=setTimeout(run,speed)}
 $('speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.s;[...$('speed').children].forEach(x=>x.classList.toggle('on',x===b));if(SEA&&SEA.shown<82)run()};
 function verdict(w){return w===82?['82–0. PERFECT.','You did it. Undefeated, start to finish.']:w>=75?['All-time juggernaut','One of the greatest regular seasons ever simulated.']:w>=65?['Title favorite','Dominant, but a few nights got away.']:w>=55?['Contender','Good enough to scare anyone in April.']:w>=45?['Playoff team','Solid, not special.']:w>=35?['Play-in bubble','The fit never quite came together.']:['Lottery bound','Time to tank and draft again.']}
-function finish(){const s=SEA;$('after').style.display='block';const[v,sub]=verdict(s.w);$('verdict').textContent=v;$('vsub').textContent=sub;const ppg=s.games.reduce((a,g)=>a+g.us,0)/82,opp=s.games.reduce((a,g)=>a+g.them,0)/82;const leagueW=s.league.map(o=>Math.round(cl(41+o.net*2.6+rn()*3,15,66)));const rank=1+leagueW.filter(w=>w>s.w).length;$('kpis').innerHTML=[[`${s.w}–${s.l}`,'Record'],[ppg.toFixed(1),'Points per game'],[opp.toFixed(1),'Allowed per game'],[(ppg-opp>0?'+':'')+(ppg-opp).toFixed(1),'Point differential'],[s.best,'Longest win streak'],['#'+rank,'League standing']].map(([b,l])=>`<div class="kpi"><b>${b}</b><small>${l}</small></div>`).join('');const avg=s.tot.map(t=>Object.fromEntries(Object.entries(t).map(([k,v])=>[k,v/82])));const keys=['pts','reb','ast','stl','blk'];const mx=Object.fromEntries(keys.map(k=>[k,Math.max(...avg.map(a=>a[k]))]));$('stats').innerHTML=`<thead><tr><th>Player</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th></tr></thead><tbody>${s.ps.map((p,i)=>`<tr><td>${esc(p.name)}<small>${SLOTS[i]} · ${esc(p.team)} ${esc(p.dec)}</small></td>${keys.map(k=>`<td class="${avg[i][k]===mx[k]?'best':''}">${avg[i][k].toFixed(1)}</td>`).join('')}</tr>`).join('')}</tbody>`;s.avg=avg;s.rank=rank;$('after').scrollIntoView({behavior:'smooth',block:'start'})}
+function finish(){$('postBtn').disabled=false;$('postMsg').textContent='';const s=SEA;$('after').style.display='block';const[v,sub]=verdict(s.w);$('verdict').textContent=v;$('vsub').textContent=sub;const ppg=s.games.reduce((a,g)=>a+g.us,0)/82,opp=s.games.reduce((a,g)=>a+g.them,0)/82;const leagueW=s.league.map(o=>Math.round(cl(41+o.net*2.6+rn()*3,15,66)));const rank=1+leagueW.filter(w=>w>s.w).length;$('kpis').innerHTML=[[`${s.w}–${s.l}`,'Record'],[ppg.toFixed(1),'Points per game'],[opp.toFixed(1),'Allowed per game'],[(ppg-opp>0?'+':'')+(ppg-opp).toFixed(1),'Point differential'],[s.best,'Longest win streak'],['#'+rank,'League standing']].map(([b,l])=>`<div class="kpi"><b>${b}</b><small>${l}</small></div>`).join('');const avg=s.tot.map(t=>Object.fromEntries(Object.entries(t).map(([k,v])=>[k,v/82])));const keys=['pts','reb','ast','stl','blk'];const mx=Object.fromEntries(keys.map(k=>[k,Math.max(...avg.map(a=>a[k]))]));$('stats').innerHTML=`<thead><tr><th>Player</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th></tr></thead><tbody>${s.ps.map((p,i)=>`<tr><td>${esc(p.name)}<small>${SLOTS[i]} · ${esc(p.team)} ${esc(p.dec)}</small></td>${keys.map(k=>`<td class="${avg[i][k]===mx[k]?'best':''}">${avg[i][k].toFixed(1)}</td>`).join('')}</tr>`).join('')}</tbody>`;s.avg=avg;s.rank=rank;$('after').scrollIntoView({behavior:'smooth',block:'start'})}
 function playoffs(){const s=SEA;const seeds=[...s.league].sort((a,b)=>b.net-a.net);const opps=[seeds[7],seeds[3],seeds[1],seeds[0]];const names=['First round','Conference semis','Conference finals','NBA Finals'];const out=[];let alive=true;for(let r=0;r<4&&alive;r++){const o=opps[r];let a=0,b=0;const hc=s.rank<=2?[1,1,0,0,1,0,1]:[0,0,1,1,0,1,0];let gi=0;while(a<4&&b<4){const home=hc[gi++]===1;const m=s.net-(o.net+1.5)+(home?2:-2)+rn()*10.5;m>0?a++:b++}out.push({round:names[r],opp:o.n,a,b});if(b===4)alive=false}s.po={out,champ:alive};$('po').innerHTML=out.map(x=>`<div class="ser ${x.a===4?'win':'loss'}"><span>${x.round}<br><small style="color:var(--mute)">vs ${esc(x.opp)}</small></span><b>${x.a===4?'Won':'Lost'} ${x.a}–${x.b}</b></div>`).join('')+`<div class="verdict big" style="margin-top:8px">${alive?'Champions':'Season over'}</div>`;$('poBtn').disabled=true}
 $('poBtn').onclick=playoffs;
-$('simBtn').onclick=startSeason;
+
 $('resimBtn').onclick=startSeason;
 $('againBtn').onclick=()=>{clearTimeout(timer);$('season').style.display='none';$('draft').style.display='';reset();scrollTo({top:0})};
 $('copyBtn').onclick=async()=>{const s=SEA;const t=`82-0 SIM${MODE!=='classic'?' ('+MODE+' mode)':''}: ${s.w}-${s.l}\n`+s.ps.map((p,i)=>`${SLOTS[i]} ${p.name} (${p.team} ${p.dec}) ${s.avg[i].pts.toFixed(1)}/${s.avg[i].reb.toFixed(1)}/${s.avg[i].ast.toFixed(1)}`).join('\n')+(s.po?`\nPlayoffs: ${s.po.champ?'Champions':'Out in the '+s.po.out[s.po.out.length-1].round}`:'');try{await navigator.clipboard.writeText(t);$('copyBtn').textContent='Copied'}catch(e){$('copyBtn').textContent='Copy blocked'}setTimeout(()=>$('copyBtn').textContent='Copy result',1500)};
+const SPORT='nba',SIMTXT=$('simBtn').textContent,EMBED=window.parent!==window;
+let H2H=null;
+if(!EMBED)$('postRow').style.display='none';
+const roster=()=>SLOTS.map(s=>{const p=(SEA&&SEA.L?SEA.L[s]:null)||(SEA&&SEA.ps?SEA.ps[SLOTS.indexOf(s)]:null)||S.lineup[s];return p?{slot:s,name:p.name,team:p.team,dec:p.dec}:null}).filter(Boolean);
+const up=m=>{if(EMBED)parent.postMessage(Object.assign({pss:1,sport:SPORT},m),location.origin)};
+$('simBtn').onclick=()=>{if(H2H){const r=SLOTS.map(s=>({slot:s,name:S.lineup[s].name,team:S.lineup[s].team,dec:S.lineup[s].dec}));up({t:'lineup',code:H2H,net:+(teamNet({...S.lineup}).net).toFixed(2),roster:r});note('Locked in. Your matchup result is on the Online tab.');return}startSeason()};
+$('postBtn').onclick=()=>{if(!SEA)return;$('postBtn').disabled=true;$('postMsg').textContent='Posting…';up({t:'season',mode:MODE,wins:SEA.w,losses:SEA.l,champion:!!(SEA.po&&SEA.po.champ),roster:roster()})};
+addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(!d.pss)return;
+ if(d.t==='h2h'){H2H=d.code;if(MODE!=='classic')setMode('classic');else reset();$('season').style.display='none';$('draft').style.display='';$('h2hBar').hidden=false;$('h2hBar').textContent=`Head-to-head draft for room ${d.code}. Build your team, then tap "Lock in for the matchup".`;$('simBtn').textContent='Lock in for the matchup';scrollTo({top:0})}
+ if(d.t==='h2hEnd'){H2H=null;$('h2hBar').hidden=true;$('simBtn').textContent=SIMTXT}
+ if(d.t==='posted'){$('postMsg').textContent=d.msg;$('postBtn').disabled=!!d.ok}
+});
 reset();
 }
 </script>
