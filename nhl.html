@@ -93,7 +93,7 @@ header p{margin:0;color:#aab3ab;font-size:14px;flex:1 1 220px}
 <section id="modes"><div class="wrap mb">
  <div class="mrow" id="modeRow" role="group" aria-label="Game mode"><button data-m="classic" class="on">Classic</button><button data-m="hard">Hard mode<small>PRO</small></button><button data-m="team">One franchise<small>PRO</small></button></div>
  <select id="teamSel" hidden aria-label="Pick your franchise"></select>
- <div id="proBox" hidden><b>Unlock Perfect Season Pro</b><p>$2.99 a month. Hard mode, one-franchise mode, baseball, hockey, and every new feature. Saved to your account, so it works on all your devices. Test mode: use card 4242 4242 4242 4242.</p><a href="https://buy.stripe.com/test_6oU5kFgl19iPebTeGL28800" target="_blank" rel="noopener">Get Pro</a><button class="x" id="proX">Not now</button></div>
+ <div id="proBox" hidden><b>Unlock Perfect Season Pro</b><p>$2.99 a month. Hard mode, one-franchise mode, baseball, hockey, and every new feature. Saved to your account, so it works on all your devices. Renews monthly, cancel any time. <a href="terms.html" target="_top" style="color:inherit">Terms</a>. Test mode: use card 4242 4242 4242 4242.</p><a href="https://buy.stripe.com/test_6oU5kFgl19iPebTeGL28800" target="_blank" rel="noopener">Get Pro</a><button class="x" id="proX">Not now</button></div>
 </div></section>
 <div class="wrap"><div id="h2hBar" hidden style="margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--py);color:#111;font-weight:800"></div></div>
 <section id="draft"><div class="wrap">
@@ -198,9 +198,17 @@ const RAW={"Canadiens|1950s":"Jean Beliveau:C:95:47:41:20;Maurice Richard:RW:95:
 "Kings|2010s":"Anze Kopitar:C:90:35:57:20;Jeff Carter:C/RW:84:33:33:10;Marian Gaborik:RW:82:22:25:10;Dustin Brown:RW:80:28:29:15;Drew Doughty:D:90:16:44:20;Jake Muzzin:D:76:10:30:15;Jonathan Quick:G:88:40:195:929",
 "Lightning|2020s":"Nikita Kucherov:RW:97:44:100:10;Steven Stamkos:C:90:42:56:5;Brayden Point:C:88:51:44:10;Ondrej Palat:LW:80:18:31:10;Victor Hedman:D:91:15:60:20;Mikhail Sergachev:D:80:10:40:15;Andrei Vasilevskiy:G:95:39:221:916",
 "Oilers|2020s":"Connor McDavid:C:100:64:89:22;Leon Draisaitl:C/LW:96:52:76:10;Zach Hyman:LW/RW:84:54:23:15;Ryan Nugent-Hopkins:C/LW:84:37:67:10;Evan Bouchard:D:86:18:64:10;Darnell Nurse:D:78:12:31:20;Stuart Skinner:G:78:36:262:905",
-"Maple Leafs|2020s":"Auston Matthews:C:96:69:38:20;Mitch Marner:RW:90:30:69:20;William Nylander:RW:87:40:58:10;John Tavares:C:84:36:44:10;Morgan Rielly:D:82:10:58:15;TJ Brodie:D:76:3:23:20;Ilya Samsonov:G:78:27:233:919"
+"Maple Leafs|2020s":"Auston Matthews:C:96:69:38:20;Mitch Marner:RW:90:30:69:20;William Nylander:RW:87:40:58:10;John Tavares:C:84:36:44:10;Morgan Rielly:D:82:10:58:15;TJ Brodie:D:76:3:23:20;Ilya Samsonov:G:78:27:233:919",
+"Red Wings|1950s":"Gordie Howe:RW:99:49:46:30;Ted Lindsay:LW:90:33:55:25;Alex Delvecchio:C:84:25:51:15;Red Kelly:D:92:19:30:25;Marcel Pronovost:D:80:7:25:15;Terry Sawchuk:G:96:44:190:925",
+"Maple Leafs|1960s":"Frank Mahovlich:LW:90:48:36:20;Dave Keon:C:88:28:32:20;George Armstrong:RW:80:21:28:15;Tim Horton:D:88:11:29:20;Allan Stanley:D:78:4:22:15;Johnny Bower:G:88:34:211:920",
+"Sabres|1970s":"Gilbert Perreault:C:90:44:62:30;Rick Martin:LW:86:52:43:30;Rene Robert:RW:84:40:60:30;Jim Schoenfeld:D:76:6:30:20;Jerry Korab:D:76:12:30:15;Don Edwards:G:82:38:264:900",
+"Kings|1980s":"Marcel Dionne:C:94:59:76:30;Bernie Nicholls:C:88:70:80:10;Charlie Simmer:LW:86:56:49:20;Dave Taylor:RW:86:47:65:20;Larry Murphy:D:80:16:60:10;Mark Hardy:D:72:6:30:5;Rogie Vachon:G:84:30:330:890",
+"Flames|1980s":"Lanny McDonald:RW:86:66:32:30;Joe Mullen:RW:86:51:59:40;Doug Gilmour:C:86:26:59:20;Hakan Loob:RW/LW:84:50:56:40;Al MacInnis:D:90:28:58:30;Gary Suter:D:80:18:68:20;Mike Vernon:G:84:39:313:880",
+"Sharks|2000s":"Joe Thornton:C:92:29:96:30;Patrick Marleau:C/LW:86:44:42:10;Jonathan Cheechoo:RW:84:56:37:20;Dan Boyle:D:82:16:41:10;Marc-Edouard Vlasic:D:76:5:30:20;Evgeni Nabokov:G:86:46:214:910",
+"Panthers|2020s":"Aleksander Barkov:C:91:39:49:30;Matthew Tkachuk:LW/RW:90:40:69:20;Sam Reinhart:RW/C:88:57:37:30;Carter Verhaeghe:LW:80:42:31:20;Aaron Ekblad:D:82:15:30:15;Gustav Forsling:D:80:10:29:30;Sergei Bobrovsky:G:86:36:237:915",
+"Golden Knights|2020s":"Jack Eichel:C:88:28:40:15;Jonathan Marchessault:LW/RW:84:42:27:10;Mark Stone:RW:84:24:40:20;William Karlsson:C:80:25:31:20;Alex Pietrangelo:D:82:11:43:20;Shea Theodore:D:80:13:41:10;Adin Hill:G:80:23:271:910"
 };
-const COL={Canadiens:"#af1e2d",Blackhawks:"#cf0a2c",Bruins:"#111",Flyers:"#f74902",Islanders:"#00539b",Oilers:"#041e42",Penguins:"#111","Red Wings":"#ce1126",Avalanche:"#6f263d",Devils:"#ce1126",Rangers:"#0038a8",Stars:"#006847",Capitals:"#041e42",Kings:"#111",Lightning:"#002868","Maple Leafs":"#00205b"};
+const COL={Sabres:"#003087",Flames:"#c8102e",Sharks:"#006d75",Panthers:"#041e42","Golden Knights":"#333f48",Canadiens:"#af1e2d",Blackhawks:"#cf0a2c",Bruins:"#111",Flyers:"#f74902",Islanders:"#00539b",Oilers:"#041e42",Penguins:"#111","Red Wings":"#ce1126",Avalanche:"#6f263d",Devils:"#ce1126",Rangers:"#0038a8",Stars:"#006847",Capitals:"#041e42",Kings:"#111",Lightning:"#002868","Maple Leafs":"#00205b"};
 const DB=Object.entries(RAW).map(([k,v])=>{const[team,dec]=k.split('|');return{team,dec,players:v.split(';').map(s=>{const a=s.split(':');return{name:a[0],pos:a[1].split('/'),imp:+a[2],a:+a[3],b:+a[4],c:+a[5],team,dec}})}});
 const SLOTS=['C','LW','RW','D','D2','G'];
 const LBL={D2:'D'};
