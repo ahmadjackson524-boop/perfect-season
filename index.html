@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Perfect Season">
 <title>Perfect Season Sim</title>
-<meta name="claude:search" content="An installable app with two draft-and-simulate sports games: 82-0 basketball and 17-0 football, plus an Online tab. Spin a random franchise and decade, draft blind, simulate a season, post your record to a shared leaderboard, or draft head-to-head against a friend with a room code.">
+<meta name="claude:search" content="An installable app with four draft-and-simulate sports games: 82-0 basketball, 17-0 football, and Pro baseball and hockey, plus an Online tab. Spin a random franchise and decade, draft blind, simulate a season, post your record to a shared leaderboard, or draft head-to-head against a friend with a room code.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#0f1110;--panel:#191c1b;--line:#2a2e2c;--ink:#eef1ee;--mute:#9ba29d;--acc:#7c5cff}
@@ -24,10 +24,14 @@ nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-v
 nav button[data-g=nba].on{background:#ff6a1a;color:#111}
 nav button[data-g=nfl].on{background:#2f7d3f;color:#fff}
 nav button[data-g=online].on{background:var(--acc);color:#fff}
+nav button[data-g=mlb].on{background:#e8463a;color:#fff}
+nav button[data-g=nhl].on{background:#3fa7ff;color:#111}
 nav svg{width:22px;height:22px;flex:none}
-.long{display:none}@media(min-width:620px){.long{display:inline}}
+.lbl{display:none}@media(min-width:640px){.lbl{display:inline}}
+nav button[data-g=online] .lbl{display:inline}
+nav button[data-g=online]{flex:1.6}
 #inst[hidden]{display:none}
-#inst{flex:none;background:#fff;color:#111;padding:0 12px}
+
 #ios{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#fff;color:#111;border-radius:14px;padding:14px 16px;font-size:15px;display:none;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:5}
 #ios button{float:right;border:0;background:#111;color:#fff;border-radius:8px;min-height:36px;padding:0 12px;font:inherit;font-weight:800;margin-left:10px}
 .view{display:block;width:100%;height:calc(100% - 60px - env(safe-area-inset-top));border:0;background:#111}
@@ -37,14 +41,17 @@ nav svg{width:22px;height:22px;flex:none}
 </head>
 <body>
 <nav>
- <button data-g="nba" class="on" aria-pressed="true"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ff6a1a" stroke="#111" stroke-width="2"/><path d="M2 20h36M20 2v36M7 7c7 6 7 20 0 26M33 7c-7 6-7 20 0 26" fill="none" stroke="#111" stroke-width="2"/></svg>82-0<span class="long"> Basketball</span></button>
- <button data-g="nfl" aria-pressed="false"><svg viewBox="0 0 46 30" aria-hidden="true"><ellipse cx="23" cy="15" rx="21" ry="13" fill="#8a4b22" stroke="#111" stroke-width="2"/><path d="M14 15h18M17 12v6M21 12v6M25 12v6M29 12v6" stroke="#fff" stroke-width="2"/></svg>17-0<span class="long"> Football</span></button>
- <button data-g="online" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20" fill="none" stroke="currentColor" stroke-width="2"/></svg>Online</button>
- <button id="inst" hidden>Install</button>
+ <button data-g="nba" class="on" aria-pressed="true" aria-label="Basketball 82-0"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ff6a1a" stroke="#111" stroke-width="2"/><path d="M2 20h36M20 2v36M7 7c7 6 7 20 0 26M33 7c-7 6-7 20 0 26" fill="none" stroke="#111" stroke-width="2"/></svg><span class="lbl">Hoops</span></button>
+ <button data-g="nfl" aria-pressed="false" aria-label="Football 17-0"><svg viewBox="0 0 46 30" aria-hidden="true"><ellipse cx="23" cy="15" rx="21" ry="13" fill="#8a4b22" stroke="#111" stroke-width="2"/><path d="M14 15h18M17 12v6M21 12v6M25 12v6M29 12v6" stroke="#fff" stroke-width="2"/></svg><span class="lbl">Football</span></button>
+ <button data-g="mlb" aria-pressed="false" aria-label="Baseball 162-0"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#fff" stroke="#111" stroke-width="2"/><path d="M8 5c4 6 4 14 0 20M22 5c-4 6-4 14 0 20" fill="none" stroke="#e8463a" stroke-width="2"/></svg><span class="lbl">Baseball</span></button>
+ <button data-g="nhl" aria-pressed="false" aria-label="Hockey 82-0"><svg viewBox="0 0 34 20" aria-hidden="true"><ellipse cx="17" cy="12" rx="15" ry="6" fill="#9aa3ad"/><ellipse cx="17" cy="9" rx="15" ry="6" fill="#5b6570" stroke="#cfd6dc" stroke-width="2"/></svg><span class="lbl">Hockey</span></button>
+ <button data-g="online" aria-pressed="false" aria-label="Online"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M2 12h20M12 2c3 3 3 17 0 20M12 2c-3 3-3 17 0 20" fill="none" stroke="currentColor" stroke-width="2"/></svg><span class="lbl">Online</span></button>
 </nav>
 <div id="ios" role="status"><button id="iosX">Got it</button>To install: tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>.</div>
 <iframe class="view" id="nba" src="nba.html" title="82-0 basketball sim"></iframe>
 <iframe class="view" id="nfl" title="17-0 football sim" hidden></iframe>
+<iframe class="view" id="mlb" title="162-0 baseball sim" hidden></iframe>
+<iframe class="view" id="nhl" title="82-0 hockey sim" hidden></iframe>
 
 <style>
 #online{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(30px + env(safe-area-inset-bottom))}
@@ -82,7 +89,7 @@ td.r,th.r{text-align:right}
 </style>
 <div class="view" id="online" hidden>
  <div class="ow">
-  <div class="hero"><h1>Play online</h1><p>Sign in to post your records to the leaderboard and draft head-to-head against a friend.</p></div>
+  <div class="hero"><h1>Play online</h1><p>Sign in to post your records to the leaderboard and draft head-to-head against a friend.</p><button class="btn" id="inst" hidden style="background:#fff;color:#111;margin-top:10px">Install the app</button></div>
 
   <div class="card" id="acct">
    <h2>Your account</h2>
@@ -116,7 +123,7 @@ td.r,th.r{text-align:right}
 
   <div class="card">
    <h2>Leaderboard</h2>
-   <div class="seg" id="lbSport"><button data-v="nba" class="on">Basketball</button><button data-v="nfl">Football</button></div>
+   <div class="seg" id="lbSport"><button data-v="nba" class="on">Basketball</button><button data-v="nfl">Football</button><button data-v="mlb">Baseball</button><button data-v="nhl">Hockey</button></div>
    <div class="seg" id="lbMode"><button data-v="classic" class="on">Classic</button><button data-v="hard">Hard</button><button data-v="team">One franchise</button></div>
    <div id="lb"><p class="msg">Loading…</p></div>
    <p class="msg">Finish a season, then tap "Post to leaderboard" under your results. Each player's best season counts.</p>
@@ -129,7 +136,7 @@ td.r,th.r{text-align:right}
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const VIEWS=['nba','nfl','online'];
+const VIEWS=['nba','nfl','mlb','nhl','online'];
 const show=g=>{
  for(const b of document.querySelectorAll('nav button[data-g]')){const on=b.dataset.g===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
  for(const v of VIEWS){$(v).hidden=v!==g}
@@ -258,7 +265,7 @@ async function enter(r){
 }
 async function refresh(){if(!room)return;const{data}=await sb.from('rooms').select('*').eq('code',room.code).maybeSingle();if(data){room=data;drawRoom()}}
 function leave(silent){
- if(room)for(const s of['nba','nfl'])try{reply(s,{t:'h2hEnd'})}catch(e){}
+ if(room)for(const s of['nba','nfl'])try{if($(s).getAttribute('src'))reply(s,{t:'h2hEnd'})}catch(e){}
  room=null;clearInterval(poll);if(chan&&sb)sb.removeChannel(chan);chan=null;
  try{localStorage.removeItem('pss-room')}catch(e){}
  $('roomNone').hidden=false;$('roomBox').hidden=true;$('matchup').innerHTML='';if(!silent)setMsg('roomMsg','You left the room.');
@@ -299,7 +306,7 @@ async function drawRoom(){
   const side=(t,n,w)=>`<div class="side${w?' win':''}"><b>${esc(n)}${w?' wins':''}</b><small>${r.sport==='nba'?'Starting five':'Roster'}</small><ul>${t.roster.map(p=>`<li>${esc(p.slot)} ${esc(p.name)} <span style="color:var(--mute)">${esc(p.team)} ${esc(p.dec)}</span></li>`).join('')}</ul></div>`;
   const youWon=me&&((res.winner==='host'&&me.id===r.host)||(res.winner==='guest'&&me.id===r.guest));
   $('matchup').innerHTML=`<div class="big">${youWon?'You win':'You lose'} ${esc(res.sum)}</div><div class="games">${res.games.map((g,i)=>`<span class="${(g[0]>g[1])===(me&&me.id===r.host)?'w':'l'}">${r.sport==='nba'?'G'+(i+1)+' ':''}${esc(hn)} ${g[0]}–${g[1]}</span>`).join('')}</div><div class="vs">${side(st.host_team,hn,res.winner==='host')}${side(st.guest_team,gn,res.winner==='guest')}</div>`;
-  $('draftBtn').hidden=true;clearInterval(poll);for(const sp of['nba','nfl'])try{reply(sp,{t:'h2hEnd'})}catch(e){}
+  $('draftBtn').hidden=true;clearInterval(poll);for(const sp of['nba','nfl'])try{if($(sp).getAttribute('src'))reply(sp,{t:'h2hEnd'})}catch(e){}
  }else $('matchup').innerHTML='';
 }
 

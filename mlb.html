@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>162-0 Sim</title>
+<meta name="claude:search" content="A Pro baseball draft game in the style of 82-0: spin a random MLB franchise and decade, draft an ace, a closer and five hitters without seeing stats, swap players between spots, then watch a 162-game season and a run to the World Series. Grass green field with red stitch accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4ef,#0f1411);--panel:light-dark(#ffffff,#18201b);--ink:light-dark(#121512,#eef2ec);--mute:light-dark(#5a615b,#9aa59c);--line:light-dark(#dfe3da,#29332c);--turf:#2e7d32;--turf2:#276b2b;--py:#e8463a;--w:#1f9e52;--l:#e0393b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Teko,Impact,sans-serif;font-weight:600;line-height:1;margin:0;letter-spacing:.5px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 18px;font-weight:800}
+button:focus-visible{outline:3px solid var(--py);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#0d120f;color:#fff;border-bottom:6px solid var(--py)}
+header .wrap{display:flex;align-items:center;gap:14px;padding-block:12px;flex-wrap:wrap}
+header h1{font-size:46px}header h1 b{color:var(--py);font-weight:600}
+header p{margin:0;color:#aab3ab;font-size:14px;flex:1 1 220px}
+.fb{width:46px;height:30px;flex:none}
+</style>
+<header><div class="wrap">
+<svg class="fb" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#fff" stroke="#111" stroke-width="2"/><path d="M8 5c4 6 4 14 0 20M22 5c-4 6-4 14 0 20" fill="none" stroke="#e8463a" stroke-width="2"/></svg>
+<h1>162<b>–</b>0 SIM</h1>
+<p>Pro sport. Draft an ace, a closer and five bats, then play all 162.</p>
+</div></header>
+
+<style>
+#draft .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;padding-block:20px}
+@media(max-width:780px){#draft .wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.slot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.reel{background:#0d120f;color:#fff;border-radius:12px;padding:10px 12px;text-align:center;border:2px solid #29332c;overflow:hidden}
+.reel small{display:block;color:#8c968e;font-size:13px;font-weight:600}
+.reel .big{font-size:32px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reel.spin .big{animation:jit .1s linear infinite}
+@keyframes jit{50%{transform:translateY(3px);opacity:.6}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.go{background:var(--py);color:#111}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.round{font-weight:800;color:var(--mute);font-size:14px}
+.plist{display:grid;gap:8px;margin-top:14px}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:10px 14px;font-weight:600}
+.pl:hover:not(:disabled){border-color:var(--py)}
+.pl.sel{border-color:var(--py);background:color-mix(in srgb,var(--py) 14%,var(--bg))}
+.pos{display:flex;gap:4px;flex:none}
+.pos span{font-size:12px;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--line)}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+.note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--py) 16%,var(--panel));font-size:14px;font-weight:600;display:none}
+</style>
+<style>
+.field{background:var(--turf);background-image:repeating-linear-gradient(0deg,var(--turf) 0 38px,var(--turf2) 38px 76px);border-radius:16px;padding:14px;border:4px solid #fff;position:relative;overflow:hidden}
+.field::before,.field::after{content:"";position:absolute;left:0;right:0;height:22px;background:#1d4f28;color:#fff}
+.field::before{top:0}.field::after{bottom:0}
+.field h2{font-size:30px;color:#fff;margin:14px 0 10px;position:relative}
+.ls{display:grid;gap:8px;position:relative}
+.lsl{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.92);color:#121512;border-radius:12px;padding:6px 10px;min-height:54px;border:3px solid transparent;width:100%;text-align:left;font-weight:600}
+.lsl .tag{font-family:Teko,Impact,sans-serif;font-size:22px;width:52px;height:40px;display:grid;place-items:center;border-radius:8px;background:#0d120f;color:#fff;flex:none}
+.lsl .who{display:grid;line-height:1.2;flex:1}.lsl .who small{font-size:13px;color:#5a615b;font-weight:600}
+.lsl .empty{color:#6d756e;flex:1}
+.lsl .act{font-size:12px;font-weight:800;padding:3px 8px;border-radius:6px;background:var(--py);color:#111;flex:none}
+.lsl.can{border-color:var(--py);animation:pulse 1s ease-in-out infinite}
+.lsl.swap{border-color:#ffd23f}
+.lsl.moving{border-color:#3d8bff}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,106,19,.4)}}
+.fbtns{position:relative;margin:14px 0 22px}
+.fbtns .ghost{background:rgba(255,255,255,.85);color:#121512;border-color:#fff}
+</style>
+<style>
+#modes{padding-top:16px}
+.mb{display:grid;gap:10px}
+.mrow{display:flex;gap:6px;flex-wrap:wrap}
+.mrow button{background:var(--panel);color:var(--ink);border:2px solid var(--line);min-height:44px;padding:0 14px}
+.mrow button.on{background:var(--py);color:#111;border-color:var(--py)}
+.mrow small{font-size:11px;font-weight:800;margin-left:4px;padding:1px 5px;border-radius:5px;background:#111;color:#fff}
+.mrow button.on small{background:#fff;color:#111}
+#teamSel{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;max-width:320px}
+#proBox{background:var(--panel);border:2px solid var(--py);border-radius:14px;padding:14px}
+#proBox b{font-size:18px}#proBox p{margin:4px 0 10px;color:var(--mute);font-size:14px}
+#proBox a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--py);color:#111;font-weight:800;text-decoration:none}
+#proBox .x{background:transparent;color:var(--ink);border:2px solid var(--line);margin-left:6px}
+#proBox[hidden],#teamSel[hidden]{display:none}
+</style>
+<section id="modes"><div class="wrap mb">
+ <div class="mrow" id="modeRow" role="group" aria-label="Game mode"><button data-m="classic" class="on">Classic</button><button data-m="hard">Hard mode<small>PRO</small></button><button data-m="team">One franchise<small>PRO</small></button></div>
+ <select id="teamSel" hidden aria-label="Pick your franchise"></select>
+ <div id="proBox" hidden><b>Unlock Perfect Season Pro</b><p>$2.99 a month. Hard mode, one-franchise mode, and every new sport and feature as it's added. Test mode: use card 4242 4242 4242 4242.</p><a href="https://buy.stripe.com/test_6oU5kFgl19iPebTeGL28800" target="_blank" rel="noopener">Get Pro</a><button class="x" id="proX">Not now</button></div>
+</div></section>
+<div class="wrap"><div id="h2hBar" hidden style="margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--py);color:#111;font-weight:800"></div></div>
+<section id="draft"><div class="wrap">
+ <div class="card">
+  <div class="row" style="justify-content:space-between"><span class="round" id="roundLbl">Pick 1</span><span class="round" id="rrLbl">2 re-spins left</span></div>
+  <div class="slot">
+   <div class="reel" id="reelT"><small>Franchise</small><span class="big" id="rT">—</span></div>
+   <div class="reel" id="reelD"><small>Decade</small><span class="big" id="rD">—</span></div>
+  </div>
+  <div class="row"><button class="go" id="spinBtn">Spin</button><button class="ghost" id="rerollBtn" disabled>Re-spin</button></div>
+  <div class="plist" id="plist"></div>
+  <p class="hint" id="hint">Spin for a random team and decade, then pick one name. Highlighted spots are open. Yellow spots are taken, but you can swap: the player you bump slides to another open spot he can play, or gets released if there isn't one. Tap a player already on your roster to move him.</p>
+  <p class="note" id="note" role="status"></p>
+ </div>
+ <div class="field">
+  <h2>Your roster</h2>
+  <div class="ls" id="lineup"></div>
+  <div class="row fbtns"><button class="go" id="simBtn" disabled style="flex:1">Simulate the season</button><button class="ghost" id="resetBtn">Start over</button></div>
+ </div>
+</div></section>
+
+<style>
+#season{display:none;padding-bottom:40px}
+.score{background:#0d120f;color:#fff;padding:18px 0;border-bottom:6px solid var(--turf)}
+.score .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:600px){.score .wrap{grid-template-columns:minmax(0,1fr)}}
+.rec{font-family:Teko,Impact,sans-serif;font-weight:600;font-size:clamp(80px,20vw,140px);line-height:.85;color:var(--py)}
+.rec span{color:#fff}
+.tick .t1{font-weight:800;font-size:18px}.tick .t2{color:#aab3ab;font-size:15px}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ctl button{background:#253028;color:#fff;min-height:40px;padding:0 14px}
+.ctl button.on{background:var(--py);color:#111}
+.wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:18px 0}
+.g{border-radius:8px;background:var(--line);padding:6px 8px;font-size:13px;line-height:1.3;color:var(--mute);min-height:58px}
+.g b{display:block;font-size:15px}
+.g.W{background:var(--w);color:#fff}.g.L{background:var(--l);color:#fff}
+.verdict{font-size:clamp(40px,8vw,60px);margin:6px 0 4px}
+.sub{color:var(--mute);margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{font-family:Teko,Impact,sans-serif;font-weight:600;font-size:36px;display:block;line-height:1}
+.kpi small{color:var(--mute);font-size:13px;font-weight:600}
+.lines{display:grid;gap:8px}
+.ln{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ln .tag{font-family:Teko,Impact,sans-serif;font-size:22px;height:40px;display:grid;place-items:center;border-radius:8px;color:#fff}
+.ln small{color:var(--mute);font-size:13px;display:block}
+.ln .st{font-weight:800;font-variant-numeric:tabular-nums}
+.po{display:grid;gap:8px;margin-top:12px}
+.ser{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600}
+.ser.win{border-left-color:var(--w)}.ser.loss{border-left-color:var(--l)}
+.ser b{font-family:Teko,Impact,sans-serif;font-weight:600;font-size:26px}
+#after{display:none}
+h3{font-size:20px;margin:26px 0 8px}
+</style>
+<section id="season">
+ <div class="score"><div class="wrap">
+  <div class="rec" id="rec">0<span>–</span>0</div>
+  <div>
+   <div class="tick"><div class="t1" id="t1"></div><div class="t2" id="t2"></div></div>
+   <div class="ctl" id="speed"><button data-s="160">Normal</button><button data-s="40" class="on">Fast</button><button data-s="0">Skip to end</button></div>
+  </div>
+ </div></div>
+ <div class="wrap">
+  <style>.wk{grid-template-columns:repeat(auto-fill,minmax(18px,1fr));gap:3px}.wk .g{min-height:0;aspect-ratio:1;padding:0;border-radius:4px}</style><div class="wk" id="grid"></div>
+  <div id="after">
+   <div class="verdict big" id="verdict"></div>
+   <p class="sub" id="vsub"></p>
+   <div class="kpis" id="kpis"></div>
+   <h3>Simulated season stats</h3>
+   <div class="lines" id="stats"></div>
+   <h3>Playoffs</h3>
+   <div class="row"><button class="go" id="poBtn">Play the playoffs</button></div>
+   <div class="po" id="po"></div>
+   <div class="row" style="margin-top:14px" id="postRow"><button class="go" id="postBtn">Post to leaderboard</button><span id="postMsg" style="color:var(--mute);font-weight:600"></span></div>
+   <div class="row" style="margin-top:22px"><button class="go" id="againBtn">Draft a new team</button><button class="ghost" id="copyBtn">Copy result</button><button class="ghost" id="resimBtn">Re-simulate same roster</button></div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+/* Name:POS:impact:a:b:c — hitters a=AVG x1000 b=HR c=RBI · SP a=W b=ERA x100 c=K · RP a=SV b=ERA x100 c=K. Peak-season estimates, hidden from the player. */
+const RAW={"Yankees|1920s":"Babe Ruth:OF:99:378:60:164;Lou Gehrig:1B:97:373:47:175;Tony Lazzeri:2B:82:309:18:102;Earle Combs:OF:82:356:6:66;Bob Meusel:OF:80:337:24:138;Pat Collins:C:66:275:7:36;Waite Hoyt:SP:82:22:363:86;Herb Pennock:SP:84:19:300:88;Wilcy Moore:RP:76:13:228:75",
+"Yankees|1950s":"Mickey Mantle:OF:97:353:52:130;Yogi Berra:C:90:322:30:125;Joe DiMaggio:OF:88:301:32:122;Moose Skowron:1B:80:309:23:89;Gil McDougald:2B/SS/3B:79:311:14:80;Hank Bauer:OF:78:304:26:84;Whitey Ford:SP:88:25:290:209;Allie Reynolds:SP/RP:82:20:300:160;Ryne Duren:RP:74:20:202:96",
+"Yankees|1990s":"Derek Jeter:SS:88:349:24:102;Bernie Williams:OF:86:339:26:115;Paul O'Neill:OF:84:359:21:83;Tino Martinez:1B:83:296:44:141;Jorge Posada:C:82:287:28:86;Andy Pettitte:SP:84:21:287:162;David Cone:SP:84:20:282:222;Mariano Rivera:RP:96:45:191:52",
+"Yankees|2020s":"Aaron Judge:OF/DH:98:311:62:131;Juan Soto:OF/DH:95:288:41:109;Giancarlo Stanton:DH/OF:82:273:35:97;Gleyber Torres:2B:79:278:38:90;Anthony Rizzo:1B:78:224:32:75;Jose Trevino:C:70:248:11:43;Gerrit Cole:SP:91:15:263:222;Clay Holmes:RP:78:30:286:83",
+"Red Sox|1940s":"Ted Williams:OF:99:406:37:120;Bobby Doerr:2B:84:325:27:120;Vern Stephens:SS:83:290:39:159;Dom DiMaggio:OF:81:328:9:87;Johnny Pesky:SS/3B:80:335:3:62;Birdie Tebbetts:C:72:270:5:68;Tex Hughson:SP:82:22:226:113;Boo Ferriss:SP:80:25:325:106;Earl Johnson:RP:66:10:342:40",
+"Red Sox|2000s":"Manny Ramirez:OF/DH:93:349:45:130;David Ortiz:DH/1B:92:300:54:137;Nomar Garciaparra:SS:90:372:21:96;Dustin Pedroia:2B:85:326:17:83;Kevin Youkilis:1B/3B:83:312:29:115;Jason Varitek:C:78:296:22:85;Pedro Martinez:SP:99:23:207:313;Josh Beckett:SP:84:20:327:194;Jonathan Papelbon:RP:88:35:92:75",
+"Red Sox|2010s":"Mookie Betts:OF:95:346:32:80;J.D. Martinez:DH/OF:89:330:43:130;Rafael Devers:3B:84:311:32:115;Xander Bogaerts:SS:84:309:33:117;Andrew Benintendi:OF:76:290:16:87;Christian Vazquez:C:70:276:23:72;Chris Sale:SP:90:17:290:308;Craig Kimbrel:RP:88:42:174:126",
+"Dodgers|1960s":"Tommy Davis:OF:84:346:27:153;Frank Howard:OF:80:296:31:119;Maury Wills:SS:82:299:6:48;Willie Davis:OF:78:285:21:85;Jim Gilliam:2B/3B:76:282:4:43;John Roseboro:C:73:287:14:76;Sandy Koufax:SP:99:27:173:382;Don Drysdale:SP:88:25:263:251;Ron Perranoski:RP:79:21:167:75",
+"Dodgers|2010s":"Cody Bellinger:OF/1B:92:305:47:115;Matt Kemp:OF:88:324:39:126;Corey Seager:SS:84:308:26:72;Justin Turner:3B:82:322:21:71;Yasiel Puig:OF:79:319:19:42;Yasmani Grandal:C:78:247:24:68;Clayton Kershaw:SP:98:21:177:248;Kenley Jansen:RP:91:47:136:109",
+"Dodgers|2020s":"Shohei Ohtani:DH:99:310:54:130;Mookie Betts:OF/2B/SS:94:307:39:107;Freddie Freeman:1B:91:331:29:102;Trea Turner:SS:85:298:21:100;Will Smith:C:80:261:19:76;Yoshinobu Yamamoto:SP:85:7:300:105;Walker Buehler:SP:82:16:247:212;Clayton Kershaw:SP:86:13:228:137;Kenley Jansen:RP:80:38:216:86",
+"Giants|1960s":"Willie Mays:OF:99:317:52:112;Willie McCovey:1B:93:320:45:126;Orlando Cepeda:1B/OF:88:311:46:142;Felipe Alou:OF:78:316:25:98;Jim Davenport:3B:72:297:14:58;Tom Haller:C:72:261:27:67;Juan Marichal:SP:92:26:213:248;Gaylord Perry:SP:84:23:249:230;Stu Miller:RP:74:17:266:70",
+"Giants|2000s":"Barry Bonds:OF:100:328:73:137;Jeff Kent:2B:88:334:33:125;Rich Aurilia:SS:80:324:37:97;J.T. Snow:1B:72:276:15:80;Benito Santiago:C:72:278:16:74;Tim Lincecum:SP:90:18:262:265;Jason Schmidt:SP:86:17:234:251;Robb Nen:RP:85:45:220:81",
+"Cardinals|1940s":"Stan Musial:OF/1B:97:376:39:131;Enos Slaughter:OF:83:318:18:130;Walker Cooper:C:79:318:13:81;Whitey Kurowski:3B:78:310:27:104;Red Schoendienst:2B:80:303:4:62;Marty Marion:SS:78:280:6:63;Mort Cooper:SP:86:22:177:152;Harry Brecheen:SP:82:20:224:149;Ted Wilks:RP:72:8:217:50",
+"Cardinals|1960s":"Ken Boyer:3B:86:295:24:119;Orlando Cepeda:1B:86:325:25:111;Lou Brock:OF:86:299:21:65;Curt Flood:OF:80:335:5:70;Tim McCarver:C:78:295:14:69;Julian Javier:2B:74:281:14:64;Bob Gibson:SP:96:22:112:268;Steve Carlton:SP:82:17:217:210;Joe Hoerner:RP:72:17:147:42",
+"Cardinals|2000s":"Albert Pujols:1B:98:357:49:137;Jim Edmonds:OF:86:301:42:111;Scott Rolen:3B:86:314:34:124;Matt Holliday:OF:84:312:28:103;Edgar Renteria:SS:78:330:13:100;Yadier Molina:C:80:304:6:62;Chris Carpenter:SP:88:21:209:213;Adam Wainwright:SP:85:19:263:212;Jason Isringhausen:RP:80:47:228:65",
+"Reds|1970s":"Joe Morgan:2B:95:327:27:111;Johnny Bench:C:94:293:45:148;George Foster:OF:90:320:52:149;Pete Rose:OF/3B:88:338:16:51;Tony Perez:1B:86:317:40:129;Dave Concepcion:SS:79:281:16:84;Ken Griffey Sr.:OF:78:336:4:74;Don Gullett:SP:80:16:242:123;Rawly Eastwick:RP:78:26:208:61",
+"Athletics|1970s":"Reggie Jackson:OF:91:293:32:117;Sal Bando:3B:82:287:29:113;Gene Tenace:C/1B:79:274:29:87;Joe Rudi:OF:79:305:19:75;Bert Campaneris:SS:78:290:8:46;Catfish Hunter:SP:90:25:249:143;Vida Blue:SP:88:24:182:301;Rollie Fingers:RP:86:24:225:113",
+"Athletics|1980s":"Rickey Henderson:OF:92:325:28:74;Jose Canseco:OF:90:307:42:124;Mark McGwire:1B:91:289:49:118;Carney Lansford:3B:78:336:8:52;Terry Steinbach:C:74:275:16:66;Walt Weiss:SS:70:250:3:39;Dave Stewart:SP:85:22:274:155;Dennis Eckersley:RP:94:51:91:73",
+"Braves|1990s":"Chipper Jones:3B:93:319:45:110;Andruw Jones:OF:88:303:36:104;Fred McGriff:1B:86:318:34:94;Javy Lopez:C:82:328:34:106;Ryan Klesko:OF/1B:80:291:34:93;Jeff Blauser:SS:76:308:17:70;Greg Maddux:SP:99:19:163:181;John Smoltz:SP/RP:91:24:294:276;Tom Glavine:SP:90:22:276:157;Mark Wohlers:RP:78:39:218:100",
+"Braves|2020s":"Ronald Acuna Jr.:OF:97:337:41:106;Matt Olson:1B:89:283:54:139;Austin Riley:3B:86:281:38:93;Ozzie Albies:2B:84:280:33:109;Sean Murphy:C:81:251:21:68;Chris Sale:SP:92:18:238:225;Spencer Strider:SP:89:20:386:281;Raisel Iglesias:RP:82:34:175:68",
+"Mariners|1990s":"Ken Griffey Jr.:OF:97:304:56:147;Alex Rodriguez:SS:95:358:36:123;Edgar Martinez:DH/3B:92:356:29:113;Jay Buhner:OF:80:271:44:138;Tino Martinez:1B:78:293:31:111;Dan Wilson:C:72:278:15:74;Randy Johnson:SP:96:20:228:291;Norm Charlton:RP:72:14:236:58",
+"Astros|2010s":"Jose Altuve:2B:93:346:24:81;Alex Bregman:3B:91:296:41:112;Yordan Alvarez:DH/OF:90:313:27:78;George Springer:OF:86:292:39:96;Carlos Correa:SS:85:315:24:96;Martin Maldonado:C:66:213:12:27;Justin Verlander:SP:96:21:258:300;Gerrit Cole:SP:94:20:250:326;Ryan Pressly:RP:80:26:226:81",
+"Cubs|2010s":"Kris Bryant:3B/OF:90:292:39:102;Anthony Rizzo:1B:87:292:32:109;Javier Baez:SS/2B:86:290:34:111;Kyle Schwarber:OF/DH:78:238:38:73;Ben Zobrist:2B/OF:78:272:18:76;Willson Contreras:C:79:276:21:74;Jake Arrieta:SP:93:22:177:236;Jon Lester:SP:86:19:244:197;Aroldis Chapman:RP:90:36:155:90",
+"Angels|2010s":"Mike Trout:OF:99:326:45:104;Shohei Ohtani:DH:92:286:22:61;Albert Pujols:1B/DH:80:272:40:119;Andrelton Simmons:SS:80:292:11:75;Kole Calhoun:OF:76:272:26:83;Chris Iannetta:C:70:252:14:55;Jered Weaver:SP:86:20:243:198;Huston Street:RP:80:48:197:57",
+"Tigers|1980s":"Alan Trammell:SS:88:343:28:105;Lou Whitaker:2B:85:320:28:85;Kirk Gibson:OF:84:287:27:91;Lance Parrish:C:82:287:33:98;Darrell Evans:1B:78:257:40:94;Chet Lemon:OF:78:286:20:76;Jack Morris:SP:85:21:303:232;Willie Hernandez:RP:88:32:192:112",
+"Pirates|1970s":"Roberto Clemente:OF:94:352:21:86;Willie Stargell:1B/OF:90:295:48:125;Dave Parker:OF:91:338:30:117;Al Oliver:OF/1B:80:321:12:99;Manny Sanguillen:C:78:328:7:61;Bill Madlock:3B:80:309:7:44;John Candelaria:SP:80:20:234:133;Kent Tekulve:RP:80:31:264:75",
+"Orioles|1960s":"Frank Robinson:OF:94:316:49:122;Brooks Robinson:3B:88:317:28:118;Boog Powell:1B:84:304:37:121;Paul Blair:OF:78:285:26:76;Mark Belanger:SS:72:287:2:50;Elrod Hendricks:C:70:244:12:38;Jim Palmer:SP:92:22:240:199;Dave McNally:SP:84:24:228:166;Eddie Watt:RP:72:16:209:46",
+"Blue Jays|1990s":"Roberto Alomar:2B:88:326:17:93;John Olerud:1B:88:363:24:107;Paul Molitor:DH:88:332:22:111;Joe Carter:OF:84:254:33:121;Devon White:OF:80:290:15:52;Pat Borders:C:70:254:9:55;Roger Clemens:SP:96:21:205:292;Juan Guzman:SP:82:16:299:194;Duane Ward:RP:80:45:213:97",
+"Diamondbacks|2000s":"Luis Gonzalez:OF:91:325:57:142;Steve Finley:OF:80:280:35:96;Mark Grace:1B:78:298:15:78;Craig Counsell:2B/SS:72:275:4:38;Damian Miller:C:70:271:13:47;Randy Johnson:SP:98:24:232:372;Curt Schilling:SP:93:23:298:316;Byung-Hyun Kim:RP:78:36:294:113",
+"Phillies|2020s":"Bryce Harper:1B/DH/OF:92:309:35:84;Kyle Schwarber:DH/OF:84:250:47:104;Trea Turner:SS:86:295:21:62;J.T. Realmuto:C:84:276:22:84;Alec Bohm:3B:78:280:15:97;Zack Wheeler:SP:91:16:261:224;Aaron Nola:SP:86:14:325:235;Jose Alvarado:RP:76:10:328:81",
+"Rangers|2020s":"Corey Seager:SS:88:327:33:96;Marcus Semien:2B:85:276:29:100;Adolis Garcia:OF:82:245:39:107;Josh Jung:3B:76:266:23:70;Jonah Heim:C:76:258:18:95;Nathan Eovaldi:SP:82:12:363:132;Jose Leclerc:RP:74:4:268:67"
+};
+const COL={Yankees:"#0c2340","Red Sox":"#bd3039",Dodgers:"#005a9c",Giants:"#fd5a1e",Cardinals:"#c41e3a",Reds:"#c6011f",Athletics:"#003831",Braves:"#13274f",Mariners:"#005c5c",Astros:"#002d62",Cubs:"#0e3386",Angels:"#ba0021",Tigers:"#0c2340",Pirates:"#27251f",Orioles:"#df4601","Blue Jays":"#134a8e",Diamondbacks:"#a71930",Phillies:"#e81828",Rangers:"#003278"};
+const DB=Object.entries(RAW).map(([k,v])=>{const[team,dec]=k.split('|');return{team,dec,players:v.split(';').map(s=>{const a=s.split(':');return{name:a[0],pos:a[1].split('/'),imp:+a[2],a:+a[3],b:+a[4],c:+a[5],team,dec}})}});
+const SLOTS=['SP','RP','C','IF','OF','OF2','DH'];
+const LBL={OF2:'OF'};
+const HIT=['C','1B','2B','SS','3B','OF','DH'];
+const fits=(p,s)=>s==='IF'?p.pos.some(x=>['1B','2B','SS','3B'].includes(x)):s==='OF'||s==='OF2'?p.pos.includes('OF'):s==='DH'?p.pos.some(x=>HIT.includes(x)):p.pos.includes(s);
+const OPP=["Arizona","Atlanta","Baltimore","Boston","Chicago","Cincinnati","Cleveland","Colorado","Detroit","Houston","Kansas City","Los Angeles","Miami","Milwaukee","Minnesota","New York","Oakland","Philadelphia","Pittsburgh","San Diego","San Francisco","Seattle","St. Louis","Tampa Bay","Texas","Toronto","Washington","Anaheim","Brooklyn"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const pois=l=>{if(l<=0)return 0;const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1};
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+
+let MODE='classic',TEAMLOCK=null;
+const isPro=()=>{try{return localStorage.getItem('pss-pro')==='1'}catch(e){return false}};
+const TEAMS=[...new Set(DB.map(e=>e.team))].filter(t=>DB.filter(e=>e.team===t).length>=2).sort();
+$('teamSel').innerHTML=TEAMS.map(t=>`<option>${esc(t)}</option>`).join('');
+function setMode(m){if(m!=='classic'&&!isPro()){$('proBox').hidden=false;return}MODE=m;$('proBox').hidden=true;[...$('modeRow').children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('teamSel').hidden=m!=='team';TEAMLOCK=m==='team'?$('teamSel').value:null;reset();if(m==='hard')note('Hard mode: no re-spins, and every opponent plays like a contender.');if(m==='team')note(`One franchise: every spin lands on the ${TEAMLOCK}. Only the decade changes.`)}
+$('modeRow').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+$('teamSel').onchange=()=>{TEAMLOCK=$('teamSel').value;reset();note(`One franchise: every spin lands on the ${TEAMLOCK}. Only the decade changes.`)};
+$('proX').onclick=()=>{$('proBox').hidden=true};
+addEventListener('storage',e=>{if(e.key==='pss-pro'&&isPro())$('proBox').hidden=true});
+let S;
+function reset(){S={picks:0,lineup:{},rr:MODE==='hard'?0:2,cur:null,sel:null,mov:null,spinning:false};$('plist').innerHTML='';$('rT').textContent='—';$('rD').textContent='—';note('');drawLineup();drawTop()}
+const openS=()=>SLOTS.filter(s=>!S.lineup[s]);
+const full=()=>openS().length===0;
+const taken=n=>Object.values(S.lineup).some(p=>p&&p.name===n);
+const usable=p=>!taken(p.name)&&SLOTS.some(s=>fits(p,s));
+function note(t){$('note').textContent=t;$('note').style.display=t?'block':'none'}
+function drawTop(){$('roundLbl').textContent=full()?'Roster complete':`Pick ${S.picks+1} · ${openS().length} spot${openS().length===1?'':'s'} open`;$('rrLbl').textContent=`${S.rr} re-spin${S.rr===1?'':'s'} left`;$('spinBtn').disabled=S.spinning||full()||!!S.cur;$('rerollBtn').disabled=S.spinning||!S.cur||S.rr<1;$('simBtn').disabled=!full()}
+function drawLineup(){$('lineup').innerHTML=SLOTS.map(s=>{const p=S.lineup[s];let cls='',act='';if(S.sel&&fits(S.sel,s)){cls=p?' swap':' can';act=p?'Swap':'Place'}else if(S.mov){if(S.mov===s){cls=' moving';act='Cancel'}else if(!p&&fits(S.lineup[S.mov],s)){cls=' can';act='Move here'}else if(p&&fits(S.lineup[S.mov],s)&&fits(p,S.mov)){cls=' swap';act='Trade spots'}}return `<button class="lsl${cls}" data-slot="${s}"><span class="tag" style="${p?`background:${COL[p.team]||'#0d120f'}`:''}">${LBL[s]||s}</span>${p?`<span class="who">${esc(p.name)}<small>${p.pos.join('/')} · ${esc(p.team)} ${esc(p.dec)}</small></span>`:`<span class="empty">${'Open'}</span>`}${act?`<span class="act">${act}</span>`:''}</button>`}).join('')}
+function drawPlayers(){if(!S.cur){$('plist').innerHTML='';return}$('plist').innerHTML=S.cur.players.map((p,i)=>`<button class="pl${S.sel===p?' sel':''}" data-i="${i}" ${usable(p)?'':'disabled'}><span>${esc(p.name)}</span><span class="pos">${p.pos.map(x=>`<span>${x}</span>`).join('')}</span></button>`).join('')}
+function spin(){const pool=DB.filter(e=>(!TEAMLOCK||e.team===TEAMLOCK)&&(e!==S.cur||TEAMLOCK)&&e.players.some(p=>usable(p)&&openS().some(s=>fits(p,s))));if(!pool.length){note('No team left has a player for your open spots. Start over or move players around.');return}const res=pick(pool);S.spinning=true;S.cur=null;S.sel=null;S.mov=null;note('');drawPlayers();drawLineup();drawTop();$('reelT').classList.add('spin');$('reelD').classList.add('spin');const teams=[...new Set(DB.map(e=>e.team))],decs=['1960s','1970s','1980s','1990s','2000s','2010s','2020s'];const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;let n=0;const iv=setInterval(()=>{$('rT').textContent=pick(teams);$('rD').textContent=pick(decs);if(++n>(fast?0:14)){clearInterval(iv);$('rT').textContent=res.team;$('rD').textContent=res.dec;$('reelT').classList.remove('spin');$('reelD').classList.remove('spin');S.cur=res;S.spinning=false;drawPlayers();drawTop()}},70)}
+function place(slot){const p=S.sel;if(!p||!fits(p,slot))return;const old=S.lineup[slot];S.lineup[slot]=p;let msg='';if(old){const dest=openS().find(s=>fits(old,s));if(dest){S.lineup[dest]=old;msg=`${old.name} slid over to ${dest}.`}else msg=`${old.name} was released. No open spot fits him.`}S.sel=null;S.cur=null;S.picks++;note(msg);drawLineup();drawPlayers();drawTop();if(full())$('simBtn').focus()}
+function moveTap(slot){const from=S.mov,mp=S.lineup[from],tp=S.lineup[slot];if(slot===from){S.mov=null}else if(!tp&&fits(mp,slot)){S.lineup[slot]=mp;S.lineup[from]=null;S.mov=null;note(`${mp.name} moved to ${slot}.`)}else if(tp&&fits(mp,slot)&&fits(tp,from)){S.lineup[slot]=mp;S.lineup[from]=tp;S.mov=null;note(`${mp.name} and ${tp.name} traded spots.`)}else return;drawLineup();drawTop()}
+$('spinBtn').onclick=spin;
+$('rerollBtn').onclick=()=>{if(S.rr<1)return;S.rr--;spin()};
+$('resetBtn').onclick=reset;
+$('plist').onclick=e=>{const b=e.target.closest('.pl');if(!b||b.disabled)return;const p=S.cur.players[+b.dataset.i];S.mov=null;S.sel=S.sel===p?null:p;if(S.sel){const can=SLOTS.filter(s=>fits(p,s));const op=can.filter(s=>!S.lineup[s]);if(can.length===1&&op.length===1){place(op[0]);return}note(op.length?'':`Every spot ${p.name} can play is taken. Tap one to swap him in.`)}drawPlayers();drawLineup()};
+$('lineup').onclick=e=>{const b=e.target.closest('.lsl');if(!b)return;const s=b.dataset.slot;if(S.sel){place(s);return}if(S.mov){moveTap(s);return}if(S.lineup[s]){const p=S.lineup[s];const any=SLOTS.some(t=>t!==s&&fits(p,t)&&(!S.lineup[t]||fits(S.lineup[t],s)));if(!any){note(`${p.name} can only play ${s}.`);return}S.mov=s;note(`Moving ${p.name}. Tap a highlighted spot, or tap him again to cancel.`);drawLineup()}};
+
+/* ---------- season sim ---------- */
+const CFG={N:162,scale:.2,home:.25,sd:3.2,poBoost:.3,lwk:.085,cut:6,bye:true,unit:'Runs',start:'First pitch',xtra:'extras',champ:'World Series champions',rounds:[['Wild Card Series',3,5],['Division Series',5,2],['Championship Series',7,1],['World Series',7,0]]};
+const W={SP:.2,RP:.08,C:.11,IF:.15,OF:.15,OF2:.15,DH:.16};
+const isP=p=>p.pos[0]==='SP'||p.pos[0]==='RP';
+function simulate(){const L={...S.lineup};const net=teamNet(L)-(MODE==='hard'?1.2:0);const league=OPP.map(n=>({n,net:cl(rn()*.9+(MODE==='hard'?.4:0),-2.2,2.6)}));const tot={};SLOTS.forEach(s=>tot[s]={ab:0,h:0,hr:0,rbi:0,w:0,l:0,er:0,ip:0,k:0,sv:0});const games=[];for(let i=0;i<CFG.N;i++){const o=pick(league),home=i%2===0;const m=net-o.net+(home?CFG.home:-CFG.home)+rn()*CFG.sd;const base=4.5+rn()*1.3;let us=Math.max(0,Math.round(base+m/2)),them=Math.max(0,Math.round(base-m/2)),xtra=false;if(us===them){xtra=true;m>0?us++:them++}const Wn=us>them;const f=cl(.9+.1*us/4.5,.6,1.3);const box={};for(const s of SLOTS){const p=L[s],t=tot[s],k=p.pos[0];if(s==='SP'){if(i%5===0){const ip=Math.max(1,Math.round(6+rn()*1.2)),er=Math.min(them,pois(p.b/100*ip/9));t.ip+=ip;t.er+=er;t.k+=pois(p.c/32);if(Wn&&er<=us-1)t.w++;else if(!Wn)t.l++;box[s]={start:true,ip,er}}continue}if(s==='RP'){const kr=p.c/(p.pos[0]==='SP'?220:68);if(Wn&&us-them<=3&&Math.random()<.85){t.sv++;t.ip++;t.er+=pois(p.b/100/9);t.k+=pois(kr)}else if(Math.random()<.3){t.ip++;t.er+=pois(p.b/100/9);t.k+=pois(kr)}continue}if(isP(p)){box[s]={h:0,hr:0,rbi:0};continue}let h=0;for(let a=0;a<4;a++)if(Math.random()<p.a/1000*cl(.9+.1*f,.7,1.15))h++;const hr=Math.min(h,pois(p.b/158*f)),rbi=Math.max(hr,pois(p.c/158*f));t.ab+=4;t.h+=h;t.hr+=hr;t.rbi+=rbi;box[s]={h,hr,rbi}}games.push({n:i+1,opp:o.n,home,us,them,W:Wn,xtra,box})}SEA={net,L,league,games,tot,shown:0,w:0,l:0,streak:0,best:0,po:null}}
+function star(g){let best=null,sc=-1;for(const s of ['C','IF','OF','OF2','DH']){const b=g.box[s];if(!b)continue;const v=b.hr*3+b.h+b.rbi;if(v>sc){sc=v;best=s}}const b=g.box[best],p=SEA.L[best];return `${p.name.split(' ').pop()}: ${b.h}-for-4${b.hr?`, ${b.hr} HR`:''}${b.rbi?`, ${b.rbi} RBI`:''}`}
+function verdict(w){return w===162?['162–0. PERFECT.','Not one loss all summer. That has never happened.']:w>=125?['Greatest team ever','No club in history has won this many.']:w>=110?['Juggernaut','A season people will talk about for decades.']:w>=98?['Pennant favorite','The best team in baseball.']:w>=88?['Playoff team','Good enough for October.']:w>=78?['Wild card bubble','Right on the edge.']:['Rebuilding','Wait till next year.']}
+function line(s){const p=SEA.L[s],t=SEA.tot[s];if(s==='SP')return `${t.w}–${t.l} · ${(t.er*9/Math.max(1,t.ip)).toFixed(2)} ERA · ${t.k} K`;if(s==='RP')return `${t.sv} SV · ${(t.er*9/Math.max(1,t.ip)).toFixed(2)} ERA · ${t.k} K`;if(isP(p))return 'Pitcher batting: .000';return `${(t.h/Math.max(1,t.ab)).toFixed(3).replace(/^0/,'')} AVG · ${t.hr} HR · ${t.rbi} RBI`}
+let SEA,timer,speed=40;
+function teamNet(L){let w=0,low=100;for(const s of SLOTS){w+=L[s].imp*W[s];low=Math.min(low,L[s].imp)}return (w-80)*CFG.scale+Math.min(0,(low-74)*CFG.scale*.15)}
+function series(net,o,len,sd,homeFirst){let a=0,b=0,need=Math.ceil(len/2),gi=0;const hp=[1,1,0,0,1,0,1];while(a<need&&b<need){const home=homeFirst?hp[gi]===1:hp[gi]!==1;gi++;const m=net-(o.net+CFG.poBoost)+(home?CFG.home:-CFG.home)+rn()*sd;m>0?a++:b++}return[a,b]}
+function startSeason(){simulate();$('draft').style.display='none';$('season').style.display='block';$('after').style.display='none';$('po').innerHTML='';$('poBtn').disabled=false;$('grid').innerHTML=SEA.games.map(g=>`<div class="g" id="g${g.n}" title="Game ${g.n}"></div>`).join('');$('rec').innerHTML='0<span>–</span>0';$('t1').textContent=CFG.start;$('t2').textContent=`Game 1 of ${CFG.N}`;scrollTo({top:0});run()}
+function step(){const g=SEA.games[SEA.shown++];g.W?SEA.w++:SEA.l++;if(g.W){SEA.streak++;SEA.best=Math.max(SEA.best,SEA.streak)}else SEA.streak=0;const c=$('g'+g.n);c.className='g '+(g.W?'W':'L');c.title=`Game ${g.n}: ${g.W?'W':'L'} ${g.us}-${g.them} ${g.home?'vs':'@'} ${g.opp}`;$('rec').innerHTML=`${SEA.w}<span>–</span>${SEA.l}`;$('t1').textContent=`Game ${g.n}: ${g.W?'W':'L'} ${g.us}–${g.them}${g.xtra?' ('+CFG.xtra+')':''} ${g.home?'vs':'@'} ${g.opp}`;$('t2').textContent=star(g)+(SEA.streak>4?` · ${SEA.streak}-game win streak`:'')}
+function run(){clearTimeout(timer);if(SEA.shown>=CFG.N){finish();return}if(speed===0){while(SEA.shown<CFG.N)step();finish();return}step();timer=setTimeout(run,speed)}
+$('speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.s;[...$('speed').children].forEach(x=>x.classList.toggle('on',x===b));if(SEA&&SEA.shown<CFG.N)run()};
+function finish(){$('postBtn').disabled=false;$('postMsg').textContent='';const s=SEA;$('after').style.display='block';const[v,sub]=verdict(s.w);$('verdict').textContent=v;$('vsub').textContent=sub;const pf=s.games.reduce((a,g)=>a+g.us,0),pa=s.games.reduce((a,g)=>a+g.them,0);const lw=s.league.map(o=>Math.round(cl(CFG.N/2+o.net*CFG.N*CFG.lwk+rn()*CFG.N*.03,CFG.N*.25,CFG.N*.75)));s.rank=1+lw.filter(w=>w>s.w).length;$('kpis').innerHTML=[[`${s.w}–${s.l}`,'Record'],[(pf/CFG.N).toFixed(1),CFG.unit+' per game'],[(pa/CFG.N).toFixed(1),'Allowed per game'],[(pf-pa>0?'+':'')+(pf-pa),'Differential'],[s.best,'Longest win streak'],['#'+s.rank,'League standing']].map(([b,l])=>`<div class="kpi"><b>${b}</b><small>${l}</small></div>`).join('');$('stats').innerHTML=SLOTS.map(x=>{const p=s.L[x];return `<div class="ln"><span class="tag" style="background:${COL[p.team]||'#0d120f'}">${LBL[x]||x}</span><div><b>${esc(p.name)}</b><small>${esc(p.team)} ${esc(p.dec)}</small><span class="st">${line(x)}</span></div></div>`}).join('');if(s.rank>CFG.cut){$('poBtn').disabled=true;$('po').innerHTML=`<div class="ser loss"><span>Finished #${s.rank} in the league</span><b>Missed the playoffs</b></div>`}$('after').scrollIntoView({behavior:'smooth',block:'start'})}
+function playoffs(){const s=SEA;const seeds=[...s.league].sort((a,b)=>b.net-a.net);let rounds=CFG.rounds.map(([r,len,si])=>[r,len,seeds[si]]);const bye=CFG.bye&&s.rank<=2;if(bye)rounds=rounds.slice(1);const out=[];let alive=true;for(const[r,len,o]of rounds){if(!alive)break;const[a,b]=series(s.net,o,len,CFG.sd,s.rank<=4);out.push({r,opp:o.n,a,b,len});if(b>a)alive=false}s.po={out,champ:alive};$('po').innerHTML=(bye?`<div class="ser win"><span>${CFG.rounds[0][0]}<br><small style="color:var(--mute)">Top-two seed</small></span><b>Bye</b></div>`:'')+out.map(x=>`<div class="ser ${x.a>x.b?'win':'loss'}"><span>${x.r}<br><small style="color:var(--mute)">vs ${esc(x.opp)}</small></span><b>${x.a>x.b?'Won':'Lost'} ${x.a}–${x.b}</b></div>`).join('')+`<div class="verdict big" style="margin-top:8px">${alive?CFG.champ:'Season over'}</div>`;$('poBtn').disabled=true}
+$('poBtn').onclick=playoffs;
+
+$('resimBtn').onclick=startSeason;
+$('againBtn').onclick=()=>{clearTimeout(timer);$('season').style.display='none';$('draft').style.display='';reset();scrollTo({top:0})};
+$('copyBtn').onclick=async()=>{const s=SEA;const t=`162-0 SIM${MODE!=='classic'?' ('+MODE+' mode)':''}: ${s.w}-${s.l}\n`+SLOTS.map(x=>`${x} ${s.L[x].name} (${s.L[x].team} ${s.L[x].dec}) - ${line(x)}`).join('\n')+(s.po?`\nPlayoffs: ${s.po.champ?'Super Bowl champions':'Lost in the '+s.po.out[s.po.out.length-1].r}`:'');try{await navigator.clipboard.writeText(t);$('copyBtn').textContent='Copied'}catch(e){$('copyBtn').textContent='Copy blocked'}setTimeout(()=>$('copyBtn').textContent='Copy result',1500)};
+const SPORT='mlb',SIMTXT=$('simBtn').textContent,EMBED=window.parent!==window;
+let H2H=null;
+if(!EMBED)$('postRow').style.display='none';
+const roster=()=>SLOTS.map(s=>{const p=(SEA&&SEA.L?SEA.L[s]:null)||(SEA&&SEA.ps?SEA.ps[SLOTS.indexOf(s)]:null)||S.lineup[s];return p?{slot:s,name:p.name,team:p.team,dec:p.dec}:null}).filter(Boolean);
+const up=m=>{if(EMBED)parent.postMessage(Object.assign({pss:1,sport:SPORT},m),location.origin)};
+$('simBtn').onclick=()=>{if(H2H){const r=SLOTS.map(s=>({slot:s,name:S.lineup[s].name,team:S.lineup[s].team,dec:S.lineup[s].dec}));up({t:'lineup',code:H2H,net:+(teamNet({...S.lineup})).toFixed(2),roster:r});note('Locked in. Your matchup result is on the Online tab.');return}startSeason()};
+$('postBtn').onclick=()=>{if(!SEA)return;$('postBtn').disabled=true;$('postMsg').textContent='Posting…';up({t:'season',mode:MODE,wins:SEA.w,losses:SEA.l,champion:!!(SEA.po&&SEA.po.champ),roster:roster()})};
+addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(!d.pss)return;
+ if(d.t==='h2h'){H2H=d.code;if(MODE!=='classic')setMode('classic');else reset();$('season').style.display='none';$('draft').style.display='';$('h2hBar').hidden=false;$('h2hBar').textContent=`Head-to-head draft for room ${d.code}. Build your team, then tap "Lock in for the matchup".`;$('simBtn').textContent='Lock in for the matchup';scrollTo({top:0})}
+ if(d.t==='h2hEnd'){H2H=null;$('h2hBar').hidden=true;$('simBtn').textContent=SIMTXT}
+ if(d.t==='posted'){$('postMsg').textContent=d.msg;$('postBtn').disabled=!!d.ok}
+});
+const _spin=$('spinBtn').onclick;$('spinBtn').onclick=()=>{if(!isPro()){$('proBox').hidden=false;note('Baseball is a Pro sport. Get Pro to play it.');return}_spin()};
+reset();
+}
+</script>
+</body>
+</html>
