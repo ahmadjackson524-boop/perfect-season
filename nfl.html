@@ -75,6 +75,26 @@ header p{margin:0;color:#aab3ab;font-size:14px;flex:1 1 220px}
 .fbtns{position:relative;margin:14px 0 22px}
 .fbtns .ghost{background:rgba(255,255,255,.85);color:#121512;border-color:#fff}
 </style>
+<style>
+#modes{padding-top:16px}
+.mb{display:grid;gap:10px}
+.mrow{display:flex;gap:6px;flex-wrap:wrap}
+.mrow button{background:var(--panel);color:var(--ink);border:2px solid var(--line);min-height:44px;padding:0 14px}
+.mrow button.on{background:var(--py);color:#111;border-color:var(--py)}
+.mrow small{font-size:11px;font-weight:800;margin-left:4px;padding:1px 5px;border-radius:5px;background:#111;color:#fff}
+.mrow button.on small{background:#fff;color:#111}
+#teamSel{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;max-width:320px}
+#proBox{background:var(--panel);border:2px solid var(--py);border-radius:14px;padding:14px}
+#proBox b{font-size:18px}#proBox p{margin:4px 0 10px;color:var(--mute);font-size:14px}
+#proBox a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--py);color:#111;font-weight:800;text-decoration:none}
+#proBox .x{background:transparent;color:var(--ink);border:2px solid var(--line);margin-left:6px}
+#proBox[hidden],#teamSel[hidden]{display:none}
+</style>
+<section id="modes"><div class="wrap mb">
+ <div class="mrow" id="modeRow" role="group" aria-label="Game mode"><button data-m="classic" class="on">Classic</button><button data-m="hard">Hard mode<small>PRO</small></button><button data-m="team">One franchise<small>PRO</small></button></div>
+ <select id="teamSel" hidden aria-label="Pick your franchise"></select>
+ <div id="proBox" hidden><b>Unlock Perfect Season Pro</b><p>$2.99 a month. Hard mode, one-franchise mode, and every new sport and feature as it's added. Test mode: use card 4242 4242 4242 4242.</p><a href="https://buy.stripe.com/test_6oU5kFgl19iPebTeGL28800" target="_blank" rel="noopener">Get Pro</a><button class="x" id="proX">Not now</button></div>
+</div></section>
 <section id="draft"><div class="wrap">
  <div class="card">
   <div class="row" style="justify-content:space-between"><span class="round" id="roundLbl">Pick 1</span><span class="round" id="rrLbl">2 re-spins left</span></div>
@@ -242,8 +262,17 @@ const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
 const pois=l=>{if(l<=0)return 0;const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1};
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 
+let MODE='classic',TEAMLOCK=null;
+const isPro=()=>{try{return localStorage.getItem('pss-pro')==='1'}catch(e){return false}};
+const TEAMS=[...new Set(DB.map(e=>e.team))].filter(t=>DB.filter(e=>e.team===t).length>=2).sort();
+$('teamSel').innerHTML=TEAMS.map(t=>`<option>${esc(t)}</option>`).join('');
+function setMode(m){if(m!=='classic'&&!isPro()){$('proBox').hidden=false;return}MODE=m;$('proBox').hidden=true;[...$('modeRow').children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('teamSel').hidden=m!=='team';TEAMLOCK=m==='team'?$('teamSel').value:null;reset();if(m==='hard')note('Hard mode: no re-spins, and every opponent plays like a contender.');if(m==='team')note(`One franchise: every spin lands on the ${TEAMLOCK}. Only the decade changes.`)}
+$('modeRow').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+$('teamSel').onchange=()=>{TEAMLOCK=$('teamSel').value;reset();note(`One franchise: every spin lands on the ${TEAMLOCK}. Only the decade changes.`)};
+$('proX').onclick=()=>{$('proBox').hidden=true};
+addEventListener('storage',e=>{if(e.key==='pss-pro'&&isPro())$('proBox').hidden=true});
 let S;
-function reset(){S={picks:0,lineup:{},rr:2,cur:null,sel:null,mov:null,spinning:false};$('plist').innerHTML='';$('rT').textContent='—';$('rD').textContent='—';note('');drawLineup();drawTop()}
+function reset(){S={picks:0,lineup:{},rr:MODE==='hard'?0:2,cur:null,sel:null,mov:null,spinning:false};$('plist').innerHTML='';$('rT').textContent='—';$('rD').textContent='—';note('');drawLineup();drawTop()}
 const openS=()=>SLOTS.filter(s=>!S.lineup[s]);
 const full=()=>openS().length===0;
 const taken=n=>Object.values(S.lineup).some(p=>p&&p.name===n);
@@ -252,7 +281,7 @@ function note(t){$('note').textContent=t;$('note').style.display=t?'block':'none
 function drawTop(){$('roundLbl').textContent=full()?'Roster complete':`Pick ${S.picks+1} · ${openS().length} spot${openS().length===1?'':'s'} open`;$('rrLbl').textContent=`${S.rr} re-spin${S.rr===1?'':'s'} left`;$('spinBtn').disabled=S.spinning||full()||!!S.cur;$('rerollBtn').disabled=S.spinning||!S.cur||S.rr<1;$('simBtn').disabled=!full()}
 function drawLineup(){$('lineup').innerHTML=SLOTS.map(s=>{const p=S.lineup[s];let cls='',act='';if(S.sel&&fits(S.sel,s)){cls=p?' swap':' can';act=p?'Swap':'Place'}else if(S.mov){if(S.mov===s){cls=' moving';act='Cancel'}else if(!p&&fits(S.lineup[S.mov],s)){cls=' can';act='Move here'}else if(p&&fits(S.lineup[S.mov],s)&&fits(p,S.mov)){cls=' swap';act='Trade spots'}}return `<button class="lsl${cls}" data-slot="${s}"><span class="tag" style="${p?`background:${COL[p.team]||'#0d120f'}`:''}">${s}</span>${p?`<span class="who">${esc(p.name)}<small>${p.pos.join('/')} · ${esc(p.team)} ${esc(p.dec)}</small></span>`:`<span class="empty">${s==='FLEX'?'RB, WR or TE':'Open'}</span>`}${act?`<span class="act">${act}</span>`:''}</button>`}).join('')}
 function drawPlayers(){if(!S.cur){$('plist').innerHTML='';return}$('plist').innerHTML=S.cur.players.map((p,i)=>`<button class="pl${S.sel===p?' sel':''}" data-i="${i}" ${usable(p)?'':'disabled'}><span>${esc(p.name)}</span><span class="pos">${p.pos.map(x=>`<span>${x}</span>`).join('')}</span></button>`).join('')}
-function spin(){const pool=DB.filter(e=>e!==S.cur&&e.players.some(p=>usable(p)&&openS().some(s=>fits(p,s))));if(!pool.length){note('No team left has a player for your open spots. Start over or move players around.');return}const res=pick(pool);S.spinning=true;S.cur=null;S.sel=null;S.mov=null;note('');drawPlayers();drawLineup();drawTop();$('reelT').classList.add('spin');$('reelD').classList.add('spin');const teams=[...new Set(DB.map(e=>e.team))],decs=['1960s','1970s','1980s','1990s','2000s','2010s','2020s'];const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;let n=0;const iv=setInterval(()=>{$('rT').textContent=pick(teams);$('rD').textContent=pick(decs);if(++n>(fast?0:14)){clearInterval(iv);$('rT').textContent=res.team;$('rD').textContent=res.dec;$('reelT').classList.remove('spin');$('reelD').classList.remove('spin');S.cur=res;S.spinning=false;drawPlayers();drawTop()}},70)}
+function spin(){const pool=DB.filter(e=>(!TEAMLOCK||e.team===TEAMLOCK)&&(e!==S.cur||TEAMLOCK)&&e.players.some(p=>usable(p)&&openS().some(s=>fits(p,s))));if(!pool.length){note('No team left has a player for your open spots. Start over or move players around.');return}const res=pick(pool);S.spinning=true;S.cur=null;S.sel=null;S.mov=null;note('');drawPlayers();drawLineup();drawTop();$('reelT').classList.add('spin');$('reelD').classList.add('spin');const teams=[...new Set(DB.map(e=>e.team))],decs=['1960s','1970s','1980s','1990s','2000s','2010s','2020s'];const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;let n=0;const iv=setInterval(()=>{$('rT').textContent=pick(teams);$('rD').textContent=pick(decs);if(++n>(fast?0:14)){clearInterval(iv);$('rT').textContent=res.team;$('rD').textContent=res.dec;$('reelT').classList.remove('spin');$('reelD').classList.remove('spin');S.cur=res;S.spinning=false;drawPlayers();drawTop()}},70)}
 function place(slot){const p=S.sel;if(!p||!fits(p,slot))return;const old=S.lineup[slot];S.lineup[slot]=p;let msg='';if(old){const dest=openS().find(s=>fits(old,s));if(dest){S.lineup[dest]=old;msg=`${old.name} slid over to ${dest}.`}else msg=`${old.name} was released. No open spot fits him.`}S.sel=null;S.cur=null;S.picks++;note(msg);drawLineup();drawPlayers();drawTop();if(full())$('simBtn').focus()}
 function moveTap(slot){const from=S.mov,mp=S.lineup[from],tp=S.lineup[slot];if(slot===from){S.mov=null}else if(!tp&&fits(mp,slot)){S.lineup[slot]=mp;S.lineup[from]=null;S.mov=null;note(`${mp.name} moved to ${slot}.`)}else if(tp&&fits(mp,slot)&&fits(tp,from)){S.lineup[slot]=mp;S.lineup[from]=tp;S.mov=null;note(`${mp.name} and ${tp.name} traded spots.`)}else return;drawLineup();drawTop()}
 $('spinBtn').onclick=spin;
@@ -265,7 +294,7 @@ $('lineup').onclick=e=>{const b=e.target.closest('.lsl');if(!b)return;const s=b.
 const W={QB:.28,RB:.11,WR:.14,TE:.08,FLEX:.07,DEF:.22,HC:.10};
 let SEA,timer,speed=220;
 function teamNet(L){let w=0,low=100;for(const s of SLOTS){w+=L[s].imp*W[s];low=Math.min(low,L[s].imp)}return (w-80)*1.1+Math.min(0,(low-74)*.3)}
-function simulate(){const L={...S.lineup};const net=teamNet(L);const league=[...OPP].sort(()=>Math.random()-.5).slice(0,31).map(n=>({n,net:cl(rn()*5,-12,12)}));const sched=[...league].sort(()=>Math.random()-.5).slice(0,17);const tot={};SLOTS.forEach(s=>tot[s]={a:0,b:0,c:0,d:0});let pa=0;const games=sched.map((o,i)=>{const home=i%2===0;const m=net-o.net+(home?2:-2)+rn()*13;const base=22+rn()*5;let us=Math.round(base+m/2),them=Math.round(base-m/2);if(us<0){them-=us;us=0}if(them<0){us-=them;them=0}let ot=false;if(us===them){ot=true;m>0?us+=3:them+=3}const f=cl(.7+.3*us/24,.45,1.5);const box={};for(const s of SLOTS){const p=L[s],k=p.pos[0];let b;if(k==='QB')b={a:Math.max(0,Math.round(p.a/17*f*(1+rn()*.22))),b:pois(p.b/17*f),c:pois(p.c/17)};else if(k==='RB')b={a:Math.max(0,Math.round(p.a/17*f*(1+rn()*.35))),b:pois(p.b/17*f),c:Math.max(0,Math.round(p.c/17*(1+rn()*.5)))};else if(k==='WR'||k==='TE')b={a:Math.max(0,Math.round(p.a/17*(1+rn()*.3))),b:Math.max(0,Math.round(p.b/17*f*(1+rn()*.4))),c:pois(p.c/17*f)};else if(k==='DEF')b={a:pois(p.a/17),b:pois(p.b/17),c:them};else b={a:0,b:0,c:0};box[s]=b;tot[s].a+=b.a;tot[s].b+=b.b;tot[s].c+=b.c}return{wk:i+1,opp:o.n,home,us,them,W:us>them,ot,box}});SEA={net,L,league,games,tot,shown:0,w:0,l:0,po:null}}
+function simulate(){const L={...S.lineup};const net=teamNet(L)-(MODE==='hard'?4:0);const league=[...OPP].sort(()=>Math.random()-.5).slice(0,31).map(n=>({n,net:cl(rn()*5+(MODE==='hard'?2:0),-12,14)}));const sched=[...league].sort(()=>Math.random()-.5).slice(0,17);const tot={};SLOTS.forEach(s=>tot[s]={a:0,b:0,c:0,d:0});let pa=0;const games=sched.map((o,i)=>{const home=i%2===0;const m=net-o.net+(home?2:-2)+rn()*13;const base=22+rn()*5;let us=Math.round(base+m/2),them=Math.round(base-m/2);if(us<0){them-=us;us=0}if(them<0){us-=them;them=0}let ot=false;if(us===them){ot=true;m>0?us+=3:them+=3}const f=cl(.7+.3*us/24,.45,1.5);const box={};for(const s of SLOTS){const p=L[s],k=p.pos[0];let b;if(k==='QB')b={a:Math.max(0,Math.round(p.a/17*f*(1+rn()*.22))),b:pois(p.b/17*f),c:pois(p.c/17)};else if(k==='RB')b={a:Math.max(0,Math.round(p.a/17*f*(1+rn()*.35))),b:pois(p.b/17*f),c:Math.max(0,Math.round(p.c/17*(1+rn()*.5)))};else if(k==='WR'||k==='TE')b={a:Math.max(0,Math.round(p.a/17*(1+rn()*.3))),b:Math.max(0,Math.round(p.b/17*f*(1+rn()*.4))),c:pois(p.c/17*f)};else if(k==='DEF')b={a:pois(p.a/17),b:pois(p.b/17),c:them};else b={a:0,b:0,c:0};box[s]=b;tot[s].a+=b.a;tot[s].b+=b.b;tot[s].c+=b.c}return{wk:i+1,opp:o.n,home,us,them,W:us>them,ot,box}});SEA={net,L,league,games,tot,shown:0,w:0,l:0,po:null}}
 function startSeason(){simulate();$('draft').style.display='none';$('season').style.display='block';$('after').style.display='none';$('po').innerHTML='';$('poBtn').disabled=false;$('grid').innerHTML=SEA.games.map(g=>`<div class="g" id="g${g.wk}"><b>Week ${g.wk}</b>${g.home?'vs':'@'} ${esc(g.opp)}</div>`).join('');$('rec').innerHTML='0<span>–</span>0';$('t1').textContent='Kickoff';$('t2').textContent='Week 1 of 17';scrollTo({top:0});run()}
 function star(g){const L=SEA.L,q=g.box.QB;const sk=['RB','WR','TE','FLEX'].map(s=>({s,p:L[s],b:g.box[s]}));const best=sk.reduce((x,y)=>{const yd=v=>v.p.pos[0]==='RB'?v.b.a+v.b.c:v.b.b;return yd(y)>yd(x)?y:x});const yd=best.p.pos[0]==='RB'?`${best.b.a} rush yds, ${best.b.b} TD`:`${best.b.a} rec, ${best.b.b} yds, ${best.b.c} TD`;return `${L.QB.name.split(' ').pop()}: ${q.a} yds, ${q.b} TD · ${best.p.name.split(' ').pop()}: ${yd}`}
 function step(){const g=SEA.games[SEA.shown++];g.W?SEA.w++:SEA.l++;const c=$('g'+g.wk);c.className='g '+(g.W?'W':'L');c.innerHTML=`<b>${g.W?'W':'L'} ${g.us}–${g.them}${g.ot?' OT':''}</b>${g.home?'vs':'@'} ${esc(g.opp)}`;$('rec').innerHTML=`${SEA.w}<span>–</span>${SEA.l}`;$('t1').textContent=`Week ${g.wk}: ${g.W?'W':'L'} ${g.us}–${g.them}${g.ot?' (OT)':''} ${g.home?'vs':'@'} ${g.opp}`;$('t2').textContent=star(g)}
@@ -279,7 +308,7 @@ $('poBtn').onclick=playoffs;
 $('simBtn').onclick=startSeason;
 $('resimBtn').onclick=startSeason;
 $('againBtn').onclick=()=>{clearTimeout(timer);$('season').style.display='none';$('draft').style.display='';reset();scrollTo({top:0})};
-$('copyBtn').onclick=async()=>{const s=SEA;const t=`17-0 SIM: ${s.w}-${s.l}\n`+SLOTS.map(x=>`${x} ${s.L[x].name} (${s.L[x].team} ${s.L[x].dec}) - ${line(x)}`).join('\n')+(s.po?`\nPlayoffs: ${s.po.champ?'Super Bowl champions':'Lost in the '+s.po.out[s.po.out.length-1].r}`:'');try{await navigator.clipboard.writeText(t);$('copyBtn').textContent='Copied'}catch(e){$('copyBtn').textContent='Copy blocked'}setTimeout(()=>$('copyBtn').textContent='Copy result',1500)};
+$('copyBtn').onclick=async()=>{const s=SEA;const t=`17-0 SIM${MODE!=='classic'?' ('+MODE+' mode)':''}: ${s.w}-${s.l}\n`+SLOTS.map(x=>`${x} ${s.L[x].name} (${s.L[x].team} ${s.L[x].dec}) - ${line(x)}`).join('\n')+(s.po?`\nPlayoffs: ${s.po.champ?'Super Bowl champions':'Lost in the '+s.po.out[s.po.out.length-1].r}`:'');try{await navigator.clipboard.writeText(t);$('copyBtn').textContent='Copied'}catch(e){$('copyBtn').textContent='Copy blocked'}setTimeout(()=>$('copyBtn').textContent='Copy result',1500)};
 reset();
 }
 </script>

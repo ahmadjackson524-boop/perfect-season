@@ -58,6 +58,7 @@ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
 if(isIOS&&!standalone){let seen=false;try{seen=localStorage.getItem('pss-ios')}catch(e){}if(!seen)document.getElementById('ios').style.display='block'}
 document.getElementById('iosX').onclick=()=>{document.getElementById('ios').style.display='none';try{localStorage.setItem('pss-ios','1')}catch(e){}};
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+const qs=new URLSearchParams(location.search);if(qs.get('pro')==='1'){try{localStorage.setItem('pss-pro','1')}catch(e){}history.replaceState(null,'',location.pathname);const t=document.createElement('div');t.textContent='Pro unlocked. Hard mode and one-franchise mode are yours.';t.style.cssText='position:fixed;left:12px;right:12px;top:calc(70px + env(safe-area-inset-top));background:#fff;color:#111;border-radius:12px;padding:12px 14px;font-weight:800;z-index:9;box-shadow:0 8px 30px rgba(0,0,0,.4)';document.body.append(t);setTimeout(()=>t.remove(),5000)}
 let start='nba';try{start=localStorage.getItem('pss-game')||'nba'}catch(e){}
 if(location.hash==='#football')start='nfl';if(location.hash==='#basketball')start='nba';
 show(start);
