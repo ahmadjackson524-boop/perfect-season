@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>82-0 Sim</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe7,#111214);--panel:light-dark(#ffffff,#1c1e22);--ink:light-dark(#141414,#f3f1ec);--mute:light-dark(#5e5a55,#a19d97);--line:light-dark(#e2dbcf,#2c2f35);--or:#ff6a1a;--wood:#d9a35f;--w:#1fae5b;--l:#e23b3b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.5px;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 18px;font-weight:800}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#111214;color:#f3f1ec;border-bottom:6px solid var(--or)}
+header .wrap{display:flex;align-items:center;gap:14px;padding-block:14px;flex-wrap:wrap}
+header h1{font-size:40px;color:#fff}header h1 b{color:var(--or);font-weight:400}
+header p{margin:0;color:#b9b4ac;font-size:14px;flex:1 1 220px}
+.ball{width:40px;height:40px;flex:none}
+</style>
+<header><div class="wrap">
+<svg class="ball" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ff6a1a" stroke="#111" stroke-width="2"/><path d="M2 20h36M20 2v36M7 7c7 6 7 20 0 26M33 7c-7 6-7 20 0 26" fill="none" stroke="#111" stroke-width="2"/></svg>
+<h1>82<b>–</b>0 SIM</h1>
+<p>Draft blind. No stat lines, just names. Then the season plays itself.</p>
+</div></header>
+
+<style>
+#draft .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;padding-block:20px}
+@media(max-width:760px){#draft .wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.slot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.reel{background:#111214;color:#fff;border-radius:12px;padding:12px;text-align:center;border:2px solid #2c2f35;overflow:hidden}
+.reel small{display:block;color:#8d8880;font-size:13px;font-weight:600}
+.reel .big{font-size:22px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reel.spin .big{animation:blur .1s linear infinite}
+@keyframes blur{50%{transform:translateY(3px);opacity:.6}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.go{background:var(--or);color:#111}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.round{font-weight:800;color:var(--mute);font-size:14px}
+.plist{display:grid;gap:8px;margin-top:14px}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:10px 14px;font-weight:600}
+.pl:hover:not(:disabled){border-color:var(--or)}
+.pl.sel{border-color:var(--or);background:color-mix(in srgb,var(--or) 14%,var(--bg))}
+.pos{display:flex;gap:4px;flex:none}
+.pos span{font-size:12px;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--line)}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+</style>
+<style>
+.court{background:var(--wood);background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 46px);border-radius:16px;padding:14px;border:4px solid #8a5a26;position:relative}
+.court h2{font-size:26px;color:#2a1a08;margin-bottom:10px}
+.ls{display:grid;gap:8px}
+.lsl{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.85);color:#141414;border-radius:12px;padding:8px 10px;min-height:56px;border:3px solid transparent;width:100%;text-align:left;font-weight:600}
+.lsl .tag{font-family:Anton,Impact,sans-serif;font-size:20px;width:44px;height:40px;display:grid;place-items:center;border-radius:8px;background:#111;color:#fff;flex:none}
+.lsl.can{border-color:var(--or);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,106,26,.35)}}
+.lsl .who{display:grid;line-height:1.2}.lsl .who small{font-size:13px;color:#5e5a55;font-weight:600}
+.lsl .empty{color:#8a7a66;flex:1}.lsl .who{flex:1}
+.lsl .act{font-size:12px;font-weight:800;padding:3px 8px;border-radius:6px;background:var(--or);color:#111;flex:none}
+.lsl.swap{border-color:#ffd23f}.lsl.moving{border-color:#3d8bff}
+.note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--or) 16%,var(--panel));font-size:14px;font-weight:600;display:none}
+</style>
+<style>
+#modes{padding-top:16px}
+.mb{display:grid;gap:10px}
+.mrow{display:flex;gap:6px;flex-wrap:wrap}
+.mrow button{background:var(--panel);color:var(--ink);border:2px solid var(--line);min-height:44px;padding:0 14px}
+.mrow button.on{background:var(--or);color:#111;border-color:var(--or)}
+.mrow small{font-size:11px;font-weight:800;margin-left:4px;padding:1px 5px;border-radius:5px;background:#111;color:#fff}
+.mrow button.on small{background:#fff;color:#111}
+#teamSel{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;max-width:320px}
+#proBox{background:var(--panel);border:2px solid var(--or);border-radius:14px;padding:14px}
+#proBox b{font-size:18px}#proBox p{margin:4px 0 10px;color:var(--mute);font-size:14px}
+#proBox a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--or);color:#111;font-weight:800;text-decoration:none}
+#proBox .x{background:transparent;color:var(--ink);border:2px solid var(--line);margin-left:6px}
+#proBox[hidden],#teamSel[hidden]{display:none}
+</style>
+<section id="modes"><div class="wrap mb">
+ <div class="mrow" id="modeRow" role="group" aria-label="Game mode"><button data-m="classic" class="on">Classic</button><button data-m="hard">Hard mode</button><button data-m="team">One franchise</button></div>
+ <select id="teamSel" hidden aria-label="Pick your franchise"></select>
+ <div id="proBox" hidden><button class="x" id="proX">OK</button></div>
+</div></section>
+<div class="wrap"><div id="h2hBar" hidden style="margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--or);color:#111;font-weight:800"></div></div>
+<section id="draft"><div class="wrap">
+ <div class="card">
+  <div class="row" style="justify-content:space-between"><span class="round" id="roundLbl">Round 1 of 5</span><span class="round" id="rrLbl">2 re-spins left</span></div>
+  <div class="slot">
+   <div class="reel" id="reelT"><small>Franchise</small><span class="big" id="rT">—</span></div>
+   <div class="reel" id="reelD"><small>Decade</small><span class="big" id="rD">—</span></div>
+  </div>
+  <div class="row"><button class="go" id="spinBtn">Spin</button><button class="ghost" id="rerollBtn" disabled>Re-spin</button></div>
+  <div class="plist" id="plist"></div>
+  <p class="hint" id="hint">Spin for a random team and decade, then pick one name. Orange spots are open. Yellow spots are taken, but you can swap: the player you bump slides to another open spot he can play, or gets released if there isn't one. Tap a player already in your lineup to move him.</p>
+  <p class="note" id="note" role="status"></p>
+ </div>
+ <div class="court">
+  <h2>Your starting five</h2>
+  <div class="ls" id="lineup"></div>
+  <div class="row" style="margin-top:12px"><button class="go" id="simBtn" disabled style="flex:1">Simulate the season</button><button class="ghost" id="resetBtn" style="background:rgba(255,255,255,.6);color:#141414;border-color:#8a5a26">Start over</button></div>
+ </div>
+</div></section>
+
+<style>
+#season{display:none;padding-bottom:40px}
+.score{background:#111214;color:#fff;padding:20px 0;border-bottom:6px solid var(--wood)}
+.score .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:600px){.score .wrap{grid-template-columns:minmax(0,1fr)}}
+.rec{font-family:Anton,Impact,sans-serif;font-size:clamp(64px,16vw,120px);line-height:1;color:var(--or)}
+.rec span{color:#fff}
+.tick{display:grid;gap:4px}
+.tick .t1{font-weight:800;font-size:18px}.tick .t2{color:#b9b4ac;font-size:15px}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ctl button{background:#2a2c31;color:#fff;min-height:40px;padding:0 14px}
+.ctl button.on{background:var(--or);color:#111}
+.grid82{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:4px;margin:18px 0}
+.g{aspect-ratio:1;border-radius:6px;background:var(--line);display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+.g.W{background:var(--w)}.g.L{background:var(--l)}
+.verdict{font-size:clamp(30px,6vw,46px);margin:6px 0 4px}
+.sub{color:var(--mute);margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{font-family:Anton,Impact,sans-serif;font-size:30px;font-weight:400;display:block;line-height:1.1}
+.kpi small{color:var(--mute);font-size:13px;font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:12px;overflow:hidden}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--mute)}th:first-child,td:first-child{text-align:left}
+td:first-child small{display:block;color:var(--mute);font-size:12px}
+.best{color:var(--or);font-weight:800}
+.po{display:grid;gap:8px;margin-top:12px}
+.ser{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600}
+.ser.win{border-left-color:var(--w)}.ser.loss{border-left-color:var(--l)}
+.ser b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px}
+#after{display:none}
+h3{font-size:20px;margin:26px 0 8px}
+</style>
+<section id="season">
+ <div class="score"><div class="wrap">
+  <div class="rec" id="rec">0<span>–</span>0</div>
+  <div>
+   <div class="tick"><div class="t1" id="t1">Tip-off</div><div class="t2" id="t2">Game 1 of 82</div></div>
+   <div class="ctl" id="speed"><button data-s="140">Normal</button><button data-s="30" class="on">Fast</button><button data-s="0">Skip to end</button></div>
+  </div>
+ </div></div>
+ <div class="wrap">
+  <div class="grid82" id="grid"></div>
+  <div id="after">
+   <div class="verdict big" id="verdict"></div>
+   <p class="sub" id="vsub"></p>
+   <div class="kpis" id="kpis"></div>
+   <h3>Simulated season averages</h3>
+   <div class="scroll"><table id="stats"></table></div>
+   <h3>Playoffs</h3>
+   <div class="row"><button class="go" id="poBtn">Play the playoffs</button></div>
+   <div class="po" id="po"></div>
+   <div class="row" style="margin-top:14px" id="postRow"><button class="go" id="postBtn">Post to leaderboard</button><span id="postMsg" style="color:var(--mute);font-weight:600"></span></div>
+   <div class="row" style="margin-top:22px"><button class="go" id="againBtn">Draft a new team</button><button class="ghost" id="copyBtn">Copy result</button><button class="ghost" id="resimBtn">Re-simulate same five</button></div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const RAW={
+"Boston Clovers|1960s":"Dom Abbott,C,95,15,23,4.5,1.5,6;Desmond Collier,SF/SG,87,21,6,4,1.5,0.3;Walt Ruiz,SG,84,25,5,3,1.2,0.3;Chance Nolan,PG,85,18,5,8,1.3,0.1;Monty Prescott,PF/SF,80,20,9,2,1,0.4;Harvey Everly,PG,72,8,3,5,1.8,0.1",
+"Boston Clovers|1970s":"Damon Easton,C/PF,89,20,16,4,1.2,1;Desmond Collier,SF/SG,88,27,8,7,1.3,0.3;Dale Boone,PG,83,23,4,6,1.3,0.2;Rico Crane,PF,79,12,12,3,1,0.5;Isaac Talbot,SG,74,10,5,3,1.8,0.5",
+"Boston Clovers|1980s":"Buck Fowler,SF/PF,97,29,10,7,2,1;Mason Hale,PF/C,90,26,10,3,0.5,2;Sonny Archer,C,86,19,11,2,1,1.8;Marcus Porter,PG/SG,82,15,4,7,1.2,0.4;Ross Ortega,SG,78,15,4,5,1.1,0.1;Seth Prescott,C,80,8,7,2,0.5,1.3",
+"Boston Clovers|2000s":"Skip Dean,SF,90,27,7,5,1.6,0.6;Chance Radcliffe,PF/C,91,19,9,3,1.4,1.3;Grant Wolfe,SG,86,18,4,3,0.9,0.2;Jett Rollins,PG,84,13,5,9.8,2.3,0.1;Kirk Hollis,PF,80,22,9,5,1.4,0.6;Earl Bronson,C,73,7,8,1,0.4,1.7",
+"Boston Clovers|2010s":"Jett Rollins,PG,85,14,6,11,2,0.2;Mason Kemp,PG/SG,87,24,5,6,1.4,0.3;Gordy Corbin,PG,84,29,3,6,0.9,0.2;Tito Fowler,C/PF,83,14,7,5,0.9,1.3;Jace Ellison,SF/PF,86,24,7,3,1.1,0.7;Skip Dean,SF,84,19,6,4,1,0.4",
+"Boston Clovers|2020s":"Jace Ellison,SF/PF,93,30,9,5,1.1,0.7;Tad Keane,SG/SF,87,27,7,4,1.1,0.4;Drew Morrow,PG/SG,83,12,5,5,1,0.6;Keenan Shelby,C,84,20,7,2,0.7,1.9;Marty Easton,PG/SG,81,15,4,5,1,1.2;Troy Decker,PG,79,12,3,6,1.5,0.4",
+"Los Angeles Stars|1960s":"Wyatt Hartley,PG/SG,94,31,5,7,2,0.3;Dwayne Sexton,SF/PF,92,34,19,4,1.2,0.4;Levi Corbin,C,96,21,21,4,1,4;Zeke Shelby,SG,77,15,3,4,1,0.1;Denny Esposito,PF,75,15,10,2,0.8,0.5",
+"Los Angeles Stars|1970s":"Cam Tolliver,C,97,27,13,5,1,3.4;Wyatt Hartley,PG,92,29,4,9,2.6,0.7;Zeke Shelby,SG,84,25,3,5,1.4,0.2;Levi Corbin,C,93,15,19,4,1,3;Nolan Adair,SF,80,18,7,3,1.4,0.3;Skip Fenwick,PF,76,15,13,2,0.8,0.5",
+"Los Angeles Stars|1980s":"Chance Steele,PG,97,23,7,12,2,0.4;Cam Tolliver,C,93,24,8,3,1,2.5;Terrell Harlow,SF,87,21,6,3,1.2,0.7;Rollie Banks,SG,79,21,4,3,1.2,0.3;Darnell Burnett,SG/SF,76,9,3,4,1.2,0.6;Wiley Malone,PF,75,12,9,1,1,0.5",
+"Los Angeles Stars|1990s":"Hank Underwood,C,96,28,12,3,0.6,2.4;Chance Steele,PG,93,19,7,12,1.3,0.2;Otis Hawkins,SG,87,20,5,3,1.4,1;Rex Travers,SG/SF,81,17,4,3,2.3,0.6;Colby Wade,PG,79,18,3,7,1,0.1;Casey Weston,C,80,14,10,4,1.2,1.7",
+"Los Angeles Stars|2000s":"Otis Hawkins,SG/SF,98,35,5,5,2.2,0.5;Hank Underwood,C,99,30,14,4,0.5,3;Glenn Gibbs,PF/C,88,19,10,4,0.5,1.8;Quinn Lockhart,PF/SF,82,15,10,4,0.9,0.8;Jonah Knight,PG,74,10,3,3,1.1,0.1;Tad Everly,C,81,14,8,1,0.3,1.9",
+"Los Angeles Stars|2010s":"Otis Hawkins,SG,89,27,5,6,1.3,0.2;Glenn Gibbs,PF/C,87,18,11,3,0.6,1.7;Aaron Langley,C,84,17,12,1,1.1,2.4;Ramon Tolliver,SF/PF,92,27,8,8,1.3,0.6;Corey McCrae,SF,78,11,4,2,1.4,0.4;Ashton Copeland,PG,75,10,7,7,1.6,0.8",
+"Los Angeles Stars|2020s":"Ramon Tolliver,SF/PF,95,28,8,8,1.2,0.6;Calvin Decker,PF/C,93,26,12,3,1.3,2.4;Rafael Porter,PG/SG,95,28,8,8,1.6,0.4;Rafael Crane,SG,80,20,4,6,1,0.3;Troy Steele,PG,80,18,7,7,1,0.3",
+"Chicago Stampede|1970s":"Shane Langley,C,87,22,13,3,1,2.5;Roman Ainsley,SF,81,25,8,2,1,0.4;Keenan Whitfield,SF,80,22,6,2,1,0.3;Andre Bronson,PG,79,13,5,7,2,0.2;Bryce Graves,SG,78,15,7,3,2.2,0.3",
+"Chicago Stampede|1980s":"Julian Graves,SG/SF,99,35,6,6,3,1.3;Hector Boone,SF,84,17,6,5,2,0.8;Shane Langley,C,84,19,10,2,0.6,2;Jody Wade,SG/PG,78,23,3,7,1.3,0.2;Nolan Dawes,PF,77,12,8,2,1,0.8;Rudy Bell,PF,78,13,13,3,1,0.3",
+"Chicago Stampede|1990s":"Julian Graves,SG/SF,99,31,6,5,2.5,0.9;Hector Boone,SF/PF,93,22,8,6,2.6,1;Frankie Adair,PF,84,6,16,3,0.6,0.4;Nolan Dawes,PF,82,13,10,3,1.1,1;Wyatt Bradley,SF/PF,80,15,5,4,1,0.4;Myles Bell,PG/SG,76,7,3,3,1.1,0.4;Ralph Wilder,PG,74,13,2,4,0.8,0.1;Dejan Bronson,C,70,9,6,2,0.3,1",
+"Chicago Stampede|2000s":"Vic Quarles,PG,82,20,4,6,0.8,0.2;Eddie Rowe,SF,79,18,7,2,1,0.5;Isaac Gentry,SG,78,20,3,3,0.8,0.2;Sam Dorsey,PG/SG,76,15,3,6,1.2,0.3;Vance Lockhart,C,76,10,9,2,0.7,1.4;Vic Hawkins,PF,82,20,10,2,0.9,1.6",
+"Chicago Stampede|2010s":"Vic Quarles,PG,91,25,4,8,1,0.6;Yancy Crane,SG/SF,87,21,6,5,1.8,0.5;Vance Lockhart,C,85,12,11,5,1.2,1.5;Eddie Rowe,SF,81,17,7,3,1,0.6;Glenn Gibbs,C,82,17,12,3,0.5,2;Garrett Clayborne,SG,82,24,5,4,1,0.4",
+"Chicago Stampede|2020s":"Hugh Tucker,SF/SG,85,27,5,5,1,0.3;Garrett Clayborne,SG,83,25,5,4,0.9,0.4;Chance Bronson,C,80,18,11,3,0.8,0.8;Ashton Copeland,PG,78,13,5,5,1.8,0.9;Grady Boone,PG/SG,77,19,4,5,0.7,0.2;Ivan Larkin,SG,76,8,4,3,1.7,0.8",
+"Bay Area Tide|1960s":"Levi Corbin,C,99,50,25,2,1,5;Chet Galloway,SF,90,35,9,3,1.8,0.5;Clay Ford,C/PF,88,20,21,3,1,3;Ike Blackwell,SG,78,22,5,4,1,0.2;Myles Knight,PG,70,10,4,5,1.3,0.1;Marty Langley,PG,79,14,5,10,1.2,0.1",
+"Bay Area Tide|1970s":"Chet Galloway,SF,92,30,6,6,2.9,0.5;Clay Ford,C,85,17,16,3,0.8,2.5;Nolan Adair,SF/PF,79,16,8,2,1.3,0.3;Joel Avery,SG,76,20,4,5,1.3,0.2;Ike Blackwell,SG/PG,75,15,4,5,1,0.1;Rocco Barlow,C,72,9,9,2,1,1.2",
+"Bay Area Tide|1990s":"Dalton Bolden,SF,87,26,5,4,2,0.8;Reggie Corbin,PG,88,23,4,10,2,0.2;Ralph Bowers,SG,85,23,5,3,1.4,0.3;Cedric Sinclair,SG/SF,84,21,5,5,1.7,0.5;Lane Keane,PF,84,17,9,4,1.2,2.2;Sid Prescott,SG,72,15,3,3,1,0.1",
+"Bay Area Tide|2010s":"Doug Jarrett,PG,98,30,5,7,2,0.2;Carlos Nolan,SF/PF,96,26,7,5,1,1.6;Whit Boone,SG,87,22,4,2,1,0.6;Lane Osborne,PF,87,14,9,7,2,1.4;Elliot Bell,SF,79,8,4,3,1,0.4;Luca Hartley,C,77,7,9,2,0.7,1.7",
+"Bay Area Tide|2020s":"Doug Jarrett,PG,96,32,5,6,1.2,0.4;Yancy Crane,SF,83,18,6,5,1.3,0.3;Whit Boone,SG,82,21,4,2,0.7,0.6;Lane Osborne,PF/C,82,8,7,7,1.2,0.9;Curtis Shelby,SF,79,17,5,2,1,0.8;Curtis Wade,SG,77,20,3,4,0.8,0.3",
+"San Antonio Outlaws|1980s":"Silas Fenwick,SG/SF,91,33,5,3,1.2,1;Shane Langley,C,84,18,10,2,0.5,2;Bert Crane,SG,80,17,6,6,3.7,0.4;Ike Ashby,SF,80,24,6,1,0.8,0.3;Denny Brennan,PG,78,12,4,9,2.5,0.3",
+"San Antonio Outlaws|1990s":"Reggie Hawkins,C,96,29,11,3,1.7,3.3;Ernie Calloway,PF/C,92,22,12,3,0.8,2.5;Corey Rowe,SF,80,20,5,3,0.8,0.4;Reed Sutton,PG,77,13,2,8,1,0.2;Frankie Adair,PF,82,7,17,2,0.7,0.6;Rudy Blackwell,PF,79,17,8,2,1,0.4",
+"San Antonio Outlaws|2000s":"Ernie Calloway,PF/C,97,25,13,4,0.8,2.6;Skip Ford,SG,87,20,5,5,1.5,0.4;Dale Beacham,PG,86,22,3,6,0.9,0.1;Reggie Hawkins,C,85,15,10,2,1,2.5;Emmett Lyle,SF,74,7,3,1,1,0.5;Abe Burnett,SG/SF,76,12,4,2,1.4,0.3",
+"San Antonio Outlaws|2010s":"Harvey Reyes,SF,94,26,6,3,1.8,0.7;Clay Riggs,PF/C,85,23,9,2,0.6,1.2;Ernie Calloway,C,87,17,10,3,0.7,1.9;Dale Beacham,PG,85,20,3,7,0.7,0.1;Hugh Tucker,SG/SF,83,22,5,6,1.1,0.4;Skip Ford,SG,80,12,3,4,1,0.3",
+"San Antonio Outlaws|2020s":"Roman Ellison,C/PF,94,24,11,3.7,1.2,3.6;Emmett Ramsey,PG,85,25,4,6,1.7,0.4;Floyd Tucker,PG/SG,81,21,8,9,2,0.3;Dalton Dalton,SG/SF,77,19,4,3,1,0.4;Blaine Clayborne,SF,75,17,6,2,0.7,0.2",
+"Miami Flames|1990s":"Joel Maddox,C,90,22,10,2,0.5,3.9;Reggie Corbin,PG,87,20,3,8,1.7,0.1;Bennett Yates,SF,84,26,5,2,1,0.3;Terrell Banks,SF,81,19,6,4,1,0.2;Hank Bell,C,79,17,11,2,0.6,1.2;Whit Sinclair,PF,75,9,8,1,0.8,1",
+"Miami Flames|2000s":"Darius Crawley,SG/PG,95,30,5,7.5,2.2,1.3;Hank Underwood,C,91,23,10,3,0.5,2.3;Joel Maddox,C,82,15,8,1,0.4,2.7;Rex Travers,SG/SF,80,18,5,3,1.6,0.6;Colby Rhodes,PG,74,12,2,5,1,0.1;Nico Brennan,PF,72,10,9,1,0.6,0.3",
+"Miami Flames|2010s":"Ramon Tolliver,SF/PF,99,27,8,7,1.8,0.9;Darius Crawley,SG,90,25,5,5,1.7,0.9;Toby Gibbs,PF/C,87,19,8,2,0.9,1;Elliot Decker,PG,80,20,4,6,1,0.2;Colby Stokes,C,80,17,14,1,0.7,3.7;Grant Wolfe,SG,77,10,3,2,0.8,0.1;Harvey Wolfe,PG,72,10,3,4,1.5,0.2",
+"Miami Flames|2020s":"Yancy Crane,SF,89,22,6,6,1.8,0.4;Jody Lowry,C/PF,86,20,10,4,1.2,0.9;Percy Langley,SG/PG,82,24,5,5,0.8,0.2;Julian Redding,PG,78,13,4,6,1.1,0.3;Cole Bolden,SG/SF,72,13,3,2,0.5,0.2",
+"New York Empire|1970s":"Julian Porter,PG,91,23,6,7,2,0.3;Sid Paxton,C,89,21,13,2,0.8,1.5;Wyatt Mathis,SG,84,20,3,4,1.3,0.2;Jalen Gibbs,PF,84,16,11,3,1,0.5;Knox Benton,SF,78,16,4,3,1,0.2;Earl Baxter,PF/C,80,12,10,4,0.8,0.5",
+"New York Empire|1990s":"Keenan Waller,C,93,28,11,2,1,3.5;Rudy Bell,PF,79,12,11,3,1.4,0.3;Rafael Bolden,SG,78,19,3,5,1.3,0.2;Wyatt Sinclair,PG,79,13,5,10,1.5,0.1;Marcus Corbin,SG,81,20,3,2,0.8,0.2;Cedric Sinclair,SF/SG,82,19,4,4,1.4,0.4",
+"New York Empire|2020s":"Leon Kincaid,PG,89,28,4,7,0.9,0.2;Brock Abbott,C,87,25,13,3,0.7,0.7;Vance Travers,PF,84,24,10,5,0.8,0.4;Deacon Yardley,SF/PF,81,15,5,2,1.5,1;Wes Crawley,SF/SG,81,18,4,3,1,0.5;Cedric Pace,SG/SF,77,10,9,5,1.1,0.3",
+"Philadelphia Liberty|1960s":"Levi Corbin,C,99,33,24,8,1,4;Sam Crawley,SF/PF,86,24,13,4,1,0.4;Doug Baxter,SG,85,24,5,5,1,0.2;Keenan Whitfield,SF,82,19,8,2,1,0.3;Chet Kincaid,PF,74,10,12,2,0.6,0.6",
+"Philadelphia Liberty|1980s":"Andre Calloway,SF,94,26,8,4,2,1.8;Aaron Paxton,C,94,25,15,1.5,1,2;Xavier Brennan,PF,93,28,12,4,1.6,1;Ashton Ainsley,PG,82,13,3,8,2.3,0.3;Roman Dean,SG,82,20,3,5,1,0.2;Brock Malone,PF,81,11,5,3,1.5,1.2",
+"Philadelphia Liberty|2000s":"Clay Graves,PG/SG,94,33,4,6,2.5,0.2;Cole Pearce,C,85,11,14,1,0.4,3;Elliot Bell,SF,80,19,6,5,1.7,0.5;Ezra Wade,SG,74,11,4,4,1.4,0.2;Vic Hawkins,PF,78,13,8,1,0.8,1.2;Luther Castillo,PG,72,10,3,7,1.2,0.1",
+"Philadelphia Liberty|2020s":"Arnie Bowers,C,96,33,11,5,1,1.7;Tad Beacham,PG/SG,86,26,4,6,1,0.5;Rhett Bell,PG,88,21,6,10,1.2,0.5;Sterling Nash,PG/PF,84,16,8,8,1.6,0.8;Gil Goodwin,PF/SF,78,17,7,3,0.8,0.6;Yancy Crane,SF,85,22,7,4,1.8,0.5",
+"Detroit Engines|1970s":"Irv Stanton,C,89,25,13,4,1.2,1.6;Lance Gentry,PG,87,27,5,7,1.2,0.2;Toby Tolliver,SF,76,15,8,2,0.8,0.3;Arlo Ortega,SG,73,11,3,4,1.8,0.3;Vic Benton,PG,73,16,2,5,1.3,0.1",
+"Detroit Engines|1980s":"Ashton Weston,PG,92,22,4,13.9,2.3,0.3;Boone Keane,SF,86,29,6,3,0.9,0.1;Owen Langley,SG,82,17,3,5,1,0.1;Hank Archer,C,82,15,12,2,0.9,1;Frankie Adair,PF/SF,82,9,11,1,1,0.7;Roman Hooper,SG,76,13,3,3,0.9,0.2",
+"Detroit Engines|1990s":"Eddie Irving,SF,91,25,9,7,1.7,0.6;Owen Langley,SG,82,22,3,4,1,0.1;Ashton Weston,PG,84,18,3,8,1.2,0.2;Marcus Corbin,SG,77,19,3,2,0.8,0.1;Dejan Mathis,PF,74,13,9,2,0.8,0.3",
+"Detroit Engines|2000s":"Sid Kincaid,PG,87,19,3,7,1,0.2;Cliff Steele,C,86,9,13,2,1.7,3.2;Frankie McCrae,PF,82,16,7,2,1,1.6;Kendall Shelby,SG,81,20,3,4,0.9,0.2;Ezra Holt,SF,77,14,5,3,0.7,0.8;Wes Finch,SG/SF,82,29,4,5,1,0.7",
+"Houston Comets|1970s":"Miles Nash,PF/C,88,28,17,2,1,2;Aaron Paxton,C,91,27,15,1,1,1.5;Lamar Mercer,PG,82,25,3,6,1.5,0.1;Rocco Ainsley,PF/SF,82,24,9,2,0.8,0.3;Grant Collier,SG,74,16,3,5,1,0.1",
+"Houston Comets|1990s":"Nash Ambrose,C,98,27,13,3,2,4;Beau Lyle,SG,87,21,6,5,1.8,0.6;Dejan Mathis,PF,79,15,10,2,0.8,0.4;Lance Carver,PG,76,13,2,6,0.8,0.1;Brady Ellison,SG,75,16,3,4,1.4,0.3;Denny Maddox,PF/SF,75,10,6,3,1.5,1;Xavier Brennan,PF,85,19,13,4,1.2,0.5",
+"Houston Comets|2000s":"Rico Ashby,SG/SF,93,30,6,6,1.5,0.8;Owen Calloway,C,89,25,10,2,0.4,2;Clay Yates,PG,84,21,6,7,1.6,0.4;Craig Dawes,SF,75,10,5,2,1,1;Nash Morrow,PG,74,13,3,5,1.4,0.2",
+"Houston Comets|2010s":"Rhett Bell,SG/PG,97,36,7,8,2,0.7;Craig Hendrix,PG,88,19,5,8,1.9,0.2;Troy Steele,PG,86,27,8,7,1.6,0.4;Aaron Langley,C,84,18,12,1,0.9,1.5;Troy Heller,C,81,16,13,1,0.7,1.9;Lonnie Malone,SG,77,17,2,3,0.6,0.4;Rocco Benton,PF,72,6,6,1,1,0.4",
+"Milwaukee Elk|1970s":"Cam Tolliver,C,99,34,16,5,1.4,3;Eli Yoder,PG,89,19,5,8,1,0.1;Whit Corbin,SF,81,21,7,4,1.2,0.4;Isaac Tatum,PG/SG,75,17,4,5,1.3,0.2;Earl Prescott,SG,73,13,2,3,0.8,0.1",
+"Milwaukee Elk|1980s":"Frankie Fenwick,SG,87,22,6,5,1.5,0.4;Bennett Graves,SF,85,21,7,4,1.3,0.6;Rudy Blackwell,PF,84,23,9,3,1.3,0.6;Irv Clayborne,PG/SF,78,13,5,7,1.6,0.6;Rudy McCrae,C,80,16,9,3,1,0.8;Irv Stanton,C,80,14,6,3,1,0.6",
+"Milwaukee Elk|2000s":"Grant Wolfe,SG,87,23,5,4,1.2,0.2;Ashton Cobb,SF,82,22,7,3,1.1,0.6;Dale Adair,PG,82,19,4,7,1.1,0.2;Lonnie Quarles,SG,82,26,4,2,1.2,0.2;Luca Hartley,C,77,15,10,2,0.6,2",
+"Milwaukee Elk|2020s":"Lane Fenwick,PF,98,31,12,6,1.1,1.4;Rusty Dillard,PG,86,25,4,7,1,0.2;Drew Morrow,PG/SG,85,18,5,7,1.6,0.6;Nico Prescott,SF,83,20,5,5,1.1,0.2;Nolan Rollins,C,81,15,5,1,0.5,2.5",
+"Phoenix Scorch|1970s":"Whit Dean,SG/PG,85,25,3,6,1.5,0.3;Ford Hawkins,PF/SF,84,24,10,4,1,0.6;Dion Galloway,SG/SF,83,24,6,4,1.3,0.3;Rocco Crawley,C,80,19,9,5,1.5,0.8;Dax Brennan,SG,76,18,4,3,1,0.2",
+"Phoenix Scorch|1990s":"Xavier Brennan,PF,95,26,12,5,1.6,1;Levi Ellison,PG,89,22,4,11,1.5,0.2;Kendall Stokes,PG,87,17,7,10,2,0.4;Levi Thorne,PF,82,26,7,2,0.8,0.5;Corey Graves,SG/SF,79,17,5,4,1.6,0.4;Zeke Vance,SG,74,15,3,3,1,0.1",
+"Phoenix Scorch|2000s":"Gil Radcliffe,PG,92,18,4,11,0.8,0.1;Dane Lowry,PF/C,87,26,9,1,0.9,1.6;Arlo Monroe,SF/PF,85,19,10,2,2,1.5;Marcus Winslow,SG/SF,79,17,5,4,1,0.4;Boone Bolden,SG,74,18,3,3,1.1,0.2;Tad Jennings,SG,72,14,3,2,1,0.2",
+"Phoenix Scorch|2020s":"Ned Calloway,SG,90,28,5,6,1,0.3;Carlos Nolan,SF/PF,91,28,7,5,0.9,1.2;Craig Hendrix,PG,86,16,4,10,1.7,0.3;Arlo Alder,C,80,18,10,1.5,0.7,0.7;Wes Crawley,SF,80,15,4,3,1.1,0.6",
+"Dallas Wranglers|1980s":"Malik Fowler,SF,85,29,6,4,1,0.3;Rusty Sutton,SG,82,21,4,3,0.9,0.2;Cole Benton,PG,80,17,3,7,2,0.2;Wiley Lambert,PF/C,78,15,8,2,1,1;Vance Vaughn,C,74,10,10,1,0.4,1.2",
+"Dallas Wranglers|2000s":"Monty Oakley,PF,95,26,9,3,0.8,0.9;Gil Radcliffe,PG,86,18,3,8,0.9,0.1;Bryce Lawson,SG/SF,81,21,5,4,1.1,0.3;Merle Finch,SG/PG,79,18,3,4,1.2,0.2;Corey Larkin,SF,78,19,7,2,1.1,0.6;Kendall Stokes,PG,80,10,6,9,1.8,0.4",
+"Dallas Wranglers|2020s":"Rafael Porter,PG/SG,97,33,9,9,1.4,0.5;Mason Kemp,PG/SG,89,25,5,5,1.2,0.4;Calvin Decker,PF/C,90,24,12,3,1.2,2.2;Keenan Shelby,C,82,20,9,2,0.7,1.8;Rollie Hayes,PF,76,12,7,2,0.9,0.8;Adrian Bowers,C,75,9,8,1,0.5,1.4",
+"Seattle Rain|1970s":"Monty Bell,PF,88,29,13,2,1,1;Brady Darby,PG,83,23,3,6,2.4,0.4;Marcus Porter,SG,82,19,5,4,1.6,1;Rudy McCrae,C,81,17,12,3,1,1;Drew Travers,SG,76,21,3,4,1.6,0.1",
+"Seattle Rain|1990s":"Gus Underwood,PG,92,22,5,9,2.6,0.3;Sonny Bell,PF,88,19,11,2,1.4,1.6;Malik Dawes,SF,81,17,6,4,0.9,0.2;Colby Lowry,SG,77,14,4,3,1.8,0.2;Wiley Lambert,PF/C,74,12,5,2,0.8,0.6;Dom Yoder,PF,79,19,8,2,1,1",
+"Oklahoma City Twisters|2010s":"Carlos Nolan,SF/PF,97,32,8,5,1.3,1.2;Troy Steele,PG,95,31,11,10,1.6,0.4;Brock Boone,SF,90,28,7,4,2.2,0.4;Rhett Bell,SG,84,17,4,4,1.1,0.3;Milo Fletcher,PF/C,82,15,9,1,0.5,3.7;Doug Beacham,C,77,13,10,2,1.2,1",
+"Oklahoma City Twisters|2020s":"Eli Travers,PG/SG,98,32,5,6,1.8,1;Dante Dorsey,SF/SG,85,21,5,5,1.4,0.6;Vic Lyle,C/PF,85,17,8,2,0.6,2.5;Dante Porter,C,78,9,10,4,0.8,1.1;Quinn Benton,SG,76,11,4,1.5,1,0.4",
+"Denver Peaks|1980s":"Denny Dean,SF,90,29,6,4,1,0.6;Gene Hale,PG,84,19,9,8,2.4,0.3;Hank Decker,SF/PF,82,29,5,3,0.6,0.3;Lance Ashby,C/PF,85,25,9,3,1,0.6;Del Hayes,SG,89,27,5,4,1,0.9",
+"Denver Peaks|1990s":"Cole Pearce,C,87,13,13,2,0.6,4;Calvin Collier,PF,77,17,9,2,1,0.8;Derek Gaines,PG,80,20,2,6,1,0.1;Yancy Hawkins,PF,82,19,10,2,1,1.5;Colby Wade,PG,78,17,3,8,1,0.1",
+"Denver Peaks|2020s":"Reggie Copeland,C,99,26,12,10,1.4,0.8;Vic Crane,PG,86,21,4,6,1,0.4;Seth Sutton,SF,81,17,7,1.5,0.6,0.5;Wiley Rhodes,PF,80,14,6,3,0.8,0.6;Jalen Keane,SG,76,10,3,2,1.4,0.5",
+"Utah Canyons|1980s":"Boone Keane,SF,87,30,6,4,1,0.2;Sid Dean,PF,92,27,11,3,1.4,0.7;Sonny Chandler,PG,90,15,3,13,2.8,0.2;Lonnie Yardley,C,76,6,9,1,0.4,4.5;Stan Weston,SG,78,22,4,2,1.3,0.3",
+"Utah Canyons|1990s":"Sid Dean,PF,95,28,11,3,1.4,0.8;Sonny Chandler,PG,91,15,3,13,2.5,0.2;Andre Heller,SG,79,15,4,4,1.4,0.2;Calvin Mercer,SF,72,10,5,2,1.3,0.3;Arlo Ramsey,C,72,7,7,1,0.4,2",
+"Utah Canyons|2010s":"Tyrell Travers,SG,87,26,4,5,1.4,0.3;Abe Nolan,C,86,14,14,1,0.8,2.5;Clay Wade,SF,83,22,5,4,1,0.3;Hector Ford,PG,87,21,4,10,1.2,0.3;Troy Jarrett,PF,79,17,8,2,1.5,1",
+"Orlando Gators|1990s":"Hank Underwood,C,95,29,13,3,1,3;Dom Ashby,PG/SG,90,22,5,7,1.7,0.5;Nolan Dawes,PF,80,13,9,3,1,1.2;Tyrell Steele,SG/SF,79,17,6,3,1.6,0.4;Chance Archer,SF,74,15,3,2,0.9,0.2",
+"Orlando Gators|2000s":"Rico Ashby,SG/SF,96,32,7,5,1.6,1;Aaron Langley,C,92,21,14,2,1,2.9;Percy Sutton,PF/SF,80,18,6,2,1,0.6;Colby Porter,SF,78,17,5,5,0.8,0.3;Jamal Banks,PG,77,17,4,5,1,0.1;Eddie Irving,SF,80,19,5,3,1,0.4",
+"Orlando Gators|2020s":"Curtis Burnett,PF,87,25,8,5,0.9,0.5;Luther Dalton,SF,85,23,6,5,1.2,0.4;Trent Dillard,SG/PG,78,13,3,3,1.6,0.6;Tito Shelby,C,74,11,9,2,0.6,0.6;Percy Abbott,PG,72,13,4,4,0.6,0.3",
+"Cleveland Ironmen|1990s":"Tito Prescott,PG,87,19,3,10,1.2,0.2;Grady Brock,C,86,21,10,4,0.8,0.6;Felix Burke,PF,84,18,8,3,0.8,2.6;Myles Bell,SG,80,19,5,4,1.8,0.6;Arlo Easton,SG/SF,72,13,5,4,1.3,0.3",
+"Cleveland Ironmen|2000s":"Ramon Tolliver,SF,99,30,8,7,1.7,1;Harlan Dorsey,C,80,18,8,1.5,0.5,1.6;Otis Yardley,PG,79,18,3,4,0.9,0.1;Alvin Fairbanks,SG,74,15,4,3,1.5,0.3;Eli Barlow,PF,74,8,8,1,0.9,0.6",
+"Cleveland Ironmen|2010s":"Ramon Tolliver,SF/PF,98,27,8,8,1.4,0.6;Mason Kemp,PG,89,25,3,6,1.2,0.3;Amos Hooper,PF,83,19,10,2,0.7,0.4;Felix Lacey,C,74,9,9,1,0.5,0.8;Lonnie Calloway,SG,74,12,3,2,1,0.2",
+"Cleveland Ironmen|2020s":"Tyrell Travers,SG,90,28,5,5,1.5,0.4;Keenan Hawkins,PF/C,86,18,9,3,0.9,1.6;Alden Riggs,PG,84,21,3,8,1.2,0.1;Cody Oakley,C,82,14,10,2,0.7,1.2;Emmett Pearce,SF,74,12,5,3,0.8,0.3",
+"Brooklyn Bridges|1970s":"Andre Calloway,SF,96,31,12,5,2.2,2;Hank Beacham,PF,78,16,10,2,1.2,0.5;Zeke Blackwell,C,77,15,10,3,0.6,1.5;Craig Bradley,PG/SG,77,15,3,4,2.8,0.4;Dom Holt,SG,75,15,2,3,1.3,0.2",
+"Brooklyn Bridges|2000s":"Kendall Stokes,PG,91,16,7,9,2,0.3;Kirk Gentry,SG/SF,89,26,6,5,1.3,0.6;Alvin Vaughn,SF,81,22,5,4,0.9,0.3;Grant Hamlin,PF,80,16,9,2,1.2,1.3;Rex Collier,C,72,13,6,1,0.5,0.8",
+"Brooklyn Bridges|2020s":"Carlos Nolan,SF/PF,94,29,7,6,0.9,1.4;Mason Kemp,PG/SG,88,27,5,6,1.4,0.6;Rhett Bell,PG,88,24,8,11,1.3,0.7;Wes Crawley,SF,82,26,4,3,1,0.4;Nico Archer,C,76,12,9,2,0.8,2.5",
+"Portland Lumberjacks|1970s":"Seth Prescott,C,93,19,14,5,1,3.2;Clay Sexton,PF,84,20,11,3,1,0.8;Dean McCrae,SG,79,24,3,4,1,0.1;Ford Frost,PG,78,15,3,5,2,0.3;Garrett Holt,SF,73,12,5,3,1.5,0.6",
+"Portland Lumberjacks|1990s":"Beau Lyle,SG,93,27,7,6,2,0.8;Roman Darby,PG,83,18,3,8,1.6,0.2;Frankie McCrae,PF,82,17,7,2,1,1.2;Sonny Collier,SF,77,16,8,3,1.4,0.8;Rollie Adair,PF,78,14,10,1,0.8,0.6;Boone Everly,C,73,15,7,1,0.4,0.5",
+"Portland Lumberjacks|2010s":"Rusty Dillard,PG,93,32,4,8,1,0.3;Clay Riggs,PF/C,86,23,10,2,0.9,1;Adrian Carver,SG,83,23,4,4,1,0.4;Shane Everly,SF,78,15,7,5,1,0.6;Dante Osborne,C,76,15,10,3,1,1.4;Myles Hartley,SG,85,22,5,5,1.1,0.3",
+"Indiana Racers|1990s":"Emmett Bronson,SG,87,23,4,3,1.2,0.3;Rafael Sutton,C,79,18,7,2,0.5,1.2;Malik Dawes,SF/PF,80,19,9,4,0.9,0.3;Wyatt Sinclair,PG,77,10,4,8,1,0.1;Reggie McCrae,PF,75,10,10,1,0.7,1.3;Cal Corbin,SF,79,21,6,3,1,0.3",
+"Indiana Racers|2010s":"Brock Boone,SF,89,24,7,4,1.9,0.3;Rhett Ingram,SG,85,23,5,4,2.4,0.8;Cedric Brock,C,78,17,9,2,0.5,2.5;Zeke Yardley,PF,79,17,8,3,0.8,0.8;Jett Monroe,PG,77,15,4,4,1,0.4;Trent Pace,C/PF,82,18,12,5,0.6,0.5",
+"Indiana Racers|2020s":"Gabe Porter,PG,88,20,4,11,1.2,0.7;Amos Ainsley,PF,85,21,7,4,0.9,0.5;Skip Prescott,C,80,17,7,1.5,0.6,2.3;Ramon Bailey,SG,75,17,5,2,0.6,0.2;Vance Conway,PG/SG,74,10,3,5,0.9,0.2",
+"Atlanta Peaches|1960s":"Gus Harlow,PF/C,90,28,17,3,1,1;Bert Stokes,PG,84,18,6,6,1.5,0.1;Gene Ellison,SG/SF,81,24,6,3,1.3,0.2;Dejan Carver,C,78,19,12,2,0.8,1;Boone Hartley,SF,82,24,8,4,1,0.4",
+"Atlanta Peaches|1980s":"Lane Sutton,SF,92,30,7,3,1.4,0.6;Leon Graves,PG,79,13,4,10,2.2,0.5;Gene Ruiz,PF/C,79,17,10,1,0.8,0.8;Percy Wilder,C,74,8,9,1,0.6,3.6;Amos Gentry,PG,72,10,2,5,1.3,0.1",
+"Atlanta Peaches|2020s":"Rudy Keane,PG,89,28,4,10,1.1,0.2;Cal Halsey,PF/SF,82,19,10,5,1.2,0.8;Floyd Tucker,SG/PG,82,22,5,6,1.4,0.3;Troy Heller,C,78,12,12,1,0.8,1.3;Ralph Goodwin,SF,75,15,4,2,0.7,0.3",
+"Minnesota Blizzard|2000s":"Chance Radcliffe,PF,97,24,14,5,1.5,1.5;Dale Adair,PG,84,20,3,7,1,0.2;Cedric Sinclair,SG,80,17,4,4,1.2,0.3;Grady Ortega,SF,76,19,5,3,0.8,0.4;Amos Hooper,PF/C,84,20,15,2,0.7,0.4;Dom Baxter,C,80,23,11,2,0.8,1.6",
+"Minnesota Blizzard|2020s":"Brady Morrow,SG,93,27,6,5,1.3,0.6;Brock Abbott,C/PF,85,22,9,3,0.7,0.7;Abe Nolan,C,85,14,13,1,0.7,2.1;Vance Travers,PF,81,18,7,5,0.7,0.2;Zeke Crawley,PG,76,11,3,6,1.1,0.3;Blaine Beacham,SF,76,11,4,1.5,0.9,0.8",
+"LA Surf|2010s":"Craig Hendrix,PG,94,20,4,10,2.4,0.1;Cole Pace,PF,89,23,9,4,1,0.5;Darnell Underwood,C,81,10,14,1,0.7,2.2;Chance Wolfe,SG,76,16,2,2,0.5,0.1;Harvey Garner,SG,76,18,2,3,0.9,0.2",
+"LA Surf|2020s":"Harvey Reyes,SF,92,25,7,4,1.6,0.5;Brock Boone,SF/SG,88,24,6,5,1.5,0.4;Rhett Bell,PG,86,18,5,9,1.2,0.6;Dom Jennings,SG,79,21,3,2,1,0.3;Monty Gibbs,C,79,14,11,2,0.6,1.1",
+"Toronto Moose|2000s":"Kirk Gentry,SG/SF,92,27,6,4,1.5,1.1;Toby Gibbs,PF/C,87,24,10,3,0.9,1;Rico Ashby,SF,80,15,6,3,1.1,1.5;Jamal Bowers,C/PF,76,14,10,2,0.6,1.1;Earl Vance,PG,74,13,3,6,1.4,0.2",
+"Toronto Moose|2010s":"Harvey Reyes,SF,95,27,7,3,1.8,0.4;Julian Redding,PG,87,22,5,7,1.4,0.3;Hugh Tucker,SG,86,27,5,5,1,0.2;Amos Ainsley,PF,84,17,7,3,0.9,0.7;Eddie Bolden,C,79,9,6,4,0.9,0.9;Milo Fletcher,C/PF,79,15,8,1,0.4,1.4",
+"Memphis Blues|2010s":"Eddie Bolden,C,87,17,8,4,1,1.6;Andre Dorsey,PF,84,20,12,2,0.8,0.3;Zeke Crawley,PG,84,20,3,6,1.3,0.3;Malik Farrow,SF,81,20,6,3,1.5,0.7;Toby Morrow,SG,75,9,4,1,1.6,0.5",
+"Memphis Blues|2020s":"Levi Underwood,PG,89,27,6,8,1.1,0.3;Rollie Hale,PF/C,86,22,6,2,1.2,2.4;Wyatt Pace,SG,82,21,5,4,1,0.4;Doug Beacham,C,74,8,11,2,0.9,1.1;Floyd Yoder,SF,73,15,3,2,0.9,0.3",
+"New Orleans Bayou|2010s":"Calvin Decker,PF/C,93,28,11,2,1.5,2.6;Glenn Oakley,C,88,25,13,5,1.6,1.4;Drew Morrow,PG,84,19,4,7,1.6,0.8;Mason Fairbanks,SG/SF,78,17,5,6,1.2,0.4;Lonnie Malone,SG,78,17,3,4,1,0.2",
+"New Orleans Bayou|2020s":"Gil Coleman,PF,87,27,7,4,1,0.6;Lance Harlow,SF,84,24,6,5,0.7,0.5;Adrian Carver,SG/PG,80,20,4,5,0.9,0.5;Jalen Burnett,C,79,17,12,2,0.6,0.8;Gene Conway,SF,77,10,4,3,1.7,0.8",
+"Cincinnati Rivermen|1960s":"Eli Yoder,PG/SG,97,31,10,11,1.5,0.2;Earl Baxter,PF/C,89,21,20,3,1,0.6;Corey Greer,SF,81,25,8,3,1,0.2;Dwayne Hollis,C,77,19,13,2,0.6,1;Gene Bronson,SG,74,16,3,3,0.8,0.1",
+"Sacramento Gold|2000s":"Lane Keane,PF,92,27,11,4.5,1.6,1.7;Brady Tatum,SF,84,24,5,2,1,0.1;Wes Bronson,PG,81,21,4,5,1,0.1;Casey Weston,C,81,12,9,4,1,1.2;Monty Morrow,SG,78,12,4,4,2.2,0.5;Colby Rhodes,PG,76,13,3,7,1.4,0.1",
+"Sacramento Gold|2020s":"Trent Pace,C/PF,88,19,13,8,0.8,0.5;Emmett Ramsey,PG,87,26,4,6,1.7,0.4;Frankie Reyes,SF/PF,77,15,6,2,0.9,0.6;Cal Baxter,SG,77,15,3,5,0.6,0.4;Garrett Clayborne,SG,82,23,4,4,0.8,0.3",
+"Baltimore Harbor|1970s":"Miles Nash,PF/C,90,23,14,2,1,2.5;Skip Sawyer,C,85,11,15,4,1,0.6;Gordy Paxton,SG,80,21,4,3,1.6,0.4;Whit Corbin,SF,80,20,7,3,1,0.5;Gordy Stokes,PG,79,15,2,13,1.5,0.1;Wyatt Mathis,SG,87,26,5,4,1.3,0.2",
+"Washington Monuments|2000s":"Hector Hughes,PG,89,29,5,6,2,0.3;Rafael Wilder,PF,81,22,9,2,1,0.3;Emmett Porter,SF,81,20,7,4,2,0.3;Alvin Fairbanks,SG,79,22,6,5,2.9,0.6;Kirk Fletcher,C,73,10,9,1,0.5,1.7;Julian Graves,SG/SF,88,23,6,5,1.4,0.4",
+"Charlotte Stingers|1990s":"Hank Dunbar,PF,84,22,10,4,1,0.4;Joel Maddox,C,86,22,10,2,0.7,3.2;Bennett Yates,SF,85,26,4,2,1,0.3;Ernie Crane,PG,75,10,3,9,1.5,0.1;Arnie Clayborne,SG,74,15,3,2,1,0.2;Luca Vance,PF,78,14,11,4,0.8,0.4",
+"Charlotte Stingers|2020s":"Drew Gentry,PG,86,24,6,8,1.6,0.3;Reggie Keller,SF/PF,79,20,7,3,0.9,0.8;Rhett Pickett,SF,78,17,4,3,0.8,0.6;Ashton Kincaid,SG/PG,79,21,4,5,1.2,0.3;Cody Boone,C,73,12,9,1,0.6,1.2",
+"Boston Clovers|1950s":"Chance Nolan,PG,90,21,6,9.5,1.2,0.1;Dom Abbott,C,94,18,24,3,1.2,5;Lance Adair,SG,85,22,4,3,1,0.2;Monty Prescott,PF,82,18,9,2,1,0.4;Beau Adair,SF,77,15,7,2,1,0.3",
+"Los Angeles Stars|1950s":"Ross Tolliver,C,96,28,14,3,1,2.5;Andre Radcliffe,PF,80,15,10,3,1,0.5;Hollis Carver,SF,82,18,9,4,1,0.4;Adrian Hamlin,PG,78,13,4,5,1.2,0.1;Dwayne Sexton,SF,88,25,15,4,1,0.4",
+"Atlanta Peaches|1950s":"Gus Harlow,PF/C,92,29,16,3,1,1;Boone Hartley,SF,84,23,10,3,1,0.3;Ramon Rutledge,C,80,20,11,2,0.6,1;Adrian Hamlin,PG,77,12,4,5,1,0.1;Ike Harlow,PG/SG,72,9,3,4,1,0.1",
+"New York Empire|1980s":"Dax Jennings,SF,89,33,6,3,1,0.3;Keenan Waller,C,90,24,10,2,1,3.2;Wyatt Sinclair,PG,80,13,5,10,2,0.1;Alvin Nash,SG,76,17,4,4,1,0.3;Gene Hughes,C/PF,77,16,7,1,0.5,0.6;Rudy Bell,PF,79,12,13,3,1,0.3",
+"San Antonio Outlaws|1970s":"Silas Fenwick,SG/SF,90,29,5,3,1.4,1.2;Hank Beacham,SF/PF,80,20,9,3,1.5,0.4;Knox Ainsley,PG,79,23,3,5,1.4,0.2;Zeke Blackwell,C,76,13,8,3,0.8,1.3;Austin Weston,SG,72,10,3,5,1.8,0.3",
+"Minnesota Blizzard|1990s":"Chance Radcliffe,PF,90,22,10,4,1.5,1.8;Beau Cobb,PG,84,17,3,8,1.3,0.2;Stan Sinclair,PF,80,20,9,4,1.6,0.8;Hugh Collier,PG,81,18,4,8,1.7,0.3;Luther Wade,SF,72,12,4,2,0.8,0.4",
+"Charlotte Stingers|2000s":"Craig Hendrix,PG,94,21,6,11,2.7,0.1;Carlos Morrow,PG/SG,85,22,4,8,2.2,0.5;Zeke Yardley,PF,84,21,9,2,0.6,0.8;Skip Wolfe,C,80,11,12,1,0.6,1.1;Brady Tatum,SF,78,16,4,1,0.7,0.1",
+"Memphis Blues|2000s":"Glenn Gibbs,PF/C,86,21,9,3,0.5,1.7;Barrett Archer,SF/SG,78,16,5,4,0.7,0.2;Malik Farrow,SF,78,20,6,2,1.3,0.9;Craig Dawes,SF,76,10,5,2,1,1;Colby Rhodes,PG,76,12,3,7,1.2,0.1",
+"Sacramento Gold|2010s":"Glenn Oakley,C,88,27,11,5,1.4,1.3;Malik Farrow,SF,80,21,6,3,1,0.6;Gordy Corbin,PG,80,20,3,6,1,0.1;Yancy Lyle,PG,76,16,3,6,1.3,0.2;Vance Yardley,C,72,12,8,2,0.8,0.6",
+"Detroit Engines|2010s":"Cole Pace,PF,86,24,8,5,0.7,0.4;Marcus Monroe,C,84,16,15,1,1.7,1.7;Gil Goodwin,SF/PF,79,19,6,2,0.8,0.5;Elliot Gibbs,PG,78,18,4,6,0.8,0.1;Jalen Keane,SG,76,14,4,2,1.3,0.2"
+};
+const COL={"Boston Clovers": "#007a33", "Los Angeles Stars": "#552583", "Chicago Stampede": "#ce1141", "Bay Area Tide": "#1d428a", "San Antonio Outlaws": "#6b6e70", "Miami Flames": "#98002e", "New York Empire": "#f58426", "Philadelphia Liberty": "#006bb6", "Detroit Engines": "#c8102e", "Houston Comets": "#ce1141", "Milwaukee Elk": "#00471b", "Phoenix Scorch": "#e56020", "Dallas Wranglers": "#00538c", "Seattle Rain": "#00653a", "Oklahoma City Twisters": "#007ac1", "Denver Peaks": "#0e2240", "Utah Canyons": "#002b5c", "Orlando Gators": "#0077c0", "Cleveland Ironmen": "#860038", "Brooklyn Bridges": "#222", "Portland Lumberjacks": "#e03a3e", "Indiana Racers": "#c99a12", "Atlanta Peaches": "#e03a3e", "Minnesota Blizzard": "#0c2340", "LA Surf": "#c8102e", "Toronto Moose": "#ce1141", "Memphis Blues": "#5d76a9", "New Orleans Bayou": "#0c2340", "Cincinnati Rivermen": "#5a2d81", "Sacramento Gold": "#5a2d81", "Baltimore Harbor": "#002b5c", "Washington Monuments": "#002b5c", "Charlotte Stingers": "#1d1160"};
+const DB=Object.entries(RAW).map(([k,v])=>{const[team,dec]=k.split('|');return{team,dec,players:v.split(';').map(s=>{const a=s.split(',');return{name:a[0],pos:a[1].split('/'),imp:+a[2],pts:+a[3],reb:+a[4],ast:+a[5],stl:+a[6],blk:+a[7],team,dec}})}});
+const SLOTS=['PG','SG','SF','PF','C'];
+const OPP=["Atlanta","Boston","Brooklyn","Charlotte","Chicago","Cleveland","Dallas","Denver","Detroit","Golden State","Houston","Indiana","LA North","LA South","Memphis","Miami","Milwaukee","Minnesota","New Orleans","New York","Oklahoma City","Orlando","Philadelphia","Phoenix","Portland","Sacramento","San Antonio","Toronto","Utah","Washington"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+let MODE='classic',TEAMLOCK=null;
+const isPro=()=>true;
+const TEAMS=[...new Set(DB.map(e=>e.team))].filter(t=>DB.filter(e=>e.team===t).length>=2).sort();
+$('teamSel').innerHTML=TEAMS.map(t=>`<option>${esc(t)}</option>`).join('');
+function setMode(m){if(m!=='classic'&&!isPro()){$('proBox').hidden=false;return}MODE=m;$('proBox').hidden=true;[...$('modeRow').children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('teamSel').hidden=m!=='team';TEAMLOCK=m==='team'?$('teamSel').value:null;reset();if(m==='hard')note('Hard mode: no re-spins, and every opponent plays like a contender.');if(m==='team')note(`One franchise: every spin lands on the ${TEAMLOCK}. Only the decade changes.`)}
+$('modeRow').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+$('teamSel').onchange=()=>{TEAMLOCK=$('teamSel').value;reset();note(`One franchise: every spin lands on the ${TEAMLOCK}. Only the decade changes.`)};
+$('proX').onclick=()=>{$('proBox').hidden=true};
+addEventListener('storage',e=>{if(e.key==='pss-pro'&&isPro())$('proBox').hidden=true});
+let S;
+const fits=(p,s)=>p.pos.includes(s);
+function reset(){S={picks:0,lineup:{},rr:MODE==='hard'?0:2,cur:null,sel:null,mov:null,spinning:false};$('plist').innerHTML='';$('rT').textContent='—';$('rD').textContent='—';note('');drawLineup();drawTop()}
+const open=()=>SLOTS.filter(s=>!S.lineup[s]);
+const full=()=>open().length===0;
+const taken=n=>Object.values(S.lineup).some(p=>p&&p.name===n);
+const usable=p=>!taken(p.name);
+function note(t){$('note').textContent=t;$('note').style.display=t?'block':'none'}
+function drawTop(){$('roundLbl').textContent=full()?'Starting five set':`Pick ${S.picks+1} · ${open().length} spot${open().length===1?'':'s'} open`;$('rrLbl').textContent=`${S.rr} re-spin${S.rr===1?'':'s'} left`;$('spinBtn').disabled=S.spinning||full()||!!S.cur;$('rerollBtn').disabled=S.spinning||!S.cur||S.rr<1;$('simBtn').disabled=!full()}
+function drawLineup(){$('lineup').innerHTML=SLOTS.map(s=>{const p=S.lineup[s];let cls='',act='';if(S.sel&&fits(S.sel,s)){cls=p?' swap':' can';act=p?'Swap':'Place'}else if(S.mov){if(S.mov===s){cls=' moving';act='Cancel'}else if(!p&&fits(S.lineup[S.mov],s)){cls=' can';act='Move here'}else if(p&&fits(S.lineup[S.mov],s)&&fits(p,S.mov)){cls=' swap';act='Trade spots'}}return `<button class="lsl${cls}" data-slot="${s}"><span class="tag" style="${p?`background:${COL[p.team]||'#111'}`:''}">${s}</span>${p?`<span class="who">${esc(p.name)}<small>${p.pos.join('/')} · ${esc(p.team)} ${esc(p.dec)}</small></span>`:`<span class="empty">Open</span>`}${act?`<span class="act">${act}</span>`:''}</button>`}).join('')}
+function drawPlayers(){if(!S.cur){$('plist').innerHTML='';return}$('plist').innerHTML=S.cur.players.map((p,i)=>`<button class="pl${S.sel===p?' sel':''}" data-i="${i}" ${usable(p)?'':'disabled'}><span>${esc(p.name)}</span><span class="pos">${p.pos.map(x=>`<span>${x}</span>`).join('')}</span></button>`).join('')}
+function spin(){const pool=DB.filter(e=>(!TEAMLOCK||e.team===TEAMLOCK)&&(e!==S.cur||TEAMLOCK)&&e.players.some(p=>usable(p)&&open().some(s=>fits(p,s))));if(!pool.length){note('No team left has a player for your open spots. Move players around or start over.');return}const res=pick(pool);S.spinning=true;S.cur=null;S.sel=null;S.mov=null;note('');drawPlayers();drawLineup();drawTop();$('reelT').classList.add('spin');$('reelD').classList.add('spin');const teams=[...new Set(DB.map(e=>e.team))],decs=['1960s','1970s','1980s','1990s','2000s','2010s','2020s'];const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;let n=0;const iv=setInterval(()=>{$('rT').textContent=pick(teams);$('rD').textContent=pick(decs);if(++n>(fast?0:14)){clearInterval(iv);$('rT').textContent=res.team;$('rD').textContent=res.dec;$('reelT').classList.remove('spin');$('reelD').classList.remove('spin');S.cur=res;S.spinning=false;drawPlayers();drawTop()}},70)}
+function place(slot){const p=S.sel;if(!p||!fits(p,slot))return;const old=S.lineup[slot];S.lineup[slot]=p;let msg='';if(old){const dest=open().find(s=>fits(old,s));if(dest){S.lineup[dest]=old;msg=`${old.name} slid over to ${dest}.`}else msg=`${old.name} was released. No open spot fits him.`}S.sel=null;S.cur=null;S.picks++;note(msg);drawLineup();drawPlayers();drawTop();if(full())$('simBtn').focus()}
+function moveTap(slot){const from=S.mov,mp=S.lineup[from],tp=S.lineup[slot];if(slot===from){S.mov=null}else if(!tp&&fits(mp,slot)){S.lineup[slot]=mp;S.lineup[from]=null;S.mov=null;note(`${mp.name} moved to ${slot}.`)}else if(tp&&fits(mp,slot)&&fits(tp,from)){S.lineup[slot]=mp;S.lineup[from]=tp;S.mov=null;note(`${mp.name} and ${tp.name} traded spots.`)}else return;drawLineup();drawTop()}
+$('spinBtn').onclick=spin;
+$('rerollBtn').onclick=()=>{if(S.rr<1)return;S.rr--;spin()};
+$('resetBtn').onclick=reset;
+$('plist').onclick=e=>{const b=e.target.closest('.pl');if(!b||b.disabled)return;const p=S.cur.players[+b.dataset.i];S.mov=null;S.sel=S.sel===p?null:p;if(S.sel){const op=p.pos.filter(s=>!S.lineup[s]);if(p.pos.length===1&&op.length===1){place(op[0]);return}note(op.length?'':`Every spot ${p.name} can play is taken. Tap one to swap him in.`)}else note('');drawPlayers();drawLineup()};
+$('lineup').onclick=e=>{const b=e.target.closest('.lsl');if(!b)return;const s=b.dataset.slot;if(S.sel){place(s);return}if(S.mov){moveTap(s);return}if(S.lineup[s]){const p=S.lineup[s];const any=SLOTS.some(t=>t!==s&&fits(p,t)&&(!S.lineup[t]||fits(S.lineup[t],s)));if(!any){note(`${p.name} has no other spot he can move to right now.`);return}S.mov=s;note(`Moving ${p.name}. Tap a highlighted spot, or tap him again to cancel.`);drawLineup()}};
+
+/* ---------- season sim ---------- */
+let SEA,timer,speed=30;
+const eraReb={"1960s":.68,"1970s":.85};
+function teamNet(L){const ps=SLOTS.map(s=>L[s]);const avg=ps.reduce((a,p)=>a+p.imp,0)/5;const sum=k=>ps.reduce((a,p)=>a+p[k]*(k==='reb'?(eraReb[p.dec]||1):1),0);const b=cl((sum('ast')-18)*.35,-4,1)+cl((sum('reb')-38)*.2,-4,1)+cl((sum('stl')+sum('blk')-7)*.5,-3,1)+cl((sum('pts')-105)*.05,-3,.5);return{net:(avg-80)*1.05+b,ps}}
+function simulate(){const{net:n0,ps}=teamNet({...S.lineup});const net=n0-(MODE==='hard'?5:0);const league=OPP.map(n=>({n,net:cl(rn()*4.2+(MODE==='hard'?2:0),-10,12)}));let sched=[...league,...league];const extra=[...league].sort(()=>Math.random()-.5).slice(0,24);sched=sched.concat(extra).sort(()=>Math.random()-.5);const tot=ps.map(()=>({pts:0,reb:0,ast:0,stl:0,blk:0}));const sumPts=ps.reduce((a,p)=>a+p.pts,0);const games=sched.map((o,gi)=>{const home=Math.random()<.5;let m=net-o.net+(home?1.8:-1.8)+rn()*11;const base=108+rn()*7;let us=Math.round(base+m/2),them=Math.round(base-m/2);if(us===them){const ot=5+Math.floor(Math.random()*8);us+=ot+(m>0?1:0);them+=ot+(m>0?0:1)}const W=us>them;const sc=cl(us*.8/sumPts,.62,1.2);const box=ps.map((p,i)=>{const r=eraReb[p.dec]||1;const b={pts:Math.max(0,Math.round(p.pts*sc*(1+rn()*.3))),reb:Math.max(0,Math.round(p.reb*r*(1+rn()*.32))),ast:Math.max(0,Math.round(p.ast*(1+rn()*.35))),stl:Math.max(0,Math.round(p.stl+rn()*1)),blk:Math.max(0,Math.round(p.blk+rn()*1.1))};for(const k in b)tot[i][k]+=b[k];return b});const top=box.reduce((bi,b,i)=>b.pts>box[bi].pts?i:bi,0);return{n:gi+1,opp:o.n,home,us,them,W,top,box}});SEA={net,ps,league,games,tot,shown:0,w:0,l:0,streak:0,best:0,po:null}}
+function startSeason(){simulate();$('draft').style.display='none';$('season').style.display='block';$('after').style.display='none';$('po').innerHTML='';$('poBtn').disabled=false;$('grid').innerHTML=Array.from({length:82},(_,i)=>`<div class="g" id="g${i}"></div>`).join('');$('rec').innerHTML='0<span>–</span>0';$('t1').textContent='Tip-off';$('t2').textContent='Game 1 of 82';scrollTo({top:0});run()}
+function step(){const g=SEA.games[SEA.shown++];g.W?(SEA.w++,SEA.streak++):(SEA.l++,SEA.streak=0);SEA.best=Math.max(SEA.best,SEA.streak);const c=$('g'+(g.n-1));c.className='g '+(g.W?'W':'L');c.textContent=g.W?'W':'L';c.title=`Game ${g.n}: ${g.home?'vs':'@'} ${g.opp} ${g.us}-${g.them}`;$('rec').innerHTML=`${SEA.w}<span>–</span>${SEA.l}`;const p=SEA.ps[g.top],b=g.box[g.top];$('t1').textContent=`${g.W?'W':'L'} ${g.us}–${g.them} ${g.home?'vs':'@'} ${g.opp}`;$('t2').textContent=`Game ${g.n} · ${p.name}: ${b.pts} pts, ${b.reb} reb, ${b.ast} ast${SEA.streak>4?` · ${SEA.streak}-game win streak`:''}`}
+function run(){clearTimeout(timer);if(SEA.shown>=82){finish();return}if(speed===0){while(SEA.shown<82)step();finish();return}step();timer=setTimeout(run,speed)}
+$('speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.s;[...$('speed').children].forEach(x=>x.classList.toggle('on',x===b));if(SEA&&SEA.shown<82)run()};
+function verdict(w){return w===82?['82–0. PERFECT.','You did it. Undefeated, start to finish.']:w>=75?['All-time juggernaut','One of the greatest regular seasons ever simulated.']:w>=65?['Title favorite','Dominant, but a few nights got away.']:w>=55?['Contender','Good enough to scare anyone in April.']:w>=45?['Playoff team','Solid, not special.']:w>=35?['Play-in bubble','The fit never quite came together.']:['Lottery bound','Time to tank and draft again.']}
+function finish(){$('postBtn').disabled=false;$('postMsg').textContent='';const s=SEA;$('after').style.display='block';const[v,sub]=verdict(s.w);$('verdict').textContent=v;$('vsub').textContent=sub;const ppg=s.games.reduce((a,g)=>a+g.us,0)/82,opp=s.games.reduce((a,g)=>a+g.them,0)/82;const leagueW=s.league.map(o=>Math.round(cl(41+o.net*2.6+rn()*3,15,66)));const rank=1+leagueW.filter(w=>w>s.w).length;$('kpis').innerHTML=[[`${s.w}–${s.l}`,'Record'],[ppg.toFixed(1),'Points per game'],[opp.toFixed(1),'Allowed per game'],[(ppg-opp>0?'+':'')+(ppg-opp).toFixed(1),'Point differential'],[s.best,'Longest win streak'],['#'+rank,'League standing']].map(([b,l])=>`<div class="kpi"><b>${b}</b><small>${l}</small></div>`).join('');const avg=s.tot.map(t=>Object.fromEntries(Object.entries(t).map(([k,v])=>[k,v/82])));const keys=['pts','reb','ast','stl','blk'];const mx=Object.fromEntries(keys.map(k=>[k,Math.max(...avg.map(a=>a[k]))]));$('stats').innerHTML=`<thead><tr><th>Player</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th></tr></thead><tbody>${s.ps.map((p,i)=>`<tr><td>${esc(p.name)}<small>${SLOTS[i]} · ${esc(p.team)} ${esc(p.dec)}</small></td>${keys.map(k=>`<td class="${avg[i][k]===mx[k]?'best':''}">${avg[i][k].toFixed(1)}</td>`).join('')}</tr>`).join('')}</tbody>`;s.avg=avg;s.rank=rank;$('after').scrollIntoView({behavior:'smooth',block:'start'})}
+function playoffs(){const s=SEA;const seeds=[...s.league].sort((a,b)=>b.net-a.net);const opps=[seeds[7],seeds[3],seeds[1],seeds[0]];const names=['First round','Conference semis','Conference finals','Finals'];const out=[];let alive=true;for(let r=0;r<4&&alive;r++){const o=opps[r];let a=0,b=0;const hc=s.rank<=2?[1,1,0,0,1,0,1]:[0,0,1,1,0,1,0];let gi=0;while(a<4&&b<4){const home=hc[gi++]===1;const m=s.net-(o.net+1.5)+(home?2:-2)+rn()*10.5;m>0?a++:b++}out.push({round:names[r],opp:o.n,a,b});if(b===4)alive=false}s.po={out,champ:alive};$('po').innerHTML=out.map(x=>`<div class="ser ${x.a===4?'win':'loss'}"><span>${x.round}<br><small style="color:var(--mute)">vs ${esc(x.opp)}</small></span><b>${x.a===4?'Won':'Lost'} ${x.a}–${x.b}</b></div>`).join('')+`<div class="verdict big" style="margin-top:8px">${alive?'Champions':'Season over'}</div>`;$('poBtn').disabled=true}
+$('poBtn').onclick=playoffs;
+
+$('resimBtn').onclick=startSeason;
+$('againBtn').onclick=()=>{clearTimeout(timer);$('season').style.display='none';$('draft').style.display='';reset();scrollTo({top:0})};
+$('copyBtn').onclick=async()=>{const s=SEA;const t=`82-0 SIM${MODE!=='classic'?' ('+MODE+' mode)':''}: ${s.w}-${s.l}\n`+s.ps.map((p,i)=>`${SLOTS[i]} ${p.name} (${p.team} ${p.dec}) ${s.avg[i].pts.toFixed(1)}/${s.avg[i].reb.toFixed(1)}/${s.avg[i].ast.toFixed(1)}`).join('\n')+(s.po?`\nPlayoffs: ${s.po.champ?'Champions':'Out in the '+s.po.out[s.po.out.length-1].round}`:'');try{await navigator.clipboard.writeText(t);$('copyBtn').textContent='Copied'}catch(e){$('copyBtn').textContent='Copy blocked'}setTimeout(()=>$('copyBtn').textContent='Copy result',1500)};
+const SPORT='nba',SIMTXT=$('simBtn').textContent,EMBED=window.parent!==window;
+let H2H=null;
+$('postRow').style.display='none';
+const roster=()=>SLOTS.map(s=>{const p=(SEA&&SEA.L?SEA.L[s]:null)||(SEA&&SEA.ps?SEA.ps[SLOTS.indexOf(s)]:null)||S.lineup[s];return p?{slot:s,name:p.name,team:p.team,dec:p.dec}:null}).filter(Boolean);
+const up=m=>{if(EMBED)parent.postMessage(Object.assign({pss:1,sport:SPORT},m),location.origin)};
+$('simBtn').onclick=()=>{if(H2H){const r=SLOTS.map(s=>({slot:s,name:S.lineup[s].name,team:S.lineup[s].team,dec:S.lineup[s].dec}));up({t:'lineup',code:H2H,net:+(teamNet({...S.lineup}).net).toFixed(2),roster:r});note('Locked in. Your matchup result is on the Online tab.');return}startSeason()};
+$('postBtn').onclick=()=>{if(!SEA)return;$('postBtn').disabled=true;$('postMsg').textContent='Posting…';up({t:'season',mode:MODE,wins:SEA.w,losses:SEA.l,champion:!!(SEA.po&&SEA.po.champ),roster:roster()})};
+addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(!d.pss)return;
+ if(d.t==='h2h'){H2H=d.code;if(MODE!=='classic')setMode('classic');else reset();$('season').style.display='none';$('draft').style.display='';$('h2hBar').hidden=false;$('h2hBar').textContent=`Head-to-head draft for room ${d.code}. Build your team, then tap "Lock in for the matchup".`;$('simBtn').textContent='Lock in for the matchup';scrollTo({top:0})}
+ if(d.t==='h2hEnd'){H2H=null;$('h2hBar').hidden=true;$('simBtn').textContent=SIMTXT}
+ if(d.t==='posted'){$('postMsg').textContent=d.msg;$('postBtn').disabled=!!d.ok}
+});
+
+reset();
+up({t:'ready'});
+}
+</script>
+</body>
+</html>

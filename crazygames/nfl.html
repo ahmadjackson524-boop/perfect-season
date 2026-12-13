@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>17-0 Sim</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4ef,#0f1411);--panel:light-dark(#ffffff,#18201b);--ink:light-dark(#121512,#eef2ec);--mute:light-dark(#5a615b,#9aa59c);--line:light-dark(#dfe3da,#29332c);--turf:#2f7d3f;--turf2:#286c36;--py:#ff6a13;--w:#1f9e52;--l:#e0393b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Teko,Impact,sans-serif;font-weight:600;line-height:1;margin:0;letter-spacing:.5px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 18px;font-weight:800}
+button:focus-visible{outline:3px solid var(--py);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#0d120f;color:#fff;border-bottom:6px solid var(--py)}
+header .wrap{display:flex;align-items:center;gap:14px;padding-block:12px;flex-wrap:wrap}
+header h1{font-size:46px}header h1 b{color:var(--py);font-weight:600}
+header p{margin:0;color:#aab3ab;font-size:14px;flex:1 1 220px}
+.fb{width:46px;height:30px;flex:none}
+</style>
+<header><div class="wrap">
+<svg class="fb" viewBox="0 0 46 30" aria-hidden="true"><ellipse cx="23" cy="15" rx="21" ry="13" fill="#8a4b22" stroke="#111" stroke-width="2"/><path d="M14 15h18M17 12v6M21 12v6M25 12v6M29 12v6" stroke="#fff" stroke-width="2"/></svg>
+<h1>17<b>–</b>0 SIM</h1>
+<p>Spin a team and decade, draft blind, swap freely. Then watch 17 weeks play out.</p>
+</div></header>
+
+<style>
+#draft .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;padding-block:20px}
+@media(max-width:780px){#draft .wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.slot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.reel{background:#0d120f;color:#fff;border-radius:12px;padding:10px 12px;text-align:center;border:2px solid #29332c;overflow:hidden}
+.reel small{display:block;color:#8c968e;font-size:13px;font-weight:600}
+.reel .big{font-size:24px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reel.spin .big{animation:jit .1s linear infinite}
+@keyframes jit{50%{transform:translateY(3px);opacity:.6}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.go{background:var(--py);color:#111}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.round{font-weight:800;color:var(--mute);font-size:14px}
+.plist{display:grid;gap:8px;margin-top:14px}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:10px 14px;font-weight:600}
+.pl:hover:not(:disabled){border-color:var(--py)}
+.pl.sel{border-color:var(--py);background:color-mix(in srgb,var(--py) 14%,var(--bg))}
+.pos{display:flex;gap:4px;flex:none}
+.pos span{font-size:12px;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--line)}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+.note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--py) 16%,var(--panel));font-size:14px;font-weight:600;display:none}
+</style>
+<style>
+.field{background:var(--turf);background-image:repeating-linear-gradient(0deg,var(--turf) 0 38px,var(--turf2) 38px 76px);border-radius:16px;padding:14px;border:4px solid #fff;position:relative;overflow:hidden}
+.field::before,.field::after{content:"";position:absolute;left:0;right:0;height:22px;background:#1d4f28;color:#fff}
+.field::before{top:0}.field::after{bottom:0}
+.field h2{font-size:30px;color:#fff;margin:14px 0 10px;position:relative}
+.ls{display:grid;gap:8px;position:relative}
+.lsl{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.92);color:#121512;border-radius:12px;padding:6px 10px;min-height:54px;border:3px solid transparent;width:100%;text-align:left;font-weight:600}
+.lsl .tag{font-family:Teko,Impact,sans-serif;font-size:22px;width:52px;height:40px;display:grid;place-items:center;border-radius:8px;background:#0d120f;color:#fff;flex:none}
+.lsl .who{display:grid;line-height:1.2;flex:1}.lsl .who small{font-size:13px;color:#5a615b;font-weight:600}
+.lsl .empty{color:#6d756e;flex:1}
+.lsl .act{font-size:12px;font-weight:800;padding:3px 8px;border-radius:6px;background:var(--py);color:#111;flex:none}
+.lsl.can{border-color:var(--py);animation:pulse 1s ease-in-out infinite}
+.lsl.swap{border-color:#ffd23f}
+.lsl.moving{border-color:#3d8bff}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,106,19,.4)}}
+.fbtns{position:relative;margin:14px 0 22px}
+.fbtns .ghost{background:rgba(255,255,255,.85);color:#121512;border-color:#fff}
+</style>
+<style>
+#modes{padding-top:16px}
+.mb{display:grid;gap:10px}
+.mrow{display:flex;gap:6px;flex-wrap:wrap}
+.mrow button{background:var(--panel);color:var(--ink);border:2px solid var(--line);min-height:44px;padding:0 14px}
+.mrow button.on{background:var(--py);color:#111;border-color:var(--py)}
+.mrow small{font-size:11px;font-weight:800;margin-left:4px;padding:1px 5px;border-radius:5px;background:#111;color:#fff}
+.mrow button.on small{background:#fff;color:#111}
+#teamSel{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;max-width:320px}
+#proBox{background:var(--panel);border:2px solid var(--py);border-radius:14px;padding:14px}
+#proBox b{font-size:18px}#proBox p{margin:4px 0 10px;color:var(--mute);font-size:14px}
+#proBox a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--py);color:#111;font-weight:800;text-decoration:none}
+#proBox .x{background:transparent;color:var(--ink);border:2px solid var(--line);margin-left:6px}
+#proBox[hidden],#teamSel[hidden]{display:none}
+</style>
+<section id="modes"><div class="wrap mb">
+ <div class="mrow" id="modeRow" role="group" aria-label="Game mode"><button data-m="classic" class="on">Classic</button><button data-m="hard">Hard mode</button><button data-m="team">One franchise</button></div>
+ <select id="teamSel" hidden aria-label="Pick your franchise"></select>
+ <div id="proBox" hidden><button class="x" id="proX">OK</button></div>
+</div></section>
+<div class="wrap"><div id="h2hBar" hidden style="margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--py);color:#111;font-weight:800"></div></div>
+<section id="draft"><div class="wrap">
+ <div class="card">
+  <div class="row" style="justify-content:space-between"><span class="round" id="roundLbl">Pick 1</span><span class="round" id="rrLbl">2 re-spins left</span></div>
+  <div class="slot">
+   <div class="reel" id="reelT"><small>Franchise</small><span class="big" id="rT">—</span></div>
+   <div class="reel" id="reelD"><small>Decade</small><span class="big" id="rD">—</span></div>
+  </div>
+  <div class="row"><button class="go" id="spinBtn">Spin</button><button class="ghost" id="rerollBtn" disabled>Re-spin</button></div>
+  <div class="plist" id="plist"></div>
+  <p class="hint" id="hint">Spin for a random team and decade, then pick one name. Orange spots are open. Yellow spots are taken, but you can swap: the player you bump slides to another open spot he can play, or gets released if there isn't one. Tap a player already on your roster to move him.</p>
+  <p class="note" id="note" role="status"></p>
+ </div>
+ <div class="field">
+  <h2>Your roster</h2>
+  <div class="ls" id="lineup"></div>
+  <div class="row fbtns"><button class="go" id="simBtn" disabled style="flex:1">Simulate the season</button><button class="ghost" id="resetBtn">Start over</button></div>
+ </div>
+</div></section>
+
+<style>
+#season{display:none;padding-bottom:40px}
+.score{background:#0d120f;color:#fff;padding:18px 0;border-bottom:6px solid var(--turf)}
+.score .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:600px){.score .wrap{grid-template-columns:minmax(0,1fr)}}
+.rec{font-family:Teko,Impact,sans-serif;font-weight:600;font-size:clamp(80px,20vw,140px);line-height:.85;color:var(--py)}
+.rec span{color:#fff}
+.tick .t1{font-weight:800;font-size:18px}.tick .t2{color:#aab3ab;font-size:15px}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ctl button{background:#253028;color:#fff;min-height:40px;padding:0 14px}
+.ctl button.on{background:var(--py);color:#111}
+.wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:18px 0}
+.g{border-radius:8px;background:var(--line);padding:6px 8px;font-size:13px;line-height:1.3;color:var(--mute);min-height:58px}
+.g b{display:block;font-size:15px}
+.g.W{background:var(--w);color:#fff}.g.L{background:var(--l);color:#fff}
+.verdict{font-size:clamp(40px,8vw,60px);margin:6px 0 4px}
+.sub{color:var(--mute);margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{font-family:Teko,Impact,sans-serif;font-weight:600;font-size:36px;display:block;line-height:1}
+.kpi small{color:var(--mute);font-size:13px;font-weight:600}
+.lines{display:grid;gap:8px}
+.ln{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ln .tag{font-family:Teko,Impact,sans-serif;font-size:22px;height:40px;display:grid;place-items:center;border-radius:8px;color:#fff}
+.ln small{color:var(--mute);font-size:13px;display:block}
+.ln .st{font-weight:800;font-variant-numeric:tabular-nums}
+.po{display:grid;gap:8px;margin-top:12px}
+.ser{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600}
+.ser.win{border-left-color:var(--w)}.ser.loss{border-left-color:var(--l)}
+.ser b{font-family:Teko,Impact,sans-serif;font-weight:600;font-size:26px}
+#after{display:none}
+h3{font-size:20px;margin:26px 0 8px}
+</style>
+<section id="season">
+ <div class="score"><div class="wrap">
+  <div class="rec" id="rec">0<span>–</span>0</div>
+  <div>
+   <div class="tick"><div class="t1" id="t1">Kickoff</div><div class="t2" id="t2">Week 1 of 17</div></div>
+   <div class="ctl" id="speed"><button data-s="700">Normal</button><button data-s="220" class="on">Fast</button><button data-s="0">Skip to end</button></div>
+  </div>
+ </div></div>
+ <div class="wrap">
+  <div class="wk" id="grid"></div>
+  <div id="after">
+   <div class="verdict big" id="verdict"></div>
+   <p class="sub" id="vsub"></p>
+   <div class="kpis" id="kpis"></div>
+   <h3>Simulated season stats</h3>
+   <div class="lines" id="stats"></div>
+   <h3>Playoffs</h3>
+   <div class="row"><button class="go" id="poBtn">Play the playoffs</button></div>
+   <div class="po" id="po"></div>
+   <div class="row" style="margin-top:14px" id="postRow"><button class="go" id="postBtn">Post to leaderboard</button><span id="postMsg" style="color:var(--mute);font-weight:600"></span></div>
+   <div class="row" style="margin-top:22px"><button class="go" id="againBtn">Draft a new team</button><button class="ghost" id="copyBtn">Copy result</button><button class="ghost" id="resimBtn">Re-simulate same roster</button></div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+/* Name:POS:impact:a:b:c  — QB a=pass yds b=TD c=INT · RB a=rush yds b=TD c=rec yds · WR/TE a=rec b=yds c=TD · DEF a=sacks b=INT c=pts allowed/g · HC impact only. Peak-season estimates, hidden from the player. */
+const RAW={
+"Green Bay Northmen|1960s":"Dalton Lawson:QB:87:2438:16:9;Knox Flores:RB:86:1474:19:150;Abe Emery:RB:82:671:13:300;Levi Crawley:WR:78:50:800:6;Kendall Maddox:TE:76:37:678:7;Northmen Defense:DEF:92:40:28:12;Del Jarrett:HC:99:0:0:0",
+"Cleveland Hounds|1960s":"Dom Hollis:QB:76:2974:29:14;Grady Hawkins:RB:99:1863:17:340;Rocco Riggs:WR:84:52:920:9;Calvin Kincaid:WR:79:45:800:13;Desmond Ashby:TE:70:30:500:2;Hounds Defense:DEF:80:35:22:18;Grady Baxter:HC:82:0:0:0",
+"New York Skyliners|1960s":"Elliot Shelby:QB:85:4007:26:28;Austin Abbott:RB:78:948:6:300;Dewey Hayes:WR:87:71:1434:10;Keenan Fenwick:WR:80:75:1189:6;Harvey Dorsey:TE:68:45:515:2;Skyliners Defense:DEF:82:40:28:17;Boone Farrow:HC:85:0:0:0",
+"Pittsburgh Forge|1970s":"Donnie Fenwick:QB:86:3724:26:25;Zeke Lambert:RB:86:1246:14:200;Julian Talbot:RB:72:1036:5:200;Leon Langley:WR:85:61:880:11;Wade Lockhart:WR:86:70:1183:8;Luther Reyes:TE:68:37:395:1;Forge Defense:DEF:99:52:27:10;Blaine Burke:HC:95:0:0:0",
+"Dallas Stallions|1970s":"Abe Benton:QB:88:3586:27:11;Floyd Vaughn:RB:87:1646:11:200;Corey Conway:WR:82:62:1087:8;Byron Nolan:WR:78:60:1062:10;Craig Decker:TE:72:40:600:6;Stallions Defense:DEF:94:50:25:13;Otis Steele:HC:94:0:0:0",
+"Miami Barracudas|1970s":"Jonah Ortega:QB:85:2089:19:7;Bennett Burke:RB:88:1117:6:100;Irv Pickett:RB:82:1000:12:150;Rocco Riggs:WR:90:43:996:11;Dom Goodwin:TE:68:33:400:6;Barracudas Defense:DEF:92:40:26:11;Casey Burnett:HC:98:0:0:0",
+"Las Vegas Bandits|1970s":"Byron Frost:QB:86:2737:27:17;Gabe Stanton:RB:78:1273:7:150;Jody Pace:WR:88:60:1092:13;Rex Stanton:WR:85:61:1046:9;Arlo Larkin:TE:88:48:691:10;Bandits Defense:DEF:88:46:25:15;Rollie Whitfield:HC:93:0:0:0",
+"Minnesota Lumberjacks|1970s":"Nico Fairbanks:QB:88:2994:25:13;Rollie Dawes:RB/WR:87:1155:13:691;Cole Clayborne:WR:80:71:1156:8;Lance Nash:WR:77:51:906:10;Jasper Decker:TE:66:30:350:3;Lumberjacks Defense:DEF:95:49:26:12;Drew Keane:HC:92:0:0:0",
+"Houston Gushers|1970s":"Hoyt Paxton:QB:72:2473:14:18;Brock Galloway:RB:97:1934:13:50;Austin Frost:WR:79:53:1063:8;Yancy Chandler:WR:74:47:690:4;Marty Oakley:TE:70:32:400:3;Gushers Defense:DEF:80:40:22:17;Beau Redding:HC:81:0:0:0",
+"San Francisco Miners|1980s":"Jasper Hawkins:QB:95:3944:31:8;Wade Graves:RB/WR:87:1050:9:1016;Otis Vance:WR:98:86:1570:22;Ralph Rhodes:WR:82:85:1105:6;Darius Tolliver:TE:72:44:478:2;Miners Defense:DEF:88:50:25:14.5;Curtis Clayborne:HC:97:0:0:0",
+"Chicago Bison|1980s":"Tyrell Copeland:QB:79:2392:15:11;Jalen Gibbs:RB:95:1551:11:500;Floyd Nash:WR:75:33:704:1;Knox Carver:WR:70:31:555:7;Sterling Heller:TE:66:35:481:1;Bison Defense:DEF:100:64:34:12.4;Jamal Finch:HC:89:0:0:0",
+"Miami Barracudas|1980s":"Omar Benton:QB:96:5084:48:17;Owen Emery:RB/WR:72:558:3:600;Alden Heller:WR:87:73:1389:18;Joel Baxter:WR:85:71:1306:8;Merle Galloway:TE:66:39:430:5;Barracudas Defense:DEF:74:42:16:18;Casey Burnett:HC:96:0:0:0",
+"New York Knights|1980s":"Keenan Mercer:QB:82:3487:21:22;Aaron Wade:RB:83:1516:14:100;Hollis Ingram:WR:72:43:619:3;Owen Thorne:WR:68:30:500:5;Cody Burke:TE:85:66:1001:4;Knights Defense:DEF:95:59:20:14.8;Isaac Conway:HC:95:0:0:0",
+"Las Vegas Bandits|1980s":"Alvin Monroe:QB:76:2935:20:18;Lane Thorne:RB/WR:93:1759:11:555;Duke Ramsey:RB:85:950:5:100;Jody Pace:WR:78:39:708:4;Beau Lyle:TE:88:92:1247:12;Bandits Defense:DEF:89:57:20:14.7;Owen Lambert:HC:84:0:0:0",
+"LA Lightning|1980s":"Dom Pearce:QB:91:4802:33:17;Wade Radcliffe:RB:82:1144:19:300;Jody Halsey:WR:88:82:1340:13;Cliff Burke:WR:86:49:1032:9;Bert Adair:TE:92:88:1290:10;Lightning Defense:DEF:66:40:15:24;Wiley Graves:HC:85:0:0:0",
+"Washington Sentinels|1980s":"Elliot Monroe:QB:85:3714:29:11;Calvin Langley:RB:88:1347:24:50;Terrell Winslow:WR:88:106:1372:7;Rhett Rollins:WR:84:75:1265:8;Marty Thorne:TE:70:30:400:4;Sentinels Defense:DEF:85:50:22:14.3;Rollie Slade:HC:96:0:0:0",
+"LA Bighorns|1980s":"Xavier Wade:QB:80:4310:31:18;Nico Baxter:RB:95:2105:12:139;Vance Burnett:WR:86:86:1414:5;Clay Shelby:WR:78:44:1146:5;Ralph Stanton:TE:65:40:400:2;Bighorns Defense:DEF:80:50:20:17;Whit Burke:HC:82:0:0:0",
+"Cincinnati Stripes|1980s":"Silas Dunbar:QB:88:3572:28:14;Nolan Vance:RB/WR:80:1239:8:500;Garrett Esposito:RB:75:1066:15:20;Corey Riggs:WR:82:53:1273:9;Austin Mathis:TE:74:50:736:9;Stripes Defense:DEF:72:42:18:20;Drew Corbin:HC:79:0:0:0",
+"Dallas Stallions|1990s":"Gordy Bolden:QB:88:3445:23:14;Andre Lowry:RB:94:1773:25:375;Ford Waller:WR:92:111:1603:10;Barrett Redding:WR:74:36:777:5;Earl Larkin:TE:80:68:705:4;Stallions Defense:DEF:89:44:18:14.9;Jonah Holt:HC:90:0:0:0",
+"San Francisco Miners|1990s":"Irv Ainsley:QB:95:3969:35:10;Hector Bolden:RB/WR:82:1100:10:400;Otis Vance:WR:98:122:1848:15;Rollie Barlow:WR:80:49:1011:9;Rex Copeland:TE:80:68:735:8;Miners Defense:DEF:90:45:23:14.8;Roman Carver:HC:89:0:0:0",
+"Green Bay Northmen|1990s":"Gus Jarrett:QB:93:4413:39:13;Jett Underwood:RB:80:1435:7:370;Cal Galloway:WR:90:112:1461:18;Brady Barlow:WR:82:84:1424:14;Shane Morrow:TE:75:40:429:10;Northmen Defense:DEF:89:37:26:13.1;Nico Larkin:HC:89:0:0:0",
+"Denver Mustangs|1990s":"Ned Ellison:QB:90:3970:27:11;Arnie Dillard:RB:95:2008:21:217;Nico Ambrose:WR:83:86:1222:6;Silas Keane:WR:82:64:1053:10;Milo Galloway:TE:92:81:1107:10;Mustangs Defense:DEF:82:49:20:17;Rafael Lockhart:HC:90:0:0:0",
+"Buffalo Herd|1990s":"Buck Hawkins:QB:89:3844:33:17;Silas Nolan:RB/WR:92:1487:7:631;Leon Steele:WR:88:88:1312:10;Walt Reyes:WR:82:57:1072:8;Vance Brock:TE:66:68:609:4;Herd Defense:DEF:85:44:22:16.5;Kirk Jarrett:HC:90:0:0:0",
+"Detroit Prowlers|1990s":"Calvin Crawley:QB:74:4338:32:12;Elliot Vance:RB:99:2053:11:305;Darius Mathis:WR:90:123:1686:14;Colby Dillard:WR:80:108:1488:9;Sterling Avery:TE:66:29:264:1;Prowlers Defense:DEF:70:40:18:21;Roman Ramsey:HC:72:0:0:0",
+"Minnesota Lumberjacks|1990s":"Frankie Greer:QB:86:3704:34:10;Hoyt Lawson:RB:85:1521:7:348;Gil Ramsey:WR:96:69:1313:17;Luther Rhodes:WR:91:122:1371:17;Wade Fowler:TE:66:35:522:5;Lumberjacks Defense:DEF:80:46:18:18;Julian Weston:HC:84:0:0:0",
+"LA Bighorns|1990s":"Ernie Everly:QB:93:4353:41:13;Miles Finch:RB/WR:96:1381:7:1048;Tito Kincaid:WR:88:77:1165:12;Yancy Pearce:WR:84:52:788:6;Walt Yoder:TE:64:25:226:6;Bighorns Defense:DEF:80:57:13:15.1;Stan Finch:HC:85:0:0:0",
+"Houston Gushers|1990s":"Denny Merritt:QB:89:4690:33:13;Dean Barlow:RB:78:1226:7:641;Arlo Gaines:WR:86:100:1048:7;Monty Hale:WR:80:72:996:5;Milo Collier:TE:64:30:350:2;Gushers Defense:DEF:80:50:20:18;Aaron Nash:HC:74:0:0:0",
+"Jacksonville Gators|1990s":"Grant Ainsley:QB:84:4367:20:14;Grant Kemp:RB:87:1399:14:300;Ezra Marlowe:WR:89:116:1636:8;Marcus Everly:WR:82:94:1164:5;Julian Hooper:TE:68:52:575:2;Gators Defense:DEF:78:57:20:15.4;Nolan Fairbanks:HC:85:0:0:0",
+"Kansas City Plainsmen|1990s":"Jasper Hawkins:QB:82:3283:16:9;Lane Thorne:RB:80:765:12:300;Colby Rowe:WR:78:72:1092:7;Ashton Jennings:WR:76:54:992:8;Aaron Steele:TE:86:76:849:11;Plainsmen Defense:DEF:88:51:20:15;Buck Gentry:HC:86:0:0:0",
+"New England Minutemen|2000s":"Chet Cruz:QB:97:4806:50:8;Dane Pearce:RB:84:1635:12:300;Gil Ramsey:WR:97:98:1493:23;Hoyt Porter:WR:85:123:1348:4;Bert Prescott:TE:72:49:643:6;Minutemen Defense:DEF:88:45:22:14.6;Earl Merritt:HC:99:0:0:0",
+"Indianapolis Racers|2000s":"Hugh Chandler:QB:98:4557:49:10;Donnie Travers:RB/WR:88:1709:13:594;Nolan Abbott:WR:94:143:1722:11;Sal Monroe:WR:88:104:1510:10;Isaac Nash:TE:82:100:1106:10;Racers Defense:DEF:79:40:16:18;Alvin Brock:HC:90:0:0:0",
+"Pittsburgh Forge|2000s":"Felix Lacey:QB:87:3154:32:15;Rex Dean:RB:81:1494:13:150;Ross Dillard:RB:82:1341:11:100;Donnie Ortega:WR:86:112:1329:12;Austin Lockhart:WR:79:55:1248:5;Colby Abbott:TE:79:76:789:6;Forge Defense:DEF:94:51:20:13.9;Rhett Ainsley:HC:89:0:0:0",
+"LA Bighorns|2000s":"Ernie Everly:QB:94:4830:36:22;Miles Finch:RB/WR:97:1359:18:830;Yancy Pearce:WR:92:117:1696:12;Tito Kincaid:WR:87:79:1471:10;Ezra Vaughn:TE:64:38:431:4;Bighorns Defense:DEF:72:43:20:23;Dion Whitfield:HC:80:0:0:0",
+"Baltimore Crows|2000s":"Zeke Dillard:QB:72:3050:16:12;Trent Mercer:RB:94:2066:14:205;Bert Fenwick:RB/WR:80:1339:7:702;Otis Pickett:WR:77:103:1087:5;Kade Copeland:TE:79:75:855:7;Crows Defense:DEF:99:35:23:10.3;Eli Adair:HC:82:0:0:0",
+"LA Lightning|2000s":"Jett Brennan:QB:86:4009:34:11;Cody Irving:RB/WR:99:1815:28:508;Desmond Wade:WR:82:68:1167:9;Marcus Everly:WR:72:68:917:4;Terrell Talbot:TE:92:81:1101:13;Lightning Defense:DEF:82:61:22:15.2;Buck Gentry:HC:85:0:0:0",
+"Philadelphia Bells|2000s":"Sonny Pace:QB:87:3875:31:8;Gus Jennings:RB/WR:90:1333:7:771;Wyatt Hollis:WR:92:77:1200:14;Gabe Monroe:WR:80:62:1167:9;Luca Pickett:TE:66:42:422:3;Bells Defense:DEF:84:47:20:16.9;Ivan Crane:HC:90:0:0:0",
+"New York Knights|2000s":"Rudy Decker:QB:80:4021:27:14;Toby Vance:RB/WR:90:1860:9:530;Craig Whitfield:RB:77:1089:15:50;Dejan Fenwick:WR:82:70:1214:12;Keenan Kincaid:WR:79:82:1343:7;Bryce Maddox:TE:82:74:894:6;Knights Defense:DEF:86:53:15:21;Nolan Fairbanks:HC:87:0:0:0",
+"Kansas City Plainsmen|2000s":"Shane Vaughn:QB:81:4591:27:10;Jody Castillo:RB/WR:94:1615:27:690;Donnie Redding:RB:87:1789:17:410;Derek Dorsey:WR:76:62:1102:5;Milo Benton:WR:66:30:400:2;Aaron Steele:TE:92:102:1258:7;Plainsmen Defense:DEF:72:35:12:22;Stan Finch:HC:82:0:0:0",
+"Seattle Ospreys|2000s":"Sid Goodwin:QB:84:3459:24:9;Sonny Langley:RB:93:1880:27:78;Floyd Tucker:WR:78:68:1199:10;Emmett Winslow:WR:76:94:1147:6;Sterling Lyle:TE:66:45:554:5;Ospreys Defense:DEF:75:50:16:16.9;Nico Larkin:HC:86:0:0:0",
+"Tennessee Rivermen|2000s":"Zeke Dillard:QB:87:3215:24:7;Quinn Underwood:RB:88:1509:14:458;Rudy Reyes:RB/WR:94:2006:14:503;Otis Pickett:WR:78:95:1168:8;Buck Sutton:TE:78:70:768:4;Rivermen Defense:DEF:85:50:22:14.5;Sid Holt:HC:84:0:0:0",
+"Tampa Bay Corsairs|2000s":"Sid Steele:QB:76:3811:22:6;Wade Redding:RB:78:600:5:300;Lamar Burke:RB:75:1178:6:100;Byron Drake:WR:82:76:1088:5;Marcus Everly:WR:78:61:670:6;Doug Dunbar:TE:64:34:329:2;Corsairs Defense:DEF:98:43:31:12.3;Stan Riggs:HC:84:0:0:0",
+"Arizona Scorpions|2000s":"Ernie Everly:QB:88:4583:30:14;Donnie Travers:RB:76:1222:6:200;Dewey Malone:WR:94:103:1431:10;Dion Thorne:WR:87:101:1402:8;Skip Archer:TE:62:25:250:2;Scorpions Defense:DEF:68:31:13:26;Rocco Ellison:HC:78:0:0:0",
+"Atlanta Phoenix|2000s":"Hollis Hooper:QB:82:2474:20:13;Keenan Nolan:RB:87:1699:17:41;Vance Copeland:RB:79:1416:4:300;Lance Coleman:WR:86:88:1382:7;Milo Sinclair:TE:79:65:877:5;Phoenix Defense:DEF:72:40:16:20;Jamal Rollins:HC:80:0:0:0",
+"Chicago Bison|2000s":"Harvey Radcliffe:QB:66:3193:23:20;Yancy Holt:RB:80:1335:6:100;Darius Sutton:RB/WR:80:1238:8:477;Silas Gibbs:WR:73:71:951:6;Sal Hooper:WR:76:60:863:5;Adrian Castillo:TE:72:60:612:8;Bison Defense:DEF:90:40:24:15.9;Toby Gaines:HC:80:0:0:0",
+"New Orleans Krewe|2000s":"Shane Burke:QB:95:5069:34:17;Lane Gentry:RB:85:1641:13:350;Del Bowers:RB/WR:78:581:6:742;Buck Yates:WR:83:98:1202:11;Jett Finch:WR:82:94:1399:11;Bryce Maddox:TE:75:48:569:3;Krewe Defense:DEF:72:35:26:21;Ralph Shelby:HC:91:0:0:0",
+"New England Minutemen|2010s":"Chet Cruz:QB:96:5235:39:12;Percy Ellison:RB:80:1161:18:40;Ezra Ellison:RB/WR:75:425:5:751;Rusty Ford:WR:84:105:1106:7;Hector Larkin:WR:80:65:1082:7;Corey Bronson:TE:96:90:1327:17;Minutemen Defense:DEF:89:47:25:14.1;Earl Merritt:HC:99:0:0:0",
+"Seattle Ospreys|2010s":"Jasper Rollins:QB:89:4219:34:8;Garrett Hollis:RB:92:1306:13:316;Rafael Pace:WR:83:94:1128:14;Dax Nolan:WR:82:82:1057:8;Duke Oakley:TE:79:57:520:10;Ospreys Defense:DEF:98:44:28:14.4;Rex Lyle:HC:89:0:0:0",
+"Denver Mustangs|2010s":"Hugh Chandler:QB:97:5477:55:10;Luther Holt:RB/WR:78:1038:10:548;Jett Mercer:WR:88:92:1619:14;Tito Ortega:WR:82:101:1404:9;Luca Ramsey:TE:78:65:788:12;Mustangs Defense:DEF:95:52:14:18.5;Dax Fairbanks:HC:81:0:0:0",
+"Green Bay Northmen|2010s":"Vance Greer:QB:97:4643:45:6;Rocco Dorsey:RB/WR:82:1084:16:474;Jody Langley:WR:89:98:1519:13;Ashton Ruiz:WR:84:76:1265:12;Chet Heller:TE:76:55:767:8;Northmen Defense:DEF:80:47:31:15;Jonah Larkin:HC:84:0:0:0",
+"Pittsburgh Forge|2010s":"Felix Lacey:QB:88:5129:34:16;Whit Rowe:RB/WR:91:1361:8:616;Drew Dawes:WR:96:136:1834:13;Lamar Holt:WR:83:111:1426:7;Colby Abbott:TE:76:81:761:3;Forge Defense:DEF:86:56:15:19;Emmett Darby:HC:87:0:0:0",
+"New Orleans Krewe|2010s":"Shane Burke:QB:96:5476:46:14;Jett Frost:RB/WR:89:883:14:826;Pablo Travers:WR:92:149:1725:9;Buck Yates:WR:83:80:1143:8;Duke Oakley:TE:90:99:1310:11;Krewe Defense:DEF:78:49:12:20;Ralph Shelby:HC:92:0:0:0",
+"Atlanta Phoenix|2010s":"Ivan Lyle:QB:89:4944:38:7;Cam Tolliver:RB/WR:82:1079:11:462;Walt Ortega:WR:96:136:1871:8;Lance Coleman:WR:84:122:1389:7;Aaron Steele:TE:84:93:930:8;Phoenix Defense:DEF:72:34:12:25;Casey Malone:HC:79:0:0:0",
+"Kansas City Plainsmen|2010s":"Casey Flores:QB:96:5097:50:12;Deacon Lyle:RB/WR:89:1509:5:468;Stan Nash:RB:84:1327:8:455;Denny Tatum:WR:93:87:1479:12;Bryce Tucker:WR:74:40:519:3;Bennett Nolan:TE:93:103:1336:10;Plainsmen Defense:DEF:80:52:16:22;Ivan Crane:HC:96:0:0:0",
+"Dallas Stallions|2010s":"Tad Copeland:QB:86:4903:31:10;Glenn Farrow:RB:87:1631:15:269;Reed Monroe:RB:88:1845:13:416;Jamal Kemp:WR:87:88:1320:16;Ramon Talbot:WR:82:79:1189:8;Miles Whitfield:TE:84:110:1145:4;Stallions Defense:DEF:78:38:15:21;Austin Marlowe:HC:76:0:0:0",
+"Carolina Pumas|2010s":"Percy Talbot:QB:91:3837:35:10;Isaac Tucker:RB/WR:96:1387:15:1005;Marcus Clayborne:RB:80:1117:7:100;Ivan Ford:WR:88:79:1394:7;Kendall Knight:WR:74:73:1008:9;Adrian Castillo:TE:86:84:1104:7;Pumas Defense:DEF:88:44:24:19.3;Reed Burnett:HC:83:0:0:0",
+"Houston Drillers|2010s":"Doug Decker:QB:86:4165:26:9;Elliot Banks:RB/WR:89:1616:16:604;Clay Waller:WR:93:111:1521:13;Jett Marlowe:WR:92:115:1598:8;Cliff Holt:TE:74:62:716:5;Drillers Defense:DEF:85:44:20:19;Nash Keane:HC:76:0:0:0",
+"Detroit Prowlers|2010s":"Rollie Langley:QB:85:5038:41:16;Del Bowers:RB/WR:76:1006:4:506;Joel Collier:WR:98:122:1964:5;Jalen Waller:WR:80:99:1331:4;Lonnie Stanton:TE:70:83:777:5;Prowlers Defense:DEF:74:45:15:22;Dalton Rhodes:HC:74:0:0:0",
+"Kansas City Plainsmen|2020s":"Casey Flores:QB:97:5250:41:12;Hollis Keane:RB:76:935:7:244;Jace Blackwell:WR:76:79:938:7;Denny Tatum:WR:93:111:1276:9;Bennett Nolan:TE:95:110:1338:12;Plainsmen Defense:DEF:86:57:12:17.3;Ivan Crane:HC:96:0:0:0",
+"Buffalo Herd|2020s":"Whit Langley:QB:95:4544:37:15;Vic Ortega:RB/WR:81:1122:6:445;Eli Burnett:WR:90:127:1535:8;Chance Maddox:WR:72:48:836:7;Reed Cobb:TE:73:49:587:9;Herd Defense:DEF:85:42:30:17.4;Stan Kemp:HC:84:0:0:0",
+"Philadelphia Bells|2020s":"Cam Hayes:QB:88:3701:22:6;Clay Whitfield:RB:97:2005:13:278;Monty Yardley:WR:92:106:1496:7;Hoyt Fletcher:WR:84:95:1196:7;Frankie Yates:TE:79:59:702:3;Bells Defense:DEF:90:70:17:16.9;Ford Larkin:HC:85:0:0:0",
+"San Francisco Miners|2020s":"Julian Rowe:QB:84:4280:31:11;Isaac Tucker:RB/WR:95:1459:14:564;Ivan Bradley:WR/RB:85:77:1405:6;Ezra Hawkins:WR:84:75:1342:7;Clay Osborne:TE:91:88:1377:5;Miners Defense:DEF:91:48:22:17.5;Desmond Barlow:HC:88:0:0:0",
+"Baltimore Crows|2020s":"Whit Everly:QB:95:3678:36:6;Marcus Bolden:RB:93:1921:16:193;Jody Sexton:WR:79:74:1059:4;Jalen Bronson:WR:70:45:756:9;Jasper Stokes:TE:85:107:1361:9;Crows Defense:DEF:87:60:18:16.5;Boone Lambert:HC:89:0:0:0",
+"Detroit Prowlers|2020s":"Hugh Steele:QB:87:4629:37:12;Adrian Barlow:RB/WR:90:1412:16:517;Hoyt Drake:WR:92:119:1515:10;Ford Copeland:WR:78:58:1001:7;Myles Whitfield:TE:82:86:889:10;Prowlers Defense:DEF:77:41:15:22;Boone Avery:HC:88:0:0:0",
+"LA Bighorns|2020s":"Rollie Langley:QB:87:4886:41:17;Sid Redding:RB:80:1144:12:206;Alden Rowe:WR:97:145:1947:16;Cedric Graves:WR:89:105:1486:6;Austin Pickett:TE:72:61:560:5;Bighorns Defense:DEF:88:50:13:19.5;Curtis Collier:HC:91:0:0:0",
+"Cincinnati Stripes|2020s":"Floyd Hartley:QB:93:4918:43:9;Glenn Holt:RB:82:1205:13:314;Garrett Ambrose:WR:96:127:1708:17;Tad Weston:WR:83:74:1091:7;Percy Barlow:TE:66:52:414:2;Stripes Defense:DEF:72:41:12:23;Darius Fowler:HC:80:0:0:0",
+"Miami Barracudas|2020s":"Vance Bolden:QB:84:4624:29:14;Cole Castillo:RB:80:1012:18:175;Zane Holt:RB/WR:82:800:8:592;Denny Tatum:WR:96:119:1799:13;Alden Ramsey:WR:85:104:1356:8;Milo Ortega:TE:63:35:367:1;Barracudas Defense:DEF:76:56:10:21;Hoyt Crawley:HC:81:0:0:0",
+"Minnesota Lumberjacks|2020s":"Hector Lockhart:QB:80:4319:35:12;Jody Barlow:QB:82:4221:33:14;Marty Reyes:RB:86:1557:16:361;Chet Wilder:WR:97:128:1809:8;Kade Sawyer:WR:78:70:911:10;Glenn Jennings:TE:81:95:960:5;Lumberjacks Defense:DEF:82:49:24:19;Jody Avery:HC:86:0:0:0",
+"Tampa Bay Corsairs|2020s":"Chet Cruz:QB:92:5316:43:12;Kade Malone:RB/WR:78:1100:8:430;Nico Travers:WR:90:79:1255:13;Ford Hale:WR:85:98:1103:5;Corey Bronson:TE:82:55:802:6;Corsairs Defense:DEF:86:48:15:22;Walt Gentry:HC:85:0:0:0",
+"Tennessee Rivermen|2020s":"Buck Castillo:QB:79:3819:33:7;Marcus Bolden:RB:96:2027:17:114;Monty Yardley:WR:87:70:1075:11;Gene Harlow:WR:75:65:984:5;Malik Wade:TE:70:41:448:8;Rivermen Defense:DEF:70:40:15:24;Craig Rutledge:HC:85:0:0:0",
+"Dallas Stallions|2020s":"Percy Chandler:QB:87:4516:36:9;Cal Burnett:RB/WR:78:1007:9:300;Seth Rutledge:WR:91:135:1749:12;Hector Larkin:WR:72:54:657:8;Toby Greer:TE:74:71:761:5;Stallions Defense:DEF:85:54:20:18.5;Jonah Larkin:HC:79:0:0:0",
+"Green Bay Northmen|2020s":"Vance Greer:QB:95:4299:48:5;Desmond Drake:RB:83:1329:15:342;Blaine Merritt:WR:93:115:1374:18;Rudy Sawyer:WR:76:64:793:8;Nico Fowler:TE:72:52:586:11;Northmen Defense:DEF:78:41:17:20;Del Burnett:HC:87:0:0:0",
+"Chicago Bison|1960s":"Quinn Baxter:QB:72:3172:24:24;Marty Merritt:RB/WR:94:1231:8:400;Floyd Sawyer:WR:80:93:1200:10;Jamal Finch:TE:86:56:1076:12;Bison Defense:DEF:88:40:30:16;Joel Conway:HC:90:0:0:0",
+"Indianapolis Racers|1960s":"Rex Fenwick:QB:93:3481:32:14;Emmett Bolden:RB/WR:88:700:16:500;Amos Nolan:WR:88:75:1298:14;Ross Malone:TE:90:55:1036:7;Racers Defense:DEF:84:40:25:15;Casey Burnett:HC:94:0:0:0",
+"Kansas City Plainsmen|1960s":"Gus Conway:QB:86:2879:29:17;Cody Greer:RB:80:1087:6:300;Milo Kemp:WR:84:58:1297:8;Troy Shelby:TE:76:22:305:4;Plainsmen Defense:DEF:90:45:30:13;Corey Chandler:HC:88:0:0:0",
+"Denver Mustangs|1980s":"Ned Ellison:QB:88:3891:22:12;Darius Malone:RB:74:1153:8:300;Glenn Mercer:WR:76:76:1095:7;Craig Bowers:WR:72:49:788:6;Brock Emery:TE:64:30:300:2;Mustangs Defense:DEF:84:45:22:16;Donnie Lockhart:HC:82:0:0:0",
+"Cleveland Hounds|1980s":"Tad Wilder:QB:82:3854:22:9;Xavier Jennings:RB/WR:78:1002:8:500;Kirk Easton:RB:76:1104:10:200;Ned Wilder:WR:78:65:1236:6;Dewey Dillard:TE:86:89:1001:6;Hounds Defense:DEF:80:40:20:18;Buck Gentry:HC:85:0:0:0",
+"Pittsburgh Forge|1990s":"Dewey Galloway:QB:76:2970:17:7;Ross Dillard:RB:88:1665:11:100;Lamar Hayes:WR:80:85:1307:5;Gil Darby:WR:74:48:739:6;Cal Slade:TE:74:63:942:5;Forge Defense:DEF:90:55:20:14.4;Rhett Ainsley:HC:89:0:0:0",
+"Las Vegas Bandits|2000s":"Cal Boone:QB:89:4689:26:10;Dwayne Hendrix:RB/WR:84:962:7:941;Adrian Conway:WR:86:91:1165:11;Otis Vance:WR:86:92:1211:7;Darius Clayborne:TE:66:32:409:2;Bandits Defense:DEF:80:36:20:19;Stan Riggs:HC:84:0:0:0",
+"New York Skyliners|2000s":"Milo Langley:QB:80:3352:22:9;Luther Easton:RB:88:1697:12:245;Amos Quarles:WR:80:89:1264:6;Sonny Archer:WR:80:74:1105:10;Cliff Mathis:TE:66:40:400:3;Skyliners Defense:DEF:78:40:20:18;Grant Archer:HC:76:0:0:0",
+"Seattle Ospreys|2020s":"Glenn Fowler:QB:80:4282:30:11;Hank Conway:RB:80:1050:9:200;Dejan Calloway:WR:86:66:1114:10;Dax Nolan:WR:82:84:1033:9;Chance Calloway:TE:70:50:500:4;Ospreys Defense:DEF:76:50:15:22;Rex Lyle:HC:85:0:0:0",
+"LA Lightning|2020s":"Cole McCrae:QB:88:5014:38:10;Luther Chandler:RB/WR:86:911:12:722;Dean Farrow:WR:86:108:1243:7;Troy Waller:WR:80:63:1146:9;Amos Jennings:TE:70:58:555:4;Lightning Defense:DEF:74:44:12:24;Gus Corbin:HC:88:0:0:0"
+};
+const COL={"Green Bay Northmen": "#203731", "Cleveland Hounds": "#311d00", "New York Skyliners": "#125740", "Pittsburgh Forge": "#1a1a1a", "Dallas Stallions": "#041e42", "Miami Barracudas": "#008e97", "Las Vegas Bandits": "#333", "Minnesota Lumberjacks": "#4f2683", "Houston Gushers": "#3a7bbf", "San Francisco Miners": "#aa0000", "Chicago Bison": "#0b162a", "New York Knights": "#0b2265", "LA Lightning": "#0080c6", "Washington Sentinels": "#5a1414", "LA Bighorns": "#003594", "Cincinnati Stripes": "#fb4f14", "Denver Mustangs": "#fb4f14", "Buffalo Herd": "#00338d", "Detroit Prowlers": "#0076b6", "Jacksonville Gators": "#006778", "Kansas City Plainsmen": "#e31837", "New England Minutemen": "#002244", "Indianapolis Racers": "#002c5f", "Baltimore Crows": "#241773", "Philadelphia Bells": "#004c54", "Seattle Ospreys": "#002244", "Tennessee Rivermen": "#4b92db", "Tampa Bay Corsairs": "#d50a0a", "Arizona Scorpions": "#97233f", "Atlanta Phoenix": "#a71930", "New Orleans Krewe": "#9f8958", "Carolina Pumas": "#0085ca", "Houston Drillers": "#03202f"};
+const DB=Object.entries(RAW).map(([k,v])=>{const[team,dec]=k.split('|');return{team,dec,players:v.split(';').map(s=>{const a=s.split(':');return{name:a[0],pos:a[1].split('/'),imp:+a[2],a:+a[3],b:+a[4],c:+a[5],team,dec}})}});
+const SLOTS=['QB','RB','WR','TE','FLEX','DEF','HC'];
+const FLEXOK=['RB','WR','TE'];
+const fits=(p,s)=>s==='FLEX'?p.pos.some(x=>FLEXOK.includes(x)):p.pos.includes(s);
+const kind=(p,s)=>s==='FLEX'||s===undefined?p.pos[0]:(p.pos.includes(s)?p.pos[0]:p.pos[0]);
+const OPP=["Arizona","Atlanta","Baltimore","Buffalo","Carolina","Chicago","Cincinnati","Cleveland","Dallas","Denver","Detroit","Green Bay","Houston","Indianapolis","Jacksonville","Kansas City","Las Vegas","LA North","LA South","Miami","Minnesota","New England","New Orleans","NY Giants","NY Jets","Philadelphia","Pittsburgh","San Francisco","Seattle","Tampa Bay","Tennessee","Washington"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const pois=l=>{if(l<=0)return 0;const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1};
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+
+let MODE='classic',TEAMLOCK=null;
+const isPro=()=>true;
+const TEAMS=[...new Set(DB.map(e=>e.team))].filter(t=>DB.filter(e=>e.team===t).length>=2).sort();
+$('teamSel').innerHTML=TEAMS.map(t=>`<option>${esc(t)}</option>`).join('');
+function setMode(m){if(m!=='classic'&&!isPro()){$('proBox').hidden=false;return}MODE=m;$('proBox').hidden=true;[...$('modeRow').children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('teamSel').hidden=m!=='team';TEAMLOCK=m==='team'?$('teamSel').value:null;reset();if(m==='hard')note('Hard mode: no re-spins, and every opponent plays like a contender.');if(m==='team')note(`One franchise: every spin lands on the ${TEAMLOCK}. Only the decade changes.`)}
+$('modeRow').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+$('teamSel').onchange=()=>{TEAMLOCK=$('teamSel').value;reset();note(`One franchise: every spin lands on the ${TEAMLOCK}. Only the decade changes.`)};
+$('proX').onclick=()=>{$('proBox').hidden=true};
+addEventListener('storage',e=>{if(e.key==='pss-pro'&&isPro())$('proBox').hidden=true});
+let S;
+function reset(){S={picks:0,lineup:{},rr:MODE==='hard'?0:2,cur:null,sel:null,mov:null,spinning:false};$('plist').innerHTML='';$('rT').textContent='—';$('rD').textContent='—';note('');drawLineup();drawTop()}
+const openS=()=>SLOTS.filter(s=>!S.lineup[s]);
+const full=()=>openS().length===0;
+const taken=n=>Object.values(S.lineup).some(p=>p&&p.name===n);
+const usable=p=>!taken(p.name)&&SLOTS.some(s=>fits(p,s));
+function note(t){$('note').textContent=t;$('note').style.display=t?'block':'none'}
+function drawTop(){$('roundLbl').textContent=full()?'Roster complete':`Pick ${S.picks+1} · ${openS().length} spot${openS().length===1?'':'s'} open`;$('rrLbl').textContent=`${S.rr} re-spin${S.rr===1?'':'s'} left`;$('spinBtn').disabled=S.spinning||full()||!!S.cur;$('rerollBtn').disabled=S.spinning||!S.cur||S.rr<1;$('simBtn').disabled=!full()}
+function drawLineup(){$('lineup').innerHTML=SLOTS.map(s=>{const p=S.lineup[s];let cls='',act='';if(S.sel&&fits(S.sel,s)){cls=p?' swap':' can';act=p?'Swap':'Place'}else if(S.mov){if(S.mov===s){cls=' moving';act='Cancel'}else if(!p&&fits(S.lineup[S.mov],s)){cls=' can';act='Move here'}else if(p&&fits(S.lineup[S.mov],s)&&fits(p,S.mov)){cls=' swap';act='Trade spots'}}return `<button class="lsl${cls}" data-slot="${s}"><span class="tag" style="${p?`background:${COL[p.team]||'#0d120f'}`:''}">${s}</span>${p?`<span class="who">${esc(p.name)}<small>${p.pos.join('/')} · ${esc(p.team)} ${esc(p.dec)}</small></span>`:`<span class="empty">${s==='FLEX'?'RB, WR or TE':'Open'}</span>`}${act?`<span class="act">${act}</span>`:''}</button>`}).join('')}
+function drawPlayers(){if(!S.cur){$('plist').innerHTML='';return}$('plist').innerHTML=S.cur.players.map((p,i)=>`<button class="pl${S.sel===p?' sel':''}" data-i="${i}" ${usable(p)?'':'disabled'}><span>${esc(p.name)}</span><span class="pos">${p.pos.map(x=>`<span>${x}</span>`).join('')}</span></button>`).join('')}
+function spin(){const pool=DB.filter(e=>(!TEAMLOCK||e.team===TEAMLOCK)&&(e!==S.cur||TEAMLOCK)&&e.players.some(p=>usable(p)&&openS().some(s=>fits(p,s))));if(!pool.length){note('No team left has a player for your open spots. Start over or move players around.');return}const res=pick(pool);S.spinning=true;S.cur=null;S.sel=null;S.mov=null;note('');drawPlayers();drawLineup();drawTop();$('reelT').classList.add('spin');$('reelD').classList.add('spin');const teams=[...new Set(DB.map(e=>e.team))],decs=['1960s','1970s','1980s','1990s','2000s','2010s','2020s'];const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;let n=0;const iv=setInterval(()=>{$('rT').textContent=pick(teams);$('rD').textContent=pick(decs);if(++n>(fast?0:14)){clearInterval(iv);$('rT').textContent=res.team;$('rD').textContent=res.dec;$('reelT').classList.remove('spin');$('reelD').classList.remove('spin');S.cur=res;S.spinning=false;drawPlayers();drawTop()}},70)}
+function place(slot){const p=S.sel;if(!p||!fits(p,slot))return;const old=S.lineup[slot];S.lineup[slot]=p;let msg='';if(old){const dest=openS().find(s=>fits(old,s));if(dest){S.lineup[dest]=old;msg=`${old.name} slid over to ${dest}.`}else msg=`${old.name} was released. No open spot fits him.`}S.sel=null;S.cur=null;S.picks++;note(msg);drawLineup();drawPlayers();drawTop();if(full())$('simBtn').focus()}
+function moveTap(slot){const from=S.mov,mp=S.lineup[from],tp=S.lineup[slot];if(slot===from){S.mov=null}else if(!tp&&fits(mp,slot)){S.lineup[slot]=mp;S.lineup[from]=null;S.mov=null;note(`${mp.name} moved to ${slot}.`)}else if(tp&&fits(mp,slot)&&fits(tp,from)){S.lineup[slot]=mp;S.lineup[from]=tp;S.mov=null;note(`${mp.name} and ${tp.name} traded spots.`)}else return;drawLineup();drawTop()}
+$('spinBtn').onclick=spin;
+$('rerollBtn').onclick=()=>{if(S.rr<1)return;S.rr--;spin()};
+$('resetBtn').onclick=reset;
+$('plist').onclick=e=>{const b=e.target.closest('.pl');if(!b||b.disabled)return;const p=S.cur.players[+b.dataset.i];S.mov=null;S.sel=S.sel===p?null:p;if(S.sel){const can=SLOTS.filter(s=>fits(p,s));const op=can.filter(s=>!S.lineup[s]);if(can.length===1&&op.length===1){place(op[0]);return}note(op.length?'':`Every spot ${p.name} can play is taken. Tap one to swap him in.`)}drawPlayers();drawLineup()};
+$('lineup').onclick=e=>{const b=e.target.closest('.lsl');if(!b)return;const s=b.dataset.slot;if(S.sel){place(s);return}if(S.mov){moveTap(s);return}if(S.lineup[s]){const p=S.lineup[s];const any=SLOTS.some(t=>t!==s&&fits(p,t)&&(!S.lineup[t]||fits(S.lineup[t],s)));if(!any){note(`${p.name} can only play ${s}.`);return}S.mov=s;note(`Moving ${p.name}. Tap a highlighted spot, or tap him again to cancel.`);drawLineup()}};
+
+/* ---------- season sim ---------- */
+const W={QB:.28,RB:.11,WR:.14,TE:.08,FLEX:.07,DEF:.22,HC:.10};
+let SEA,timer,speed=220;
+function teamNet(L){let w=0,low=100;for(const s of SLOTS){w+=L[s].imp*W[s];low=Math.min(low,L[s].imp)}return (w-80)*1.1+Math.min(0,(low-74)*.3)}
+function simulate(){const L={...S.lineup};const net=teamNet(L)-(MODE==='hard'?4:0);const league=[...OPP].sort(()=>Math.random()-.5).slice(0,31).map(n=>({n,net:cl(rn()*5+(MODE==='hard'?2:0),-12,14)}));const sched=[...league].sort(()=>Math.random()-.5).slice(0,17);const tot={};SLOTS.forEach(s=>tot[s]={a:0,b:0,c:0,d:0});let pa=0;const games=sched.map((o,i)=>{const home=i%2===0;const m=net-o.net+(home?2:-2)+rn()*13;const base=22+rn()*5;let us=Math.round(base+m/2),them=Math.round(base-m/2);if(us<0){them-=us;us=0}if(them<0){us-=them;them=0}let ot=false;if(us===them){ot=true;m>0?us+=3:them+=3}const f=cl(.7+.3*us/24,.45,1.5);const box={};for(const s of SLOTS){const p=L[s],k=p.pos[0];let b;if(k==='QB')b={a:Math.max(0,Math.round(p.a/17*f*(1+rn()*.22))),b:pois(p.b/17*f),c:pois(p.c/17)};else if(k==='RB')b={a:Math.max(0,Math.round(p.a/17*f*(1+rn()*.35))),b:pois(p.b/17*f),c:Math.max(0,Math.round(p.c/17*(1+rn()*.5)))};else if(k==='WR'||k==='TE')b={a:Math.max(0,Math.round(p.a/17*(1+rn()*.3))),b:Math.max(0,Math.round(p.b/17*f*(1+rn()*.4))),c:pois(p.c/17*f)};else if(k==='DEF')b={a:pois(p.a/17),b:pois(p.b/17),c:them};else b={a:0,b:0,c:0};box[s]=b;tot[s].a+=b.a;tot[s].b+=b.b;tot[s].c+=b.c}return{wk:i+1,opp:o.n,home,us,them,W:us>them,ot,box}});SEA={net,L,league,games,tot,shown:0,w:0,l:0,po:null}}
+function startSeason(){simulate();$('draft').style.display='none';$('season').style.display='block';$('after').style.display='none';$('po').innerHTML='';$('poBtn').disabled=false;$('grid').innerHTML=SEA.games.map(g=>`<div class="g" id="g${g.wk}"><b>Week ${g.wk}</b>${g.home?'vs':'@'} ${esc(g.opp)}</div>`).join('');$('rec').innerHTML='0<span>–</span>0';$('t1').textContent='Kickoff';$('t2').textContent='Week 1 of 17';scrollTo({top:0});run()}
+function star(g){const L=SEA.L,q=g.box.QB;const sk=['RB','WR','TE','FLEX'].map(s=>({s,p:L[s],b:g.box[s]}));const best=sk.reduce((x,y)=>{const yd=v=>v.p.pos[0]==='RB'?v.b.a+v.b.c:v.b.b;return yd(y)>yd(x)?y:x});const yd=best.p.pos[0]==='RB'?`${best.b.a} rush yds, ${best.b.b} TD`:`${best.b.a} rec, ${best.b.b} yds, ${best.b.c} TD`;return `${L.QB.name.split(' ').pop()}: ${q.a} yds, ${q.b} TD · ${best.p.name.split(' ').pop()}: ${yd}`}
+function step(){const g=SEA.games[SEA.shown++];g.W?SEA.w++:SEA.l++;const c=$('g'+g.wk);c.className='g '+(g.W?'W':'L');c.innerHTML=`<b>${g.W?'W':'L'} ${g.us}–${g.them}${g.ot?' OT':''}</b>${g.home?'vs':'@'} ${esc(g.opp)}`;$('rec').innerHTML=`${SEA.w}<span>–</span>${SEA.l}`;$('t1').textContent=`Week ${g.wk}: ${g.W?'W':'L'} ${g.us}–${g.them}${g.ot?' (OT)':''} ${g.home?'vs':'@'} ${g.opp}`;$('t2').textContent=star(g)}
+function run(){clearTimeout(timer);if(SEA.shown>=17){finish();return}if(speed===0){while(SEA.shown<17)step();finish();return}step();timer=setTimeout(run,speed)}
+$('speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.s;[...$('speed').children].forEach(x=>x.classList.toggle('on',x===b));if(SEA&&SEA.shown<17)run()};
+function verdict(w){return w===17?['17–0. PERFECT.','Seventeen Sundays, zero losses. Immortal.']:w>=15?['Juggernaut','The best team in football, almost flawless.']:w>=13?['Top seed contender','A first-round bye and a real shot.']:w>=11?['Playoff team','Good, with a few ugly Sundays.']:w>=9?['Wild card bubble','Right on the edge of January football.']:w>=6?['Mediocre','The pieces never clicked.']:['Rebuilding','Top-five draft pick incoming.']}
+function line(s){const p=SEA.L[s],t=SEA.tot[s],k=p.pos[0];if(s==='HC')return `${SEA.w}–${SEA.l} record`;if(k==='QB')return `${fmt(t.a)} pass yds · ${t.b} TD · ${t.c} INT`;if(k==='RB')return `${fmt(t.a)} rush yds · ${t.b} TD · ${fmt(t.c)} rec yds`;if(k==='DEF')return `${t.a} sacks · ${t.b} INT · ${(t.c/17).toFixed(1)} pts allowed/g`;return `${t.a} rec · ${fmt(t.b)} yds · ${t.c} TD`}
+function finish(){$('postBtn').disabled=false;$('postMsg').textContent='';const s=SEA;$('after').style.display='block';const[v,sub]=verdict(s.w);$('verdict').textContent=v;$('vsub').textContent=sub;const pf=s.games.reduce((a,g)=>a+g.us,0),pa=s.games.reduce((a,g)=>a+g.them,0);const lw=s.league.map(o=>Math.round(cl(8.5+o.net*.55+rn()*1.5,2,15)));s.rank=1+lw.filter(w=>w>s.w).length;$('kpis').innerHTML=[[`${s.w}–${s.l}`,'Record'],[(pf/17).toFixed(1),'Points per game'],[(pa/17).toFixed(1),'Allowed per game'],[(pf-pa>0?'+':'')+(pf-pa),'Point differential'],['#'+s.rank,'League standing']].map(([b,l])=>`<div class="kpi"><b>${b}</b><small>${l}</small></div>`).join('');$('stats').innerHTML=SLOTS.map(x=>{const p=s.L[x];return `<div class="ln"><span class="tag" style="background:${COL[p.team]||'#0d120f'}">${x}</span><div><b>${esc(p.name)}</b><small>${esc(p.team)} ${esc(p.dec)}</small><span class="st">${line(x)}</span></div></div>`}).join('');if(s.rank>7){$('poBtn').disabled=true;$('po').innerHTML=`<div class="ser loss"><span>Finished #${s.rank} in the league</span><b>Missed the playoffs</b></div>`}$('after').scrollIntoView({behavior:'smooth',block:'start'})}
+function playoffs(){const s=SEA;const seeds=[...s.league].sort((a,b)=>b.net-a.net);const bye=s.rank===1;const rounds=bye?[['Wild Card','First-round bye']]:[];const opps=[[`Wild Card`,seeds[6]],['Divisional',seeds[2]],['Conference Championship',seeds[1]],['Super Bowl',seeds[0]]].slice(bye?1:0);const out=[];let alive=true;for(const[r,o] of opps){if(!alive)break;const home=r!=='Super Bowl'&&s.rank<=4;const m=s.net-(o.net+1)+(home?2:0)+rn()*12;let a=Math.round(24+m/2+rn()*3),b=Math.round(24-m/2+rn()*3);a=Math.max(a,0);b=Math.max(b,0);if(a===b)m>0?a+=3:b+=3;if((a>b)!==(m>0)){[a,b]=m>0?[Math.max(a,b),Math.min(a,b)]:[Math.min(a,b),Math.max(a,b)]}out.push({r,opp:o.n,a,b});if(b>a)alive=false}s.po={out,champ:alive,bye};$('po').innerHTML=(bye?`<div class="ser win"><span>Wild Card<br><small style="color:var(--mute)">Top seed</small></span><b>Bye</b></div>`:'')+out.map(x=>`<div class="ser ${x.a>x.b?'win':'loss'}"><span>${x.r}<br><small style="color:var(--mute)">vs ${esc(x.opp)}</small></span><b>${x.a>x.b?'W':'L'} ${x.a}–${x.b}</b></div>`).join('')+`<div class="verdict big" style="margin-top:8px">${alive?(s.w===17?'19–0. Perfect season.':'Super Bowl champions'):'Season over'}</div>`;$('poBtn').disabled=true}
+$('poBtn').onclick=playoffs;
+
+$('resimBtn').onclick=startSeason;
+$('againBtn').onclick=()=>{clearTimeout(timer);$('season').style.display='none';$('draft').style.display='';reset();scrollTo({top:0})};
+$('copyBtn').onclick=async()=>{const s=SEA;const t=`17-0 SIM${MODE!=='classic'?' ('+MODE+' mode)':''}: ${s.w}-${s.l}\n`+SLOTS.map(x=>`${x} ${s.L[x].name} (${s.L[x].team} ${s.L[x].dec}) - ${line(x)}`).join('\n')+(s.po?`\nPlayoffs: ${s.po.champ?'Super Bowl champions':'Lost in the '+s.po.out[s.po.out.length-1].r}`:'');try{await navigator.clipboard.writeText(t);$('copyBtn').textContent='Copied'}catch(e){$('copyBtn').textContent='Copy blocked'}setTimeout(()=>$('copyBtn').textContent='Copy result',1500)};
+const SPORT='nfl',SIMTXT=$('simBtn').textContent,EMBED=window.parent!==window;
+let H2H=null;
+$('postRow').style.display='none';
+const roster=()=>SLOTS.map(s=>{const p=(SEA&&SEA.L?SEA.L[s]:null)||(SEA&&SEA.ps?SEA.ps[SLOTS.indexOf(s)]:null)||S.lineup[s];return p?{slot:s,name:p.name,team:p.team,dec:p.dec}:null}).filter(Boolean);
+const up=m=>{if(EMBED)parent.postMessage(Object.assign({pss:1,sport:SPORT},m),location.origin)};
+$('simBtn').onclick=()=>{if(H2H){const r=SLOTS.map(s=>({slot:s,name:S.lineup[s].name,team:S.lineup[s].team,dec:S.lineup[s].dec}));up({t:'lineup',code:H2H,net:+(teamNet({...S.lineup})).toFixed(2),roster:r});note('Locked in. Your matchup result is on the Online tab.');return}startSeason()};
+$('postBtn').onclick=()=>{if(!SEA)return;$('postBtn').disabled=true;$('postMsg').textContent='Posting…';up({t:'season',mode:MODE,wins:SEA.w,losses:SEA.l,champion:!!(SEA.po&&SEA.po.champ),roster:roster()})};
+addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(!d.pss)return;
+ if(d.t==='h2h'){H2H=d.code;if(MODE!=='classic')setMode('classic');else reset();$('season').style.display='none';$('draft').style.display='';$('h2hBar').hidden=false;$('h2hBar').textContent=`Head-to-head draft for room ${d.code}. Build your team, then tap "Lock in for the matchup".`;$('simBtn').textContent='Lock in for the matchup';scrollTo({top:0})}
+ if(d.t==='h2hEnd'){H2H=null;$('h2hBar').hidden=true;$('simBtn').textContent=SIMTXT}
+ if(d.t==='posted'){$('postMsg').textContent=d.msg;$('postBtn').disabled=!!d.ok}
+});
+
+reset();
+up({t:'ready'});
+}
+</script>
+</body>
+</html>

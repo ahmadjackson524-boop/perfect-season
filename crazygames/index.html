@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c0b">
+<link rel="icon" href="icon-192.png">
+<title>Perfect Season</title>
+<meta name="robots" content="noindex">
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0f1110;--panel:#191c1b;--line:#2a2e2c;--ink:#eef1ee;--mute:#9ba29d;--acc:#7c5cff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+nav{display:flex;gap:6px;padding:8px;padding-top:calc(8px + env(safe-area-inset-top));padding-left:calc(8px + env(safe-area-inset-left));padding-right:calc(8px + env(safe-area-inset-right));background:#0b0c0b;border-bottom:1px solid #222;height:calc(60px + env(safe-area-inset-top))}
+nav button{flex:1;border:0;border-radius:10px;min-height:44px;font:inherit;font-weight:800;cursor:pointer;background:#1e2120;color:#cfd3cf;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 6px;white-space:nowrap}
+nav button:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+nav button[data-g=nba].on{background:#ff6a1a;color:#111}
+nav button[data-g=nfl].on{background:#2f7d3f;color:#fff}
+nav button[data-g=online].on{background:var(--acc);color:#fff}
+nav button[data-g=mlb].on{background:#e8463a;color:#fff}
+nav button[data-g=nhl].on{background:#3fa7ff;color:#111}
+nav svg{width:22px;height:22px;flex:none}
+.lbl{display:none}@media(min-width:520px){.lbl{display:inline}}
+
+#inst[hidden]{display:none}
+
+#ios{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));background:#fff;color:#111;border-radius:14px;padding:14px 16px;font-size:15px;display:none;box-shadow:0 8px 30px rgba(0,0,0,.4);z-index:5}
+#ios button{float:right;border:0;background:#111;color:#fff;border-radius:8px;min-height:36px;padding:0 12px;font:inherit;font-weight:800;margin-left:10px}
+.view{display:block;width:100%;height:calc(100% - 60px - env(safe-area-inset-top));border:0;background:#111}
+.view[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<nav>
+ <button data-g="nba" class="on" aria-pressed="true" aria-label="Basketball 82-0"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ff6a1a" stroke="#111" stroke-width="2"/><path d="M2 20h36M20 2v36M7 7c7 6 7 20 0 26M33 7c-7 6-7 20 0 26" fill="none" stroke="#111" stroke-width="2"/></svg><span class="lbl">Hoops</span></button>
+ <button data-g="nfl" aria-pressed="false" aria-label="Football 17-0"><svg viewBox="0 0 46 30" aria-hidden="true"><ellipse cx="23" cy="15" rx="21" ry="13" fill="#8a4b22" stroke="#111" stroke-width="2"/><path d="M14 15h18M17 12v6M21 12v6M25 12v6M29 12v6" stroke="#fff" stroke-width="2"/></svg><span class="lbl">Football</span></button>
+ <button data-g="mlb" aria-pressed="false" aria-label="Baseball 162-0"><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#fff" stroke="#111" stroke-width="2"/><path d="M8 5c4 6 4 14 0 20M22 5c-4 6-4 14 0 20" fill="none" stroke="#e8463a" stroke-width="2"/></svg><span class="lbl">Baseball</span></button>
+ <button data-g="nhl" aria-pressed="false" aria-label="Hockey 82-0"><svg viewBox="0 0 34 20" aria-hidden="true"><ellipse cx="17" cy="12" rx="15" ry="6" fill="#9aa3ad"/><ellipse cx="17" cy="9" rx="15" ry="6" fill="#5b6570" stroke="#cfd6dc" stroke-width="2"/></svg><span class="lbl">Hockey</span></button>
+</nav>
+<iframe class="view" id="nba" title="82-0 basketball sim"></iframe>
+<iframe class="view" id="nfl" title="17-0 football sim" hidden></iframe>
+<iframe class="view" id="mlb" title="162-0 baseball sim" hidden></iframe>
+<iframe class="view" id="nhl" title="82-0 hockey sim" hidden></iframe>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const VIEWS=['nba','nfl','mlb','nhl'];
+const show=g=>{for(const b of document.querySelectorAll('nav button[data-g]')){const on=b.dataset.g===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}for(const v of VIEWS)$(v).hidden=v!==g;const f=$(g);if(!f.getAttribute('src'))f.src=g+'.html';try{localStorage.setItem('ps-cg-game',g)}catch(e){}};
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button[data-g]');if(b)show(b.dataset.g)};
+let start='nba';try{start=localStorage.getItem('ps-cg-game')||'nba'}catch(e){}if(!VIEWS.includes(start))start='nba';
+show(start);
+}
+</script>
+</body>
+</html>
