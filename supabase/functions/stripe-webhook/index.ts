@@ -19,7 +19,10 @@ Deno.serve(async (req) => {
     return new Response("bad signature", { status: 400 });
   }
 
-  const key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  let key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  if (!key) {
+    try { const k = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}"); key = k.default ?? Object.values(k)[0] ?? ""; } catch { /* none */ }
+  }
   const db = createClient(Deno.env.get("SUPABASE_URL")!, key, { auth: { persistSession: false } });
 
   if (event.type === "checkout.session.completed") {
