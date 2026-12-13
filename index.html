@@ -298,7 +298,7 @@ async function drawRoom(){
   const res=st.result;if(!res)return;
   const side=(t,n,w)=>`<div class="side${w?' win':''}"><b>${esc(n)}${w?' wins':''}</b><small>${r.sport==='nba'?'Starting five':'Roster'}</small><ul>${t.roster.map(p=>`<li>${esc(p.slot)} ${esc(p.name)} <span style="color:var(--mute)">${esc(p.team)} ${esc(p.dec)}</span></li>`).join('')}</ul></div>`;
   const youWon=me&&((res.winner==='host'&&me.id===r.host)||(res.winner==='guest'&&me.id===r.guest));
-  $('matchup').innerHTML=`<div class="big">${youWon?'You win':'You lose'} ${esc(res.sum)}</div><div class="games">${res.games.map((g,i)=>`<span class="${g[0]>g[1]?'w':'l'}">${r.sport==='nba'?'G'+(i+1)+' ':''}${esc(hn)} ${g[0]}–${g[1]}</span>`).join('')}</div><div class="vs">${side(st.host_team,hn,res.winner==='host')}${side(st.guest_team,gn,res.winner==='guest')}</div>`;
+  $('matchup').innerHTML=`<div class="big">${youWon?'You win':'You lose'} ${esc(res.sum)}</div><div class="games">${res.games.map((g,i)=>`<span class="${(g[0]>g[1])===(me&&me.id===r.host)?'w':'l'}">${r.sport==='nba'?'G'+(i+1)+' ':''}${esc(hn)} ${g[0]}–${g[1]}</span>`).join('')}</div><div class="vs">${side(st.host_team,hn,res.winner==='host')}${side(st.guest_team,gn,res.winner==='guest')}</div>`;
   $('draftBtn').hidden=true;clearInterval(poll);for(const sp of['nba','nfl'])try{reply(sp,{t:'h2hEnd'})}catch(e){}
  }else $('matchup').innerHTML='';
 }
