@@ -1,4 +1,4 @@
-# Perfect Season Sim
+# Perfect Season
 
 Two draft-and-simulate sports games in one installable web app:
 
