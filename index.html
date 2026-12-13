@@ -143,7 +143,7 @@ const VIEWS=['nba','nfl','mlb','nhl','online'];
 const show=g=>{
  for(const b of document.querySelectorAll('nav button[data-g]')){const on=b.dataset.g===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
  for(const v of VIEWS){$(v).hidden=v!==g}
- const f=$(g);if(f.tagName==='IFRAME'&&!f.getAttribute('src'))f.src=g+'.html?v=8';
+ const f=$(g);if(f.tagName==='IFRAME'&&!f.getAttribute('src'))f.src=g+'.html?v=9';
  if(g==='online')loadBoard();
  try{localStorage.setItem('pss-game',g)}catch(e){}
 };
@@ -228,6 +228,7 @@ addEventListener('message',async e=>{
   reply(d.sport,{t:'posted',ok:!error,msg:error?'Could not post. Try again.':'Posted to the leaderboard.'});
   if(!error){lbS=d.sport;lbM=d.mode}
  }
+ if(d.t==='ready'){READY.add(d.sport);if(PENDING[d.sport]){reply(d.sport,{t:'h2h',code:PENDING[d.sport]});delete PENDING[d.sport]}return}
  if(d.t==='goOnline'){show('online');setMsg('acctMsg','Sign in or create an account first, so Pro is saved to your account.',1);$('uName').focus();return}
  if(d.t==='lineup'){
   if(!room||room.code!==d.code)return;
@@ -259,7 +260,8 @@ $('joinRoom').onclick=async()=>{
 };
 $('joinCode').onkeydown=e=>{if(e.key==='Enter')$('joinRoom').click()};
 $('leaveRoom').onclick=()=>leave(false);
-$('draftBtn').onclick=()=>{if(!room)return;show(room.sport);const f=frameOf(room.sport);const go=()=>reply(room.sport,{t:'h2h',code:room.code});if(f.document&&f.document.readyState==='complete')go();else $(room.sport).addEventListener('load',go,{once:true})};
+const READY=new Set(),PENDING={};
+$('draftBtn').onclick=()=>{if(!room)return;const sp=room.sport;show(sp);if(READY.has(sp))reply(sp,{t:'h2h',code:room.code});else PENDING[sp]=room.code};
 let names={};
 async function enter(r){
  room=r;setMsg('roomMsg','');$('roomNone').hidden=true;$('roomBox').hidden=false;

@@ -296,6 +296,7 @@ addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.da
 const _spin=$('spinBtn').onclick;$('spinBtn').onclick=()=>{if(!isPro()){$('proBox').hidden=false;note('Baseball is a Pro sport. Get Pro to play it.');return}_spin()};
 {const a=document.querySelector('#proBox a'),LINK=a.href.split('?')[0];a.onclick=e=>{let uid=null;try{uid=localStorage.getItem('pss-uid')}catch(_){}if(!uid){e.preventDefault();note('Sign in on the Online tab first, so Pro is saved to your account.');if(window.parent!==window)parent.postMessage({pss:1,t:'goOnline'},location.origin);return}a.href=LINK+'?client_reference_id='+encodeURIComponent(uid)}}
 reset();
+up({t:'ready'});
 }
 </script>
 </body>
