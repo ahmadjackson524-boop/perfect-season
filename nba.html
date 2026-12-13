@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>82-0 Sim</title>
+<meta name="claude:search" content="A basketball draft game in the style of 82-0: spin a random franchise and decade, draft one player per position without seeing any stats, swapping players between spots as you go, swapping players between spots as you go, then watch an 82-game season simulated game by game. Ends with simulated season averages, a final record and a playoff run. Dark arena look with basketball orange and hardwood accents.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4efe7,#111214);--panel:light-dark(#ffffff,#1c1e22);--ink:light-dark(#141414,#f3f1ec);--mute:light-dark(#5e5a55,#a19d97);--line:light-dark(#e2dbcf,#2c2f35);--or:#ff6a1a;--wood:#d9a35f;--w:#1fae5b;--l:#e23b3b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.5px;line-height:1.05;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 18px;font-weight:800}
+button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:#111214;color:#f3f1ec;border-bottom:6px solid var(--or)}
+header .wrap{display:flex;align-items:center;gap:14px;padding-block:14px;flex-wrap:wrap}
+header h1{font-size:40px;color:#fff}header h1 b{color:var(--or);font-weight:400}
+header p{margin:0;color:#b9b4ac;font-size:14px;flex:1 1 220px}
+.ball{width:40px;height:40px;flex:none}
+</style>
+<header><div class="wrap">
+<svg class="ball" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#ff6a1a" stroke="#111" stroke-width="2"/><path d="M2 20h36M20 2v36M7 7c7 6 7 20 0 26M33 7c-7 6-7 20 0 26" fill="none" stroke="#111" stroke-width="2"/></svg>
+<h1>82<b>–</b>0 SIM</h1>
+<p>Draft blind. No stat lines, just names. Then the season plays itself.</p>
+</div></header>
+
+<style>
+#draft .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;padding-block:20px}
+@media(max-width:760px){#draft .wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.slot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.reel{background:#111214;color:#fff;border-radius:12px;padding:12px;text-align:center;border:2px solid #2c2f35;overflow:hidden}
+.reel small{display:block;color:#8d8880;font-size:13px;font-weight:600}
+.reel .big{font-size:28px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reel.spin .big{animation:blur .1s linear infinite}
+@keyframes blur{50%{transform:translateY(3px);opacity:.6}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.go{background:var(--or);color:#111}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.round{font-weight:800;color:var(--mute);font-size:14px}
+.plist{display:grid;gap:8px;margin-top:14px}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:10px 14px;font-weight:600}
+.pl:hover:not(:disabled){border-color:var(--or)}
+.pl.sel{border-color:var(--or);background:color-mix(in srgb,var(--or) 14%,var(--bg))}
+.pos{display:flex;gap:4px;flex:none}
+.pos span{font-size:12px;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--line)}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+</style>
+<style>
+.court{background:var(--wood);background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 46px);border-radius:16px;padding:14px;border:4px solid #8a5a26;position:relative}
+.court h2{font-size:26px;color:#2a1a08;margin-bottom:10px}
+.ls{display:grid;gap:8px}
+.lsl{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.85);color:#141414;border-radius:12px;padding:8px 10px;min-height:56px;border:3px solid transparent;width:100%;text-align:left;font-weight:600}
+.lsl .tag{font-family:Anton,Impact,sans-serif;font-size:20px;width:44px;height:40px;display:grid;place-items:center;border-radius:8px;background:#111;color:#fff;flex:none}
+.lsl.can{border-color:var(--or);animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,106,26,.35)}}
+.lsl .who{display:grid;line-height:1.2}.lsl .who small{font-size:13px;color:#5e5a55;font-weight:600}
+.lsl .empty{color:#8a7a66;flex:1}.lsl .who{flex:1}
+.lsl .act{font-size:12px;font-weight:800;padding:3px 8px;border-radius:6px;background:var(--or);color:#111;flex:none}
+.lsl.swap{border-color:#ffd23f}.lsl.moving{border-color:#3d8bff}
+.note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--or) 16%,var(--panel));font-size:14px;font-weight:600;display:none}
+</style>
+<section id="draft"><div class="wrap">
+ <div class="card">
+  <div class="row" style="justify-content:space-between"><span class="round" id="roundLbl">Round 1 of 5</span><span class="round" id="rrLbl">2 re-spins left</span></div>
+  <div class="slot">
+   <div class="reel" id="reelT"><small>Franchise</small><span class="big" id="rT">—</span></div>
+   <div class="reel" id="reelD"><small>Decade</small><span class="big" id="rD">—</span></div>
+  </div>
+  <div class="row"><button class="go" id="spinBtn">Spin</button><button class="ghost" id="rerollBtn" disabled>Re-spin</button></div>
+  <div class="plist" id="plist"></div>
+  <p class="hint" id="hint">Spin for a random team and decade, then pick one name. Orange spots are open. Yellow spots are taken, but you can swap: the player you bump slides to another open spot he can play, or gets released if there isn't one. Tap a player already in your lineup to move him.</p>
+  <p class="note" id="note" role="status"></p>
+ </div>
+ <div class="court">
+  <h2>Your starting five</h2>
+  <div class="ls" id="lineup"></div>
+  <div class="row" style="margin-top:12px"><button class="go" id="simBtn" disabled style="flex:1">Simulate the season</button><button class="ghost" id="resetBtn" style="background:rgba(255,255,255,.6);color:#141414;border-color:#8a5a26">Start over</button></div>
+ </div>
+</div></section>
+
+<style>
+#season{display:none;padding-bottom:40px}
+.score{background:#111214;color:#fff;padding:20px 0;border-bottom:6px solid var(--wood)}
+.score .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:600px){.score .wrap{grid-template-columns:minmax(0,1fr)}}
+.rec{font-family:Anton,Impact,sans-serif;font-size:clamp(64px,16vw,120px);line-height:1;color:var(--or)}
+.rec span{color:#fff}
+.tick{display:grid;gap:4px}
+.tick .t1{font-weight:800;font-size:18px}.tick .t2{color:#b9b4ac;font-size:15px}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ctl button{background:#2a2c31;color:#fff;min-height:40px;padding:0 14px}
+.ctl button.on{background:var(--or);color:#111}
+.grid82{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:4px;margin:18px 0}
+.g{aspect-ratio:1;border-radius:6px;background:var(--line);display:grid;place-items:center;font-size:11px;font-weight:800;color:#fff}
+.g.W{background:var(--w)}.g.L{background:var(--l)}
+.verdict{font-size:clamp(30px,6vw,46px);margin:6px 0 4px}
+.sub{color:var(--mute);margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{font-family:Anton,Impact,sans-serif;font-size:30px;font-weight:400;display:block;line-height:1.1}
+.kpi small{color:var(--mute);font-size:13px;font-weight:600}
+table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:12px;overflow:hidden}
+th,td{padding:10px 8px;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+th{font-size:13px;color:var(--mute)}th:first-child,td:first-child{text-align:left}
+td:first-child small{display:block;color:var(--mute);font-size:12px}
+.best{color:var(--or);font-weight:800}
+.po{display:grid;gap:8px;margin-top:12px}
+.ser{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600}
+.ser.win{border-left-color:var(--w)}.ser.loss{border-left-color:var(--l)}
+.ser b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px}
+#after{display:none}
+h3{font-size:20px;margin:26px 0 8px}
+</style>
+<section id="season">
+ <div class="score"><div class="wrap">
+  <div class="rec" id="rec">0<span>–</span>0</div>
+  <div>
+   <div class="tick"><div class="t1" id="t1">Tip-off</div><div class="t2" id="t2">Game 1 of 82</div></div>
+   <div class="ctl" id="speed"><button data-s="140">Normal</button><button data-s="30" class="on">Fast</button><button data-s="0">Skip to end</button></div>
+  </div>
+ </div></div>
+ <div class="wrap">
+  <div class="grid82" id="grid"></div>
+  <div id="after">
+   <div class="verdict big" id="verdict"></div>
+   <p class="sub" id="vsub"></p>
+   <div class="kpis" id="kpis"></div>
+   <h3>Simulated season averages</h3>
+   <div class="scroll"><table id="stats"></table></div>
+   <h3>Playoffs</h3>
+   <div class="row"><button class="go" id="poBtn">Play the playoffs</button></div>
+   <div class="po" id="po"></div>
+   <div class="row" style="margin-top:22px"><button class="go" id="againBtn">Draft a new team</button><button class="ghost" id="copyBtn">Copy result</button><button class="ghost" id="resimBtn">Re-simulate same five</button></div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const RAW={
+"Celtics|1960s":"Bill Russell,C,95,15,23,4.5,1.5,6;John Havlicek,SF/SG,87,21,6,4,1.5,0.3;Sam Jones,SG,84,25,5,3,1.2,0.3;Bob Cousy,PG,85,18,5,8,1.3,0.1;Tom Heinsohn,PF/SF,80,20,9,2,1,0.4;K.C. Jones,PG,72,8,3,5,1.8,0.1",
+"Celtics|1970s":"Dave Cowens,C/PF,89,20,16,4,1.2,1;John Havlicek,SF/SG,88,27,8,7,1.3,0.3;Jo Jo White,PG,83,23,4,6,1.3,0.2;Paul Silas,PF,79,12,12,3,1,0.5;Don Chaney,SG,74,10,5,3,1.8,0.5",
+"Celtics|1980s":"Larry Bird,SF/PF,97,29,10,7,2,1;Kevin McHale,PF/C,90,26,10,3,0.5,2;Robert Parish,C,86,19,11,2,1,1.8;Dennis Johnson,PG/SG,82,15,4,7,1.2,0.4;Danny Ainge,SG,78,15,4,5,1.1,0.1;Bill Walton,C,80,8,7,2,0.5,1.3",
+"Celtics|2000s":"Paul Pierce,SF,90,27,7,5,1.6,0.6;Kevin Garnett,PF/C,91,19,9,3,1.4,1.3;Ray Allen,SG,86,18,4,3,0.9,0.2;Rajon Rondo,PG,84,13,5,9.8,2.3,0.1;Antoine Walker,PF,80,22,9,5,1.4,0.6;Kendrick Perkins,C,73,7,8,1,0.4,1.7",
+"Celtics|2010s":"Rajon Rondo,PG,85,14,6,11,2,0.2;Kyrie Irving,PG/SG,87,24,5,6,1.4,0.3;Isaiah Thomas,PG,84,29,3,6,0.9,0.2;Al Horford,C/PF,83,14,7,5,0.9,1.3;Jayson Tatum,SF/PF,86,24,7,3,1.1,0.7;Paul Pierce,SF,84,19,6,4,1,0.4",
+"Celtics|2020s":"Jayson Tatum,SF/PF,93,30,9,5,1.1,0.7;Jaylen Brown,SG/SF,87,27,7,4,1.1,0.4;Jrue Holiday,PG/SG,83,12,5,5,1,0.6;Kristaps Porzingis,C,84,20,7,2,0.7,1.9;Derrick White,PG/SG,81,15,4,5,1,1.2;Marcus Smart,PG,79,12,3,6,1.5,0.4",
+"Lakers|1960s":"Jerry West,PG/SG,94,31,5,7,2,0.3;Elgin Baylor,SF/PF,92,34,19,4,1.2,0.4;Wilt Chamberlain,C,96,21,21,4,1,4;Gail Goodrich,SG,77,15,3,4,1,0.1;Rudy LaRusso,PF,75,15,10,2,0.8,0.5",
+"Lakers|1970s":"Kareem Abdul-Jabbar,C,97,27,13,5,1,3.4;Jerry West,PG,92,29,4,9,2.6,0.7;Gail Goodrich,SG,84,25,3,5,1.4,0.2;Wilt Chamberlain,C,93,15,19,4,1,3;Jamaal Wilkes,SF,80,18,7,3,1.4,0.3;Happy Hairston,PF,76,15,13,2,0.8,0.5",
+"Lakers|1980s":"Magic Johnson,PG,97,23,7,12,2,0.4;Kareem Abdul-Jabbar,C,93,24,8,3,1,2.5;James Worthy,SF,87,21,6,3,1.2,0.7;Byron Scott,SG,79,21,4,3,1.2,0.3;Michael Cooper,SG/SF,76,9,3,4,1.2,0.6;A.C. Green,PF,75,12,9,1,1,0.5",
+"Lakers|1990s":"Shaquille O'Neal,C,96,28,12,3,0.6,2.4;Magic Johnson,PG,93,19,7,12,1.3,0.2;Kobe Bryant,SG,87,20,5,3,1.4,1;Eddie Jones,SG/SF,81,17,4,3,2.3,0.6;Nick Van Exel,PG,79,18,3,7,1,0.1;Vlade Divac,C,80,14,10,4,1.2,1.7",
+"Lakers|2000s":"Kobe Bryant,SG/SF,98,35,5,5,2.2,0.5;Shaquille O'Neal,C,99,30,14,4,0.5,3;Pau Gasol,PF/C,88,19,10,4,0.5,1.8;Lamar Odom,PF/SF,82,15,10,4,0.9,0.8;Derek Fisher,PG,74,10,3,3,1.1,0.1;Andrew Bynum,C,81,14,8,1,0.3,1.9",
+"Lakers|2010s":"Kobe Bryant,SG,89,27,5,6,1.3,0.2;Pau Gasol,PF/C,87,18,11,3,0.6,1.7;Dwight Howard,C,84,17,12,1,1.1,2.4;LeBron James,SF/PF,92,27,8,8,1.3,0.6;Ron Artest,SF,78,11,4,2,1.4,0.4;Lonzo Ball,PG,75,10,7,7,1.6,0.8",
+"Lakers|2020s":"LeBron James,SF/PF,95,28,8,8,1.2,0.6;Anthony Davis,PF/C,93,26,12,3,1.3,2.4;Luka Doncic,PG/SG,95,28,8,8,1.6,0.4;Austin Reaves,SG,80,20,4,6,1,0.3;Russell Westbrook,PG,80,18,7,7,1,0.3",
+"Bulls|1970s":"Artis Gilmore,C,87,22,13,3,1,2.5;Bob Love,SF,81,25,8,2,1,0.4;Chet Walker,SF,80,22,6,2,1,0.3;Norm Van Lier,PG,79,13,5,7,2,0.2;Jerry Sloan,SG,78,15,7,3,2.2,0.3",
+"Bulls|1980s":"Michael Jordan,SG/SF,99,35,6,6,3,1.3;Scottie Pippen,SF,84,17,6,5,2,0.8;Artis Gilmore,C,84,19,10,2,0.6,2;Reggie Theus,SG/PG,78,23,3,7,1.3,0.2;Horace Grant,PF,77,12,8,2,1,0.8;Charles Oakley,PF,78,13,13,3,1,0.3",
+"Bulls|1990s":"Michael Jordan,SG/SF,99,31,6,5,2.5,0.9;Scottie Pippen,SF/PF,93,22,8,6,2.6,1;Dennis Rodman,PF,84,6,16,3,0.6,0.4;Horace Grant,PF,82,13,10,3,1.1,1;Toni Kukoc,SF/PF,80,15,5,4,1,0.4;Ron Harper,PG/SG,76,7,3,3,1.1,0.4;B.J. Armstrong,PG,74,13,2,4,0.8,0.1;Luc Longley,C,70,9,6,2,0.3,1",
+"Bulls|2000s":"Derrick Rose,PG,82,20,4,6,0.8,0.2;Luol Deng,SF,79,18,7,2,1,0.5;Ben Gordon,SG,78,20,3,3,0.8,0.2;Kirk Hinrich,PG/SG,76,15,3,6,1.2,0.3;Joakim Noah,C,76,10,9,2,0.7,1.4;Elton Brand,PF,82,20,10,2,0.9,1.6",
+"Bulls|2010s":"Derrick Rose,PG,91,25,4,8,1,0.6;Jimmy Butler,SG/SF,87,21,6,5,1.8,0.5;Joakim Noah,C,85,12,11,5,1.2,1.5;Luol Deng,SF,81,17,7,3,1,0.6;Pau Gasol,C,82,17,12,3,0.5,2;Zach LaVine,SG,82,24,5,4,1,0.4",
+"Bulls|2020s":"DeMar DeRozan,SF/SG,85,27,5,5,1,0.3;Zach LaVine,SG,83,25,5,4,0.9,0.4;Nikola Vucevic,C,80,18,11,3,0.8,0.8;Lonzo Ball,PG,78,13,5,5,1.8,0.9;Coby White,PG/SG,77,19,4,5,0.7,0.2;Alex Caruso,SG,76,8,4,3,1.7,0.8",
+"Warriors|1960s":"Wilt Chamberlain,C,99,50,25,2,1,5;Rick Barry,SF,90,35,9,3,1.8,0.5;Nate Thurmond,C/PF,88,20,21,3,1,3;Jeff Mullins,SG,78,22,5,4,1,0.2;Al Attles,PG,70,10,4,5,1.3,0.1;Guy Rodgers,PG,79,14,5,10,1.2,0.1",
+"Warriors|1970s":"Rick Barry,SF,92,30,6,6,2.9,0.5;Nate Thurmond,C,85,17,16,3,0.8,2.5;Jamaal Wilkes,SF/PF,79,16,8,2,1.3,0.3;Phil Smith,SG,76,20,4,5,1.3,0.2;Jeff Mullins,SG/PG,75,15,4,5,1,0.1;Clifford Ray,C,72,9,9,2,1,1.2",
+"Warriors|1990s":"Chris Mullin,SF,87,26,5,4,2,0.8;Tim Hardaway,PG,88,23,4,10,2,0.2;Mitch Richmond,SG,85,23,5,3,1.4,0.3;Latrell Sprewell,SG/SF,84,21,5,5,1.7,0.5;Chris Webber,PF,84,17,9,4,1.2,2.2;Sarunas Marciulionis,SG,72,15,3,3,1,0.1",
+"Warriors|2010s":"Stephen Curry,PG,98,30,5,7,2,0.2;Kevin Durant,SF/PF,96,26,7,5,1,1.6;Klay Thompson,SG,87,22,4,2,1,0.6;Draymond Green,PF,87,14,9,7,2,1.4;Andre Iguodala,SF,79,8,4,3,1,0.4;Andrew Bogut,C,77,7,9,2,0.7,1.7",
+"Warriors|2020s":"Stephen Curry,PG,96,32,5,6,1.2,0.4;Jimmy Butler,SF,83,18,6,5,1.3,0.3;Klay Thompson,SG,82,21,4,2,0.7,0.6;Draymond Green,PF/C,82,8,7,7,1.2,0.9;Andrew Wiggins,SF,79,17,5,2,1,0.8;Jordan Poole,SG,77,20,3,4,0.8,0.3",
+"Spurs|1980s":"George Gervin,SG/SF,91,33,5,3,1.2,1;Artis Gilmore,C,84,18,10,2,0.5,2;Alvin Robertson,SG,80,17,6,6,3.7,0.4;Mike Mitchell,SF,80,24,6,1,0.8,0.3;Johnny Moore,PG,78,12,4,9,2.5,0.3",
+"Spurs|1990s":"David Robinson,C,96,29,11,3,1.7,3.3;Tim Duncan,PF/C,92,22,12,3,0.8,2.5;Sean Elliott,SF,80,20,5,3,0.8,0.4;Avery Johnson,PG,77,13,2,8,1,0.2;Dennis Rodman,PF,82,7,17,2,0.7,0.6;Terry Cummings,PF,79,17,8,2,1,0.4",
+"Spurs|2000s":"Tim Duncan,PF/C,97,25,13,4,0.8,2.6;Manu Ginobili,SG,87,20,5,5,1.5,0.4;Tony Parker,PG,86,22,3,6,0.9,0.1;David Robinson,C,85,15,10,2,1,2.5;Bruce Bowen,SF,74,7,3,1,1,0.5;Stephen Jackson,SG/SF,76,12,4,2,1.4,0.3",
+"Spurs|2010s":"Kawhi Leonard,SF,94,26,6,3,1.8,0.7;LaMarcus Aldridge,PF/C,85,23,9,2,0.6,1.2;Tim Duncan,C,87,17,10,3,0.7,1.9;Tony Parker,PG,85,20,3,7,0.7,0.1;DeMar DeRozan,SG/SF,83,22,5,6,1.1,0.4;Manu Ginobili,SG,80,12,3,4,1,0.3",
+"Spurs|2020s":"Victor Wembanyama,C/PF,94,24,11,3.7,1.2,3.6;De'Aaron Fox,PG,85,25,4,6,1.7,0.4;Dejounte Murray,PG/SG,81,21,8,9,2,0.3;Devin Vassell,SG/SF,77,19,4,3,1,0.4;Keldon Johnson,SF,75,17,6,2,0.7,0.2",
+"Heat|1990s":"Alonzo Mourning,C,90,22,10,2,0.5,3.9;Tim Hardaway,PG,87,20,3,8,1.7,0.1;Glen Rice,SF,84,26,5,2,1,0.3;Jamal Mashburn,SF,81,19,6,4,1,0.2;Rony Seikaly,C,79,17,11,2,0.6,1.2;P.J. Brown,PF,75,9,8,1,0.8,1",
+"Heat|2000s":"Dwyane Wade,SG/PG,95,30,5,7.5,2.2,1.3;Shaquille O'Neal,C,91,23,10,3,0.5,2.3;Alonzo Mourning,C,82,15,8,1,0.4,2.7;Eddie Jones,SG/SF,80,18,5,3,1.6,0.6;Jason Williams,PG,74,12,2,5,1,0.1;Udonis Haslem,PF,72,10,9,1,0.6,0.3",
+"Heat|2010s":"LeBron James,SF/PF,99,27,8,7,1.8,0.9;Dwyane Wade,SG,90,25,5,5,1.7,0.9;Chris Bosh,PF/C,87,19,8,2,0.9,1;Goran Dragic,PG,80,20,4,6,1,0.2;Hassan Whiteside,C,80,17,14,1,0.7,3.7;Ray Allen,SG,77,10,3,2,0.8,0.1;Mario Chalmers,PG,72,10,3,4,1.5,0.2",
+"Heat|2020s":"Jimmy Butler,SF,89,22,6,6,1.8,0.4;Bam Adebayo,C/PF,86,20,10,4,1.2,0.9;Tyler Herro,SG/PG,82,24,5,5,0.8,0.2;Kyle Lowry,PG,78,13,4,6,1.1,0.3;Duncan Robinson,SG/SF,72,13,3,2,0.5,0.2",
+"Knicks|1970s":"Walt Frazier,PG,91,23,6,7,2,0.3;Willis Reed,C,89,21,13,2,0.8,1.5;Earl Monroe,SG,84,20,3,4,1.3,0.2;Dave DeBusschere,PF,84,16,11,3,1,0.5;Bill Bradley,SF,78,16,4,3,1,0.2;Jerry Lucas,PF/C,80,12,10,4,0.8,0.5",
+"Knicks|1990s":"Patrick Ewing,C,93,28,11,2,1,3.5;Charles Oakley,PF,79,12,11,3,1.4,0.3;John Starks,SG,78,19,3,5,1.3,0.2;Mark Jackson,PG,79,13,5,10,1.5,0.1;Allan Houston,SG,81,20,3,2,0.8,0.2;Latrell Sprewell,SF/SG,82,19,4,4,1.4,0.4",
+"Knicks|2020s":"Jalen Brunson,PG,89,28,4,7,0.9,0.2;Karl-Anthony Towns,C,87,25,13,3,0.7,0.7;Julius Randle,PF,84,24,10,5,0.8,0.4;OG Anunoby,SF/PF,81,15,5,2,1.5,1;Mikal Bridges,SF/SG,81,18,4,3,1,0.5;Josh Hart,SG/SF,77,10,9,5,1.1,0.3",
+"76ers|1960s":"Wilt Chamberlain,C,99,33,24,8,1,4;Billy Cunningham,SF/PF,86,24,13,4,1,0.4;Hal Greer,SG,85,24,5,5,1,0.2;Chet Walker,SF,82,19,8,2,1,0.3;Luke Jackson,PF,74,10,12,2,0.6,0.6",
+"76ers|1980s":"Julius Erving,SF,94,26,8,4,2,1.8;Moses Malone,C,94,25,15,1.5,1,2;Charles Barkley,PF,93,28,12,4,1.6,1;Maurice Cheeks,PG,82,13,3,8,2.3,0.3;Andrew Toney,SG,82,20,3,5,1,0.2;Bobby Jones,PF,81,11,5,3,1.5,1.2",
+"76ers|2000s":"Allen Iverson,PG/SG,94,33,4,6,2.5,0.2;Dikembe Mutombo,C,85,11,14,1,0.4,3;Andre Iguodala,SF,80,19,6,5,1.7,0.5;Aaron McKie,SG,74,11,4,4,1.4,0.2;Elton Brand,PF,78,13,8,1,0.8,1.2;Eric Snow,PG,72,10,3,7,1.2,0.1",
+"76ers|2020s":"Joel Embiid,C,96,33,11,5,1,1.7;Tyrese Maxey,PG/SG,86,26,4,6,1,0.5;James Harden,PG,88,21,6,10,1.2,0.5;Ben Simmons,PG/PF,84,16,8,8,1.6,0.8;Tobias Harris,PF/SF,78,17,7,3,0.8,0.6;Jimmy Butler,SF,85,22,7,4,1.8,0.5",
+"Pistons|1970s":"Bob Lanier,C,89,25,13,4,1.2,1.6;Dave Bing,PG,87,27,5,7,1.2,0.2;Curtis Rowe,SF,76,15,8,2,0.8,0.3;Chris Ford,SG,73,11,3,4,1.8,0.3;Eric Money,PG,73,16,2,5,1.3,0.1",
+"Pistons|1980s":"Isiah Thomas,PG,92,22,4,13.9,2.3,0.3;Adrian Dantley,SF,86,29,6,3,0.9,0.1;Joe Dumars,SG,82,17,3,5,1,0.1;Bill Laimbeer,C,82,15,12,2,0.9,1;Dennis Rodman,PF/SF,82,9,11,1,1,0.7;Vinnie Johnson,SG,76,13,3,3,0.9,0.2",
+"Pistons|1990s":"Grant Hill,SF,91,25,9,7,1.7,0.6;Joe Dumars,SG,82,22,3,4,1,0.1;Isiah Thomas,PG,84,18,3,8,1.2,0.2;Allan Houston,SG,77,19,3,2,0.8,0.1;Otis Thorpe,PF,74,13,9,2,0.8,0.3",
+"Pistons|2000s":"Chauncey Billups,PG,87,19,3,7,1,0.2;Ben Wallace,C,86,9,13,2,1.7,3.2;Rasheed Wallace,PF,82,16,7,2,1,1.6;Rip Hamilton,SG,81,20,3,4,0.9,0.2;Tayshaun Prince,SF,77,14,5,3,0.7,0.8;Jerry Stackhouse,SG/SF,82,29,4,5,1,0.7",
+"Rockets|1970s":"Elvin Hayes,PF/C,88,28,17,2,1,2;Moses Malone,C,91,27,15,1,1,1.5;Calvin Murphy,PG,82,25,3,6,1.5,0.1;Rudy Tomjanovich,PF/SF,82,24,9,2,0.8,0.3;Mike Newlin,SG,74,16,3,5,1,0.1",
+"Rockets|1990s":"Hakeem Olajuwon,C,98,27,13,3,2,4;Clyde Drexler,SG,87,21,6,5,1.8,0.6;Otis Thorpe,PF,79,15,10,2,0.8,0.4;Kenny Smith,PG,76,13,2,6,0.8,0.1;Vernon Maxwell,SG,75,16,3,4,1.4,0.3;Robert Horry,PF/SF,75,10,6,3,1.5,1;Charles Barkley,PF,85,19,13,4,1.2,0.5",
+"Rockets|2000s":"Tracy McGrady,SG/SF,93,30,6,6,1.5,0.8;Yao Ming,C,89,25,10,2,0.4,2;Steve Francis,PG,84,21,6,7,1.6,0.4;Shane Battier,SF,75,10,5,2,1,1;Rafer Alston,PG,74,13,3,5,1.4,0.2",
+"Rockets|2010s":"James Harden,SG/PG,97,36,7,8,2,0.7;Chris Paul,PG,88,19,5,8,1.9,0.2;Russell Westbrook,PG,86,27,8,7,1.6,0.4;Dwight Howard,C,84,18,12,1,0.9,1.5;Clint Capela,C,81,16,13,1,0.7,1.9;Eric Gordon,SG,77,17,2,3,0.6,0.4;P.J. Tucker,PF,72,6,6,1,1,0.4",
+"Bucks|1970s":"Kareem Abdul-Jabbar,C,99,34,16,5,1.4,3;Oscar Robertson,PG,89,19,5,8,1,0.1;Bob Dandridge,SF,81,21,7,4,1.2,0.4;Lucius Allen,PG/SG,75,17,4,5,1.3,0.2;Jon McGlocklin,SG,73,13,2,3,0.8,0.1",
+"Bucks|1980s":"Sidney Moncrief,SG,87,22,6,5,1.5,0.4;Marques Johnson,SF,85,21,7,4,1.3,0.6;Terry Cummings,PF,84,23,9,3,1.3,0.6;Paul Pressey,PG/SF,78,13,5,7,1.6,0.6;Jack Sikma,C,80,16,9,3,1,0.8;Bob Lanier,C,80,14,6,3,1,0.6",
+"Bucks|2000s":"Ray Allen,SG,87,23,5,4,1.2,0.2;Glenn Robinson,SF,82,22,7,3,1.1,0.6;Sam Cassell,PG,82,19,4,7,1.1,0.2;Michael Redd,SG,82,26,4,2,1.2,0.2;Andrew Bogut,C,77,15,10,2,0.6,2",
+"Bucks|2020s":"Giannis Antetokounmpo,PF,98,31,12,6,1.1,1.4;Damian Lillard,PG,86,25,4,7,1,0.2;Jrue Holiday,PG/SG,85,18,5,7,1.6,0.6;Khris Middleton,SF,83,20,5,5,1.1,0.2;Brook Lopez,C,81,15,5,1,0.5,2.5",
+"Suns|1970s":"Paul Westphal,SG/PG,85,25,3,6,1.5,0.3;Connie Hawkins,PF/SF,84,24,10,4,1,0.6;Walter Davis,SG/SF,83,24,6,4,1.3,0.3;Alvan Adams,C,80,19,9,5,1.5,0.8;Dick Van Arsdale,SG,76,18,4,3,1,0.2",
+"Suns|1990s":"Charles Barkley,PF,95,26,12,5,1.6,1;Kevin Johnson,PG,89,22,4,11,1.5,0.2;Jason Kidd,PG,87,17,7,10,2,0.4;Tom Chambers,PF,82,26,7,2,0.8,0.5;Dan Majerle,SG/SF,79,17,5,4,1.6,0.4;Rex Chapman,SG,74,15,3,3,1,0.1",
+"Suns|2000s":"Steve Nash,PG,92,18,4,11,0.8,0.1;Amar'e Stoudemire,PF/C,87,26,9,1,0.9,1.6;Shawn Marion,SF/PF,85,19,10,2,2,1.5;Joe Johnson,SG/SF,79,17,5,4,1,0.4;Leandro Barbosa,SG,74,18,3,3,1.1,0.2;Raja Bell,SG,72,14,3,2,1,0.2",
+"Suns|2020s":"Devin Booker,SG,90,28,5,6,1,0.3;Kevin Durant,SF/PF,91,28,7,5,0.9,1.2;Chris Paul,PG,86,16,4,10,1.7,0.3;Deandre Ayton,C,80,18,10,1.5,0.7,0.7;Mikal Bridges,SF,80,15,4,3,1.1,0.6",
+"Mavericks|1980s":"Mark Aguirre,SF,85,29,6,4,1,0.3;Rolando Blackman,SG,82,21,4,3,0.9,0.2;Derek Harper,PG,80,17,3,7,2,0.2;Sam Perkins,PF/C,78,15,8,2,1,1;James Donaldson,C,74,10,10,1,0.4,1.2",
+"Mavericks|2000s":"Dirk Nowitzki,PF,95,26,9,3,0.8,0.9;Steve Nash,PG,86,18,3,8,0.9,0.1;Michael Finley,SG/SF,81,21,5,4,1.1,0.3;Jason Terry,SG/PG,79,18,3,4,1.2,0.2;Josh Howard,SF,78,19,7,2,1.1,0.6;Jason Kidd,PG,80,10,6,9,1.8,0.4",
+"Mavericks|2020s":"Luka Doncic,PG/SG,97,33,9,9,1.4,0.5;Kyrie Irving,PG/SG,89,25,5,5,1.2,0.4;Anthony Davis,PF/C,90,24,12,3,1.2,2.2;Kristaps Porzingis,C,82,20,9,2,0.7,1.8;P.J. Washington,PF,76,12,7,2,0.9,0.8;Dereck Lively II,C,75,9,8,1,0.5,1.4",
+"SuperSonics|1970s":"Spencer Haywood,PF,88,29,13,2,1,1;Gus Williams,PG,83,23,3,6,2.4,0.4;Dennis Johnson,SG,82,19,5,4,1.6,1;Jack Sikma,C,81,17,12,3,1,1;Fred Brown,SG,76,21,3,4,1.6,0.1",
+"SuperSonics|1990s":"Gary Payton,PG,92,22,5,9,2.6,0.3;Shawn Kemp,PF,88,19,11,2,1.4,1.6;Detlef Schrempf,SF,81,17,6,4,0.9,0.2;Hersey Hawkins,SG,77,14,4,3,1.8,0.2;Sam Perkins,PF/C,74,12,5,2,0.8,0.6;Vin Baker,PF,79,19,8,2,1,1",
+"Thunder|2010s":"Kevin Durant,SF/PF,97,32,8,5,1.3,1.2;Russell Westbrook,PG,95,31,11,10,1.6,0.4;Paul George,SF,90,28,7,4,2.2,0.4;James Harden,SG,84,17,4,4,1.1,0.3;Serge Ibaka,PF/C,82,15,9,1,0.5,3.7;Steven Adams,C,77,13,10,2,1.2,1",
+"Thunder|2020s":"Shai Gilgeous-Alexander,PG/SG,98,32,5,6,1.8,1;Jalen Williams,SF/SG,85,21,5,5,1.4,0.6;Chet Holmgren,C/PF,85,17,8,2,0.6,2.5;Isaiah Hartenstein,C,78,9,10,4,0.8,1.1;Luguentz Dort,SG,76,11,4,1.5,1,0.4",
+"Nuggets|1980s":"Alex English,SF,90,29,6,4,1,0.6;Fat Lever,PG,84,19,9,8,2.4,0.3;Kiki Vandeweghe,SF/PF,82,29,5,3,0.6,0.3;Dan Issel,C/PF,85,25,9,3,1,0.6;David Thompson,SG,89,27,5,4,1,0.9",
+"Nuggets|1990s":"Dikembe Mutombo,C,87,13,13,2,0.6,4;LaPhonso Ellis,PF,77,17,9,2,1,0.8;Mahmoud Abdul-Rauf,PG,80,20,2,6,1,0.1;Antonio McDyess,PF,82,19,10,2,1,1.5;Nick Van Exel,PG,78,17,3,8,1,0.1",
+"Nuggets|2020s":"Nikola Jokic,C,99,26,12,10,1.4,0.8;Jamal Murray,PG,86,21,4,6,1,0.4;Michael Porter Jr.,SF,81,17,7,1.5,0.6,0.5;Aaron Gordon,PF,80,14,6,3,0.8,0.6;Kentavious Caldwell-Pope,SG,76,10,3,2,1.4,0.5",
+"Jazz|1980s":"Adrian Dantley,SF,87,30,6,4,1,0.2;Karl Malone,PF,92,27,11,3,1.4,0.7;John Stockton,PG,90,15,3,13,2.8,0.2;Mark Eaton,C,76,6,9,1,0.4,4.5;Darrell Griffith,SG,78,22,4,2,1.3,0.3",
+"Jazz|1990s":"Karl Malone,PF,95,28,11,3,1.4,0.8;John Stockton,PG,91,15,3,13,2.5,0.2;Jeff Hornacek,SG,79,15,4,4,1.4,0.2;Bryon Russell,SF,72,10,5,2,1.3,0.3;Greg Ostertag,C,72,7,7,1,0.4,2",
+"Jazz|2010s":"Donovan Mitchell,SG,87,26,4,5,1.4,0.3;Rudy Gobert,C,86,14,14,1,0.8,2.5;Gordon Hayward,SF,83,22,5,4,1,0.3;Deron Williams,PG,87,21,4,10,1.2,0.3;Paul Millsap,PF,79,17,8,2,1.5,1",
+"Magic|1990s":"Shaquille O'Neal,C,95,29,13,3,1,3;Penny Hardaway,PG/SG,90,22,5,7,1.7,0.5;Horace Grant,PF,80,13,9,3,1,1.2;Nick Anderson,SG/SF,79,17,6,3,1.6,0.4;Dennis Scott,SF,74,15,3,2,0.9,0.2",
+"Magic|2000s":"Tracy McGrady,SG/SF,96,32,7,5,1.6,1;Dwight Howard,C,92,21,14,2,1,2.9;Rashard Lewis,PF/SF,80,18,6,2,1,0.6;Hedo Turkoglu,SF,78,17,5,5,0.8,0.3;Jameer Nelson,PG,77,17,4,5,1,0.1;Grant Hill,SF,80,19,5,3,1,0.4",
+"Magic|2020s":"Paolo Banchero,PF,87,25,8,5,0.9,0.5;Franz Wagner,SF,85,23,6,5,1.2,0.4;Jalen Suggs,SG/PG,78,13,3,3,1.6,0.6;Wendell Carter Jr.,C,74,11,9,2,0.6,0.6;Cole Anthony,PG,72,13,4,4,0.6,0.3",
+"Cavaliers|1990s":"Mark Price,PG,87,19,3,10,1.2,0.2;Brad Daugherty,C,86,21,10,4,0.8,0.6;Larry Nance,PF,84,18,8,3,0.8,2.6;Ron Harper,SG,80,19,5,4,1.8,0.6;Craig Ehlo,SG/SF,72,13,5,4,1.3,0.3",
+"Cavaliers|2000s":"LeBron James,SF,99,30,8,7,1.7,1;Zydrunas Ilgauskas,C,80,18,8,1.5,0.5,1.6;Mo Williams,PG,79,18,3,4,0.9,0.1;Larry Hughes,SG,74,15,4,3,1.5,0.3;Anderson Varejao,PF,74,8,8,1,0.9,0.6",
+"Cavaliers|2010s":"LeBron James,SF/PF,98,27,8,8,1.4,0.6;Kyrie Irving,PG,89,25,3,6,1.2,0.3;Kevin Love,PF,83,19,10,2,0.7,0.4;Tristan Thompson,C,74,9,9,1,0.5,0.8;J.R. Smith,SG,74,12,3,2,1,0.2",
+"Cavaliers|2020s":"Donovan Mitchell,SG,90,28,5,5,1.5,0.4;Evan Mobley,PF/C,86,18,9,3,0.9,1.6;Darius Garland,PG,84,21,3,8,1.2,0.1;Jarrett Allen,C,82,14,10,2,0.7,1.2;Max Strus,SF,74,12,5,3,0.8,0.3",
+"Nets|1970s":"Julius Erving,SF,96,31,12,5,2.2,2;Larry Kenon,PF,78,16,10,2,1.2,0.5;Billy Paultz,C,77,15,10,3,0.6,1.5;Brian Taylor,PG/SG,77,15,3,4,2.8,0.4;John Williamson,SG,75,15,2,3,1.3,0.2",
+"Nets|2000s":"Jason Kidd,PG,91,16,7,9,2,0.3;Vince Carter,SG/SF,89,26,6,5,1.3,0.6;Richard Jefferson,SF,81,22,5,4,0.9,0.3;Kenyon Martin,PF,80,16,9,2,1.2,1.3;Nenad Krstic,C,72,13,6,1,0.5,0.8",
+"Nets|2020s":"Kevin Durant,SF/PF,94,29,7,6,0.9,1.4;Kyrie Irving,PG/SG,88,27,5,6,1.4,0.6;James Harden,PG,88,24,8,11,1.3,0.7;Mikal Bridges,SF,82,26,4,3,1,0.4;Nic Claxton,C,76,12,9,2,0.8,2.5",
+"Trail Blazers|1970s":"Bill Walton,C,93,19,14,5,1,3.2;Maurice Lucas,PF,84,20,11,3,1,0.8;Geoff Petrie,SG,79,24,3,4,1,0.1;Lionel Hollins,PG,78,15,3,5,2,0.3;Bob Gross,SF,73,12,5,3,1.5,0.6",
+"Trail Blazers|1990s":"Clyde Drexler,SG,93,27,7,6,2,0.8;Terry Porter,PG,83,18,3,8,1.6,0.2;Rasheed Wallace,PF,82,17,7,2,1,1.2;Jerome Kersey,SF,77,16,8,3,1.4,0.8;Buck Williams,PF,78,14,10,1,0.8,0.6;Kevin Duckworth,C,73,15,7,1,0.4,0.5",
+"Trail Blazers|2010s":"Damian Lillard,PG,93,32,4,8,1,0.3;LaMarcus Aldridge,PF/C,86,23,10,2,0.9,1;CJ McCollum,SG,83,23,4,4,1,0.4;Nicolas Batum,SF,78,15,7,5,1,0.6;Jusuf Nurkic,C,76,15,10,3,1,1.4;Brandon Roy,SG,85,22,5,5,1.1,0.3",
+"Pacers|1990s":"Reggie Miller,SG,87,23,4,3,1.2,0.3;Rik Smits,C,79,18,7,2,0.5,1.2;Detlef Schrempf,SF/PF,80,19,9,4,0.9,0.3;Mark Jackson,PG,77,10,4,8,1,0.1;Dale Davis,PF,75,10,10,1,0.7,1.3;Chuck Person,SF,79,21,6,3,1,0.3",
+"Pacers|2010s":"Paul George,SF,89,24,7,4,1.9,0.3;Victor Oladipo,SG,85,23,5,4,2.4,0.8;Roy Hibbert,C,78,17,9,2,0.5,2.5;David West,PF,79,17,8,3,0.8,0.8;George Hill,PG,77,15,4,4,1,0.4;Domantas Sabonis,C/PF,82,18,12,5,0.6,0.5",
+"Pacers|2020s":"Tyrese Haliburton,PG,88,20,4,11,1.2,0.7;Pascal Siakam,PF,85,21,7,4,0.9,0.5;Myles Turner,C,80,17,7,1.5,0.6,2.3;Bennedict Mathurin,SG,75,17,5,2,0.6,0.2;Andrew Nembhard,PG/SG,74,10,3,5,0.9,0.2",
+"Hawks|1960s":"Bob Pettit,PF/C,90,28,17,3,1,1;Lenny Wilkens,PG,84,18,6,6,1.5,0.1;Lou Hudson,SG/SF,81,24,6,3,1.3,0.2;Zelmo Beaty,C,78,19,12,2,0.8,1;Cliff Hagan,SF,82,24,8,4,1,0.4",
+"Hawks|1980s":"Dominique Wilkins,SF,92,30,7,3,1.4,0.6;Doc Rivers,PG,79,13,4,10,2.2,0.5;Kevin Willis,PF/C,79,17,10,1,0.8,0.8;Tree Rollins,C,74,8,9,1,0.6,3.6;Spud Webb,PG,72,10,2,5,1.3,0.1",
+"Hawks|2020s":"Trae Young,PG,89,28,4,10,1.1,0.2;Jalen Johnson,PF/SF,82,19,10,5,1.2,0.8;Dejounte Murray,SG/PG,82,22,5,6,1.4,0.3;Clint Capela,C,78,12,12,1,0.8,1.3;De'Andre Hunter,SF,75,15,4,2,0.7,0.3",
+"Timberwolves|2000s":"Kevin Garnett,PF,97,24,14,5,1.5,1.5;Sam Cassell,PG,84,20,3,7,1,0.2;Latrell Sprewell,SG,80,17,4,4,1.2,0.3;Wally Szczerbiak,SF,76,19,5,3,0.8,0.4;Kevin Love,PF/C,84,20,15,2,0.7,0.4;Al Jefferson,C,80,23,11,2,0.8,1.6",
+"Timberwolves|2020s":"Anthony Edwards,SG,93,27,6,5,1.3,0.6;Karl-Anthony Towns,C/PF,85,22,9,3,0.7,0.7;Rudy Gobert,C,85,14,13,1,0.7,2.1;Julius Randle,PF,81,18,7,5,0.7,0.2;Mike Conley,PG,76,11,3,6,1.1,0.3;Jaden McDaniels,SF,76,11,4,1.5,0.9,0.8",
+"Clippers|2010s":"Chris Paul,PG,94,20,4,10,2.4,0.1;Blake Griffin,PF,89,23,9,4,1,0.5;DeAndre Jordan,C,81,10,14,1,0.7,2.2;J.J. Redick,SG,76,16,2,2,0.5,0.1;Jamal Crawford,SG,76,18,2,3,0.9,0.2",
+"Clippers|2020s":"Kawhi Leonard,SF,92,25,7,4,1.6,0.5;Paul George,SF/SG,88,24,6,5,1.5,0.4;James Harden,PG,86,18,5,9,1.2,0.6;Norman Powell,SG,79,21,3,2,1,0.3;Ivica Zubac,C,79,14,11,2,0.6,1.1",
+"Raptors|2000s":"Vince Carter,SG/SF,92,27,6,4,1.5,1.1;Chris Bosh,PF/C,87,24,10,3,0.9,1;Tracy McGrady,SF,80,15,6,3,1.1,1.5;Antonio Davis,C/PF,76,14,10,2,0.6,1.1;Alvin Williams,PG,74,13,3,6,1.4,0.2",
+"Raptors|2010s":"Kawhi Leonard,SF,95,27,7,3,1.8,0.4;Kyle Lowry,PG,87,22,5,7,1.4,0.3;DeMar DeRozan,SG,86,27,5,5,1,0.2;Pascal Siakam,PF,84,17,7,3,0.9,0.7;Marc Gasol,C,79,9,6,4,0.9,0.9;Serge Ibaka,C/PF,79,15,8,1,0.4,1.4",
+"Grizzlies|2010s":"Marc Gasol,C,87,17,8,4,1,1.6;Zach Randolph,PF,84,20,12,2,0.8,0.3;Mike Conley,PG,84,20,3,6,1.3,0.3;Rudy Gay,SF,81,20,6,3,1.5,0.7;Tony Allen,SG,75,9,4,1,1.6,0.5",
+"Grizzlies|2020s":"Ja Morant,PG,89,27,6,8,1.1,0.3;Jaren Jackson Jr.,PF/C,86,22,6,2,1.2,2.4;Desmond Bane,SG,82,21,5,4,1,0.4;Steven Adams,C,74,8,11,2,0.9,1.1;Dillon Brooks,SF,73,15,3,2,0.9,0.3",
+"Pelicans|2010s":"Anthony Davis,PF/C,93,28,11,2,1.5,2.6;DeMarcus Cousins,C,88,25,13,5,1.6,1.4;Jrue Holiday,PG,84,19,4,7,1.6,0.8;Tyreke Evans,SG/SF,78,17,5,6,1.2,0.4;Eric Gordon,SG,78,17,3,4,1,0.2",
+"Pelicans|2020s":"Zion Williamson,PF,87,27,7,4,1,0.6;Brandon Ingram,SF,84,24,6,5,0.7,0.5;CJ McCollum,SG/PG,80,20,4,5,0.9,0.5;Jonas Valanciunas,C,79,17,12,2,0.6,0.8;Herb Jones,SF,77,10,4,3,1.7,0.8",
+"Royals|1960s":"Oscar Robertson,PG/SG,97,31,10,11,1.5,0.2;Jerry Lucas,PF/C,89,21,20,3,1,0.6;Jack Twyman,SF,81,25,8,3,1,0.2;Wayne Embry,C,77,19,13,2,0.6,1;Adrian Smith,SG,74,16,3,3,0.8,0.1",
+"Kings|2000s":"Chris Webber,PF,92,27,11,4.5,1.6,1.7;Peja Stojakovic,SF,84,24,5,2,1,0.1;Mike Bibby,PG,81,21,4,5,1,0.1;Vlade Divac,C,81,12,9,4,1,1.2;Doug Christie,SG,78,12,4,4,2.2,0.5;Jason Williams,PG,76,13,3,7,1.4,0.1",
+"Kings|2020s":"Domantas Sabonis,C/PF,88,19,13,8,0.8,0.5;De'Aaron Fox,PG,87,26,4,6,1.7,0.4;Keegan Murray,SF/PF,77,15,6,2,0.9,0.6;Malik Monk,SG,77,15,3,5,0.6,0.4;Zach LaVine,SG,82,23,4,4,0.8,0.3",
+"Bullets|1970s":"Elvin Hayes,PF/C,90,23,14,2,1,2.5;Wes Unseld,C,85,11,15,4,1,0.6;Phil Chenier,SG,80,21,4,3,1.6,0.4;Bob Dandridge,SF,80,20,7,3,1,0.5;Kevin Porter,PG,79,15,2,13,1.5,0.1;Earl Monroe,SG,87,26,5,4,1.3,0.2",
+"Wizards|2000s":"Gilbert Arenas,PG,89,29,5,6,2,0.3;Antawn Jamison,PF,81,22,9,2,1,0.3;Caron Butler,SF,81,20,7,4,2,0.3;Larry Hughes,SG,79,22,6,5,2.9,0.6;Brendan Haywood,C,73,10,9,1,0.5,1.7;Michael Jordan,SG/SF,88,23,6,5,1.4,0.4",
+"Hornets|1990s":"Larry Johnson,PF,84,22,10,4,1,0.4;Alonzo Mourning,C,86,22,10,2,0.7,3.2;Glen Rice,SF,85,26,4,2,1,0.3;Muggsy Bogues,PG,75,10,3,9,1.5,0.1;Dell Curry,SG,74,15,3,2,1,0.2;Anthony Mason,PF,78,14,11,4,0.8,0.4",
+"Hornets|2020s":"LaMelo Ball,PG,86,24,6,8,1.6,0.3;Miles Bridges,SF/PF,79,20,7,3,0.9,0.8;Brandon Miller,SF,78,17,4,3,0.8,0.6;Terry Rozier,SG/PG,79,21,4,5,1.2,0.3;Mark Williams,C,73,12,9,1,0.6,1.2"
+};
+const COL={Celtics:"#007a33",Lakers:"#552583",Bulls:"#ce1141",Warriors:"#1d428a",Spurs:"#6b6e70",Heat:"#98002e",Knicks:"#f58426","76ers":"#006bb6",Pistons:"#c8102e",Rockets:"#ce1141",Bucks:"#00471b",Suns:"#e56020",Mavericks:"#00538c",SuperSonics:"#00653a",Thunder:"#007ac1",Nuggets:"#0e2240",Jazz:"#002b5c",Magic:"#0077c0",Cavaliers:"#860038",Nets:"#222","Trail Blazers":"#e03a3e",Pacers:"#c99a12",Hawks:"#e03a3e",Timberwolves:"#0c2340",Clippers:"#c8102e",Raptors:"#ce1141",Grizzlies:"#5d76a9",Pelicans:"#0c2340",Royals:"#5a2d81",Kings:"#5a2d81",Bullets:"#002b5c",Wizards:"#002b5c",Hornets:"#1d1160"};
+const DB=Object.entries(RAW).map(([k,v])=>{const[team,dec]=k.split('|');return{team,dec,players:v.split(';').map(s=>{const a=s.split(',');return{name:a[0],pos:a[1].split('/'),imp:+a[2],pts:+a[3],reb:+a[4],ast:+a[5],stl:+a[6],blk:+a[7],team,dec}})}});
+const SLOTS=['PG','SG','SF','PF','C'];
+const OPP=["Atlanta","Boston","Brooklyn","Charlotte","Chicago","Cleveland","Dallas","Denver","Detroit","Golden State","Houston","Indiana","LA Clippers","LA Lakers","Memphis","Miami","Milwaukee","Minnesota","New Orleans","New York","Oklahoma City","Orlando","Philadelphia","Phoenix","Portland","Sacramento","San Antonio","Toronto","Utah","Washington"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+let S;
+const fits=(p,s)=>p.pos.includes(s);
+function reset(){S={picks:0,lineup:{},rr:2,cur:null,sel:null,mov:null,spinning:false};$('plist').innerHTML='';$('rT').textContent='—';$('rD').textContent='—';note('');drawLineup();drawTop()}
+const open=()=>SLOTS.filter(s=>!S.lineup[s]);
+const full=()=>open().length===0;
+const taken=n=>Object.values(S.lineup).some(p=>p&&p.name===n);
+const usable=p=>!taken(p.name);
+function note(t){$('note').textContent=t;$('note').style.display=t?'block':'none'}
+function drawTop(){$('roundLbl').textContent=full()?'Starting five set':`Pick ${S.picks+1} · ${open().length} spot${open().length===1?'':'s'} open`;$('rrLbl').textContent=`${S.rr} re-spin${S.rr===1?'':'s'} left`;$('spinBtn').disabled=S.spinning||full()||!!S.cur;$('rerollBtn').disabled=S.spinning||!S.cur||S.rr<1;$('simBtn').disabled=!full()}
+function drawLineup(){$('lineup').innerHTML=SLOTS.map(s=>{const p=S.lineup[s];let cls='',act='';if(S.sel&&fits(S.sel,s)){cls=p?' swap':' can';act=p?'Swap':'Place'}else if(S.mov){if(S.mov===s){cls=' moving';act='Cancel'}else if(!p&&fits(S.lineup[S.mov],s)){cls=' can';act='Move here'}else if(p&&fits(S.lineup[S.mov],s)&&fits(p,S.mov)){cls=' swap';act='Trade spots'}}return `<button class="lsl${cls}" data-slot="${s}"><span class="tag" style="${p?`background:${COL[p.team]||'#111'}`:''}">${s}</span>${p?`<span class="who">${esc(p.name)}<small>${p.pos.join('/')} · ${esc(p.team)} ${esc(p.dec)}</small></span>`:`<span class="empty">Open</span>`}${act?`<span class="act">${act}</span>`:''}</button>`}).join('')}
+function drawPlayers(){if(!S.cur){$('plist').innerHTML='';return}$('plist').innerHTML=S.cur.players.map((p,i)=>`<button class="pl${S.sel===p?' sel':''}" data-i="${i}" ${usable(p)?'':'disabled'}><span>${esc(p.name)}</span><span class="pos">${p.pos.map(x=>`<span>${x}</span>`).join('')}</span></button>`).join('')}
+function spin(){const pool=DB.filter(e=>e!==S.cur&&e.players.some(p=>usable(p)&&open().some(s=>fits(p,s))));if(!pool.length){note('No team left has a player for your open spots. Move players around or start over.');return}const res=pick(pool);S.spinning=true;S.cur=null;S.sel=null;S.mov=null;note('');drawPlayers();drawLineup();drawTop();$('reelT').classList.add('spin');$('reelD').classList.add('spin');const teams=[...new Set(DB.map(e=>e.team))],decs=['1960s','1970s','1980s','1990s','2000s','2010s','2020s'];const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;let n=0;const iv=setInterval(()=>{$('rT').textContent=pick(teams);$('rD').textContent=pick(decs);if(++n>(fast?0:14)){clearInterval(iv);$('rT').textContent=res.team;$('rD').textContent=res.dec;$('reelT').classList.remove('spin');$('reelD').classList.remove('spin');S.cur=res;S.spinning=false;drawPlayers();drawTop()}},70)}
+function place(slot){const p=S.sel;if(!p||!fits(p,slot))return;const old=S.lineup[slot];S.lineup[slot]=p;let msg='';if(old){const dest=open().find(s=>fits(old,s));if(dest){S.lineup[dest]=old;msg=`${old.name} slid over to ${dest}.`}else msg=`${old.name} was released. No open spot fits him.`}S.sel=null;S.cur=null;S.picks++;note(msg);drawLineup();drawPlayers();drawTop();if(full())$('simBtn').focus()}
+function moveTap(slot){const from=S.mov,mp=S.lineup[from],tp=S.lineup[slot];if(slot===from){S.mov=null}else if(!tp&&fits(mp,slot)){S.lineup[slot]=mp;S.lineup[from]=null;S.mov=null;note(`${mp.name} moved to ${slot}.`)}else if(tp&&fits(mp,slot)&&fits(tp,from)){S.lineup[slot]=mp;S.lineup[from]=tp;S.mov=null;note(`${mp.name} and ${tp.name} traded spots.`)}else return;drawLineup();drawTop()}
+$('spinBtn').onclick=spin;
+$('rerollBtn').onclick=()=>{if(S.rr<1)return;S.rr--;spin()};
+$('resetBtn').onclick=reset;
+$('plist').onclick=e=>{const b=e.target.closest('.pl');if(!b||b.disabled)return;const p=S.cur.players[+b.dataset.i];S.mov=null;S.sel=S.sel===p?null:p;if(S.sel){const op=p.pos.filter(s=>!S.lineup[s]);if(p.pos.length===1&&op.length===1){place(op[0]);return}note(op.length?'':`Every spot ${p.name} can play is taken. Tap one to swap him in.`)}else note('');drawPlayers();drawLineup()};
+$('lineup').onclick=e=>{const b=e.target.closest('.lsl');if(!b)return;const s=b.dataset.slot;if(S.sel){place(s);return}if(S.mov){moveTap(s);return}if(S.lineup[s]){const p=S.lineup[s];const any=SLOTS.some(t=>t!==s&&fits(p,t)&&(!S.lineup[t]||fits(S.lineup[t],s)));if(!any){note(`${p.name} has no other spot he can move to right now.`);return}S.mov=s;note(`Moving ${p.name}. Tap a highlighted spot, or tap him again to cancel.`);drawLineup()}};
+
+/* ---------- season sim ---------- */
+let SEA,timer,speed=30;
+const eraReb={"1960s":.68,"1970s":.85};
+function teamNet(L){const ps=SLOTS.map(s=>L[s]);const avg=ps.reduce((a,p)=>a+p.imp,0)/5;const sum=k=>ps.reduce((a,p)=>a+p[k]*(k==='reb'?(eraReb[p.dec]||1):1),0);const b=cl((sum('ast')-18)*.35,-4,1)+cl((sum('reb')-38)*.2,-4,1)+cl((sum('stl')+sum('blk')-7)*.5,-3,1)+cl((sum('pts')-105)*.05,-3,.5);return{net:(avg-80)*1.05+b,ps}}
+function simulate(){const{net,ps}=teamNet({...S.lineup});const league=OPP.map(n=>({n,net:cl(rn()*4.2,-10,10)}));let sched=[...league,...league];const extra=[...league].sort(()=>Math.random()-.5).slice(0,24);sched=sched.concat(extra).sort(()=>Math.random()-.5);const tot=ps.map(()=>({pts:0,reb:0,ast:0,stl:0,blk:0}));const sumPts=ps.reduce((a,p)=>a+p.pts,0);const games=sched.map((o,gi)=>{const home=Math.random()<.5;let m=net-o.net+(home?1.8:-1.8)+rn()*11;const base=108+rn()*7;let us=Math.round(base+m/2),them=Math.round(base-m/2);if(us===them){const ot=5+Math.floor(Math.random()*8);us+=ot+(m>0?1:0);them+=ot+(m>0?0:1)}const W=us>them;const sc=cl(us*.8/sumPts,.62,1.2);const box=ps.map((p,i)=>{const r=eraReb[p.dec]||1;const b={pts:Math.max(0,Math.round(p.pts*sc*(1+rn()*.3))),reb:Math.max(0,Math.round(p.reb*r*(1+rn()*.32))),ast:Math.max(0,Math.round(p.ast*(1+rn()*.35))),stl:Math.max(0,Math.round(p.stl+rn()*1)),blk:Math.max(0,Math.round(p.blk+rn()*1.1))};for(const k in b)tot[i][k]+=b[k];return b});const top=box.reduce((bi,b,i)=>b.pts>box[bi].pts?i:bi,0);return{n:gi+1,opp:o.n,home,us,them,W,top,box}});SEA={net,ps,league,games,tot,shown:0,w:0,l:0,streak:0,best:0,po:null}}
+function startSeason(){simulate();$('draft').style.display='none';$('season').style.display='block';$('after').style.display='none';$('po').innerHTML='';$('poBtn').disabled=false;$('grid').innerHTML=Array.from({length:82},(_,i)=>`<div class="g" id="g${i}"></div>`).join('');$('rec').innerHTML='0<span>–</span>0';$('t1').textContent='Tip-off';$('t2').textContent='Game 1 of 82';scrollTo({top:0});run()}
+function step(){const g=SEA.games[SEA.shown++];g.W?(SEA.w++,SEA.streak++):(SEA.l++,SEA.streak=0);SEA.best=Math.max(SEA.best,SEA.streak);const c=$('g'+(g.n-1));c.className='g '+(g.W?'W':'L');c.textContent=g.W?'W':'L';c.title=`Game ${g.n}: ${g.home?'vs':'@'} ${g.opp} ${g.us}-${g.them}`;$('rec').innerHTML=`${SEA.w}<span>–</span>${SEA.l}`;const p=SEA.ps[g.top],b=g.box[g.top];$('t1').textContent=`${g.W?'W':'L'} ${g.us}–${g.them} ${g.home?'vs':'@'} ${g.opp}`;$('t2').textContent=`Game ${g.n} · ${p.name}: ${b.pts} pts, ${b.reb} reb, ${b.ast} ast${SEA.streak>4?` · ${SEA.streak}-game win streak`:''}`}
+function run(){clearTimeout(timer);if(SEA.shown>=82){finish();return}if(speed===0){while(SEA.shown<82)step();finish();return}step();timer=setTimeout(run,speed)}
+$('speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.s;[...$('speed').children].forEach(x=>x.classList.toggle('on',x===b));if(SEA&&SEA.shown<82)run()};
+function verdict(w){return w===82?['82–0. PERFECT.','You did it. Undefeated, start to finish.']:w>=75?['All-time juggernaut','One of the greatest regular seasons ever simulated.']:w>=65?['Title favorite','Dominant, but a few nights got away.']:w>=55?['Contender','Good enough to scare anyone in April.']:w>=45?['Playoff team','Solid, not special.']:w>=35?['Play-in bubble','The fit never quite came together.']:['Lottery bound','Time to tank and draft again.']}
+function finish(){const s=SEA;$('after').style.display='block';const[v,sub]=verdict(s.w);$('verdict').textContent=v;$('vsub').textContent=sub;const ppg=s.games.reduce((a,g)=>a+g.us,0)/82,opp=s.games.reduce((a,g)=>a+g.them,0)/82;const leagueW=s.league.map(o=>Math.round(cl(41+o.net*2.6+rn()*3,15,66)));const rank=1+leagueW.filter(w=>w>s.w).length;$('kpis').innerHTML=[[`${s.w}–${s.l}`,'Record'],[ppg.toFixed(1),'Points per game'],[opp.toFixed(1),'Allowed per game'],[(ppg-opp>0?'+':'')+(ppg-opp).toFixed(1),'Point differential'],[s.best,'Longest win streak'],['#'+rank,'League standing']].map(([b,l])=>`<div class="kpi"><b>${b}</b><small>${l}</small></div>`).join('');const avg=s.tot.map(t=>Object.fromEntries(Object.entries(t).map(([k,v])=>[k,v/82])));const keys=['pts','reb','ast','stl','blk'];const mx=Object.fromEntries(keys.map(k=>[k,Math.max(...avg.map(a=>a[k]))]));$('stats').innerHTML=`<thead><tr><th>Player</th><th>PTS</th><th>REB</th><th>AST</th><th>STL</th><th>BLK</th></tr></thead><tbody>${s.ps.map((p,i)=>`<tr><td>${esc(p.name)}<small>${SLOTS[i]} · ${esc(p.team)} ${esc(p.dec)}</small></td>${keys.map(k=>`<td class="${avg[i][k]===mx[k]?'best':''}">${avg[i][k].toFixed(1)}</td>`).join('')}</tr>`).join('')}</tbody>`;s.avg=avg;s.rank=rank;$('after').scrollIntoView({behavior:'smooth',block:'start'})}
+function playoffs(){const s=SEA;const seeds=[...s.league].sort((a,b)=>b.net-a.net);const opps=[seeds[7],seeds[3],seeds[1],seeds[0]];const names=['First round','Conference semis','Conference finals','NBA Finals'];const out=[];let alive=true;for(let r=0;r<4&&alive;r++){const o=opps[r];let a=0,b=0;const hc=s.rank<=2?[1,1,0,0,1,0,1]:[0,0,1,1,0,1,0];let gi=0;while(a<4&&b<4){const home=hc[gi++]===1;const m=s.net-(o.net+1.5)+(home?2:-2)+rn()*10.5;m>0?a++:b++}out.push({round:names[r],opp:o.n,a,b});if(b===4)alive=false}s.po={out,champ:alive};$('po').innerHTML=out.map(x=>`<div class="ser ${x.a===4?'win':'loss'}"><span>${x.round}<br><small style="color:var(--mute)">vs ${esc(x.opp)}</small></span><b>${x.a===4?'Won':'Lost'} ${x.a}–${x.b}</b></div>`).join('')+`<div class="verdict big" style="margin-top:8px">${alive?'Champions':'Season over'}</div>`;$('poBtn').disabled=true}
+$('poBtn').onclick=playoffs;
+$('simBtn').onclick=startSeason;
+$('resimBtn').onclick=startSeason;
+$('againBtn').onclick=()=>{clearTimeout(timer);$('season').style.display='none';$('draft').style.display='';reset();scrollTo({top:0})};
+$('copyBtn').onclick=async()=>{const s=SEA;const t=`82-0 SIM: ${s.w}-${s.l}\n`+s.ps.map((p,i)=>`${SLOTS[i]} ${p.name} (${p.team} ${p.dec}) ${s.avg[i].pts.toFixed(1)}/${s.avg[i].reb.toFixed(1)}/${s.avg[i].ast.toFixed(1)}`).join('\n')+(s.po?`\nPlayoffs: ${s.po.champ?'Champions':'Out in the '+s.po.out[s.po.out.length-1].round}`:'');try{await navigator.clipboard.writeText(t);$('copyBtn').textContent='Copied'}catch(e){$('copyBtn').textContent='Copy blocked'}setTimeout(()=>$('copyBtn').textContent='Copy result',1500)};
+reset();
+}
+</script>
+</body>
+</html>
