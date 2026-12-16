@@ -32,7 +32,7 @@ header p{margin:0;color:#aab3ab;font-size:14px;flex:1 1 220px}
 <header><div class="wrap">
 <svg class="fb" viewBox="0 0 34 20" aria-hidden="true"><ellipse cx="17" cy="12" rx="15" ry="6" fill="#111"/><ellipse cx="17" cy="9" rx="15" ry="6" fill="#2b2b2b" stroke="#111" stroke-width="2"/></svg>
 <h1>82<b>–</b>0 HOCKEY</h1>
-<p>Pro sport. Draft three forwards, two defensemen and a goalie, then play all 82.</p>
+<p>Draft three forwards, two defensemen and a goalie, then play all 82.</p>
 </div></header>
 
 <style>
@@ -92,7 +92,7 @@ header p{margin:0;color:#aab3ab;font-size:14px;flex:1 1 220px}
 #proBox[hidden],#teamSel[hidden]{display:none}
 </style>
 <section id="modes"><div class="wrap mb">
- <div class="mrow" id="modeRow" role="group" aria-label="Game mode"><button data-m="classic" class="on">Classic</button><button data-m="hard">Hard mode<small>PRO</small></button><button data-m="team">One franchise<small>PRO</small></button></div>
+ <div class="mrow" id="modeRow" role="group" aria-label="Game mode"><button data-m="classic" class="on">Classic</button><button data-m="hard">Hard mode</button><button data-m="team">One franchise</button></div>
  <select id="teamSel" hidden aria-label="Pick your franchise"></select>
  <div id="proBox" hidden><b>Unlock Perfect Season Pro</b><p>$2.99 a month. Hard mode, one-franchise mode, baseball, hockey, and every new feature. Saved to your account, so it works on all your devices. Renews monthly, cancel any time. <a href="terms.html" target="_top" style="color:inherit">Terms</a>. Test mode: use card 4242 4242 4242 4242.</p><a href="https://buy.stripe.com/test_6oU5kFgl19iPebTeGL28800" target="_blank" rel="noopener">Get Pro</a><button class="x" id="proX">Not now</button></div>
 </div></section>
@@ -225,7 +225,8 @@ const pois=l=>{if(l<=0)return 0;const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.
 const fmt=n=>Math.round(n).toLocaleString('en-US');
 
 let MODE='classic',TEAMLOCK=null;
-const isPro=()=>{try{return localStorage.getItem('pss-pro')==='1'}catch(e){return false}};
+/* Paid Pro is switched off: everything is free. To turn it back on, use the line in the comment below. */
+const isPro=()=>true; /* const isPro=()=>{try{return localStorage.getItem('pss-pro')==='1'}catch(e){return false}}; */
 const TEAMS=[...new Set(DB.map(e=>e.team))].filter(t=>DB.filter(e=>e.team===t).length>=2).sort();
 $('teamSel').innerHTML=TEAMS.map(t=>`<option>${esc(t)}</option>`).join('');
 function setMode(m){if(m!=='classic'&&!isPro()){$('proBox').hidden=false;return}MODE=m;$('proBox').hidden=true;[...$('modeRow').children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('teamSel').hidden=m!=='team';TEAMLOCK=m==='team'?$('teamSel').value:null;reset();if(m==='hard')note('Hard mode: no re-spins, and every opponent plays like a contender.');if(m==='team')note(`One franchise: every spin lands on the ${TEAMLOCK}. Only the decade changes.`)}

@@ -117,7 +117,7 @@ td.r,th.r{text-align:right}
    <h2>Play a friend</h2>
    <div id="roomNone">
     <p class="msg" style="margin:0 0 10px">One of you makes a room and shares the code. You each draft a team, then the matchup plays out.</p>
-    <div class="row"><select id="roomSport" aria-label="Sport"><option value="nba">Basketball (best of 7)</option><option value="nfl">Football (one game)</option><option value="mlb">Baseball, Pro (best of 7)</option><option value="nhl">Hockey, Pro (best of 7)</option></select><button class="btn" id="mkRoom">Make a room</button></div>
+    <div class="row"><select id="roomSport" aria-label="Sport"><option value="nba">Basketball (best of 7)</option><option value="nfl">Football (one game)</option><option value="mlb">Baseball (best of 7)</option><option value="nhl">Hockey (best of 7)</option></select><button class="btn" id="mkRoom">Make a room</button></div>
     <div class="row" style="margin-top:8px"><input id="joinCode" placeholder="Friend's code" maxlength="5" autocapitalize="characters" aria-label="Room code"><button class="btn ghost" id="joinRoom">Join</button></div>
    </div>
    <div id="roomBox" hidden>
@@ -151,7 +151,7 @@ const VIEWS=['nba','nfl','mlb','nhl','online'];
 const show=g=>{
  for(const b of document.querySelectorAll('nav button[data-g]')){const on=b.dataset.g===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
  for(const v of VIEWS){$(v).hidden=v!==g}
- const f=$(g);if(f.tagName==='IFRAME'&&!f.getAttribute('src'))f.src=g+'.html?v=10';
+ const f=$(g);if(f.tagName==='IFRAME'&&!f.getAttribute('src'))f.src=g+'.html?v=11';
  if(g==='online')loadBoard();
  try{localStorage.setItem('pss-game',g)}catch(e){}
 };
@@ -167,7 +167,7 @@ if(isIOS&&!standalone){let seen=false;try{seen=localStorage.getItem('pss-ios')}c
 $('iosX').onclick=()=>{$('ios').style.display='none';try{localStorage.setItem('pss-ios','1')}catch(e){}};
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 const toast=t=>{const d=document.createElement('div');d.textContent=t;d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;top:calc(70px + env(safe-area-inset-top));background:#fff;color:#111;border-radius:12px;padding:12px 14px;font-weight:800;z-index:9;box-shadow:0 8px 30px rgba(0,0,0,.4)';document.body.append(d);setTimeout(()=>d.remove(),5000)};
-const qs=new URLSearchParams(location.search);const PAID=qs.get('pro')==='1';if(PAID){history.replaceState(null,'',location.pathname);toast('Payment received. Unlocking Pro on your account…')}
+const qs=new URLSearchParams(location.search);const PAID=qs.get('pro')==='1';if(PAID){history.replaceState(null,'',location.pathname);toast('Everything is free right now, no payment needed.')}
 
 /* ---------- online ---------- */
 const SB_URL='https://dxrzbmzgtircnfmknajq.supabase.co',SB_KEY='sb_publishable_uEzoUvtFOU19B9TW6JwDHw_IRGUf7yW';
@@ -188,8 +188,9 @@ async function loadMe(){
  drawAcct();
 }
 function syncPro(){try{if(me){localStorage.setItem('pss-uid',me.id);me.pro?localStorage.setItem('pss-pro','1'):localStorage.removeItem('pss-pro')}else{localStorage.removeItem('pss-uid');localStorage.removeItem('pss-pro')}}catch(e){}}
+const PAID_PRO=false; /* paid Pro switched off: set true to show Pro badges and Manage subscription again */
 async function loadH2H(){if(!sb||!me)return;const{data}=await sb.from('rooms').select('host,guest,state').or(`host.eq.${me.id},guest.eq.${me.id}`);let w=0,l=0;for(const r of data||[]){const res=r.state&&r.state.result;if(!res)continue;const mine=r.host===me.id?'host':'guest';res.winner===mine?w++:l++}$('h2hRec').textContent=w+l?`Head-to-head vs friends: ${w}–${l}`:'No head-to-head games yet.'}
-function drawAcct(){syncPro();$('signedOut').hidden=!!me;$('signedIn').hidden=!me;if(me){$('meName').textContent=me.username;$('proTag').hidden=!me.pro;$('proRow').hidden=!me.pro;loadH2H()}}
+function drawAcct(){syncPro();$('signedOut').hidden=!!me;$('signedIn').hidden=!me;if(me){$('meName').textContent=me.username;$('proTag').hidden=!PAID_PRO||!me.pro;$('proRow').hidden=!PAID_PRO||!me.pro;loadH2H()}}
 async function auth(create){
  if(!sb)return offline();
  const u=$('uName').value.trim(),p=$('uPass').value;
