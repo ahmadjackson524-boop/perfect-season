@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soccer 38-0 Sim</title>
+<meta name="claude:search" content="A soccer draft game in the style of 82-0: spin a random club and decade, draft a full 4-3-3 starting XI without seeing stats, swap players between spots, then watch a 38-match league season and a Champions Cup knockout run.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4ef,#0f1411);--panel:light-dark(#ffffff,#18201b);--ink:light-dark(#121512,#eef2ec);--mute:light-dark(#5a615b,#9aa59c);--line:light-dark(#dfe3da,#29332c);--turf:#2e8b3d;--turf2:#287c35;--py:#8be04e;--w:#1f9e52;--l:#e0393b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Teko,Impact,sans-serif;font-weight:600;line-height:1;margin:0;letter-spacing:.5px}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;padding:0 18px;font-weight:800}
+button:focus-visible{outline:3px solid var(--py);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script src="ads.js" defer></script>
+</head>
+<body>
+<style>
+header{background:#0d120f;color:#fff;border-bottom:6px solid var(--py)}
+header .wrap{display:flex;align-items:center;gap:14px;padding-block:12px;flex-wrap:wrap}
+header h1{font-size:46px}header h1 b{color:var(--py);font-weight:600}
+header p{margin:0;color:#aab3ab;font-size:14px;flex:1 1 220px}
+.fb{width:46px;height:30px;flex:none}
+</style>
+<header><div class="wrap">
+<svg class="fb" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#fff" stroke="#111" stroke-width="2"/><path d="M15 9l5 3.6-1.9 6h-6.2L10 12.6z" fill="#111"/><path d="M15 2.5V9M20 12.6l6.4-2M18.1 18.6l3.8 5.4M11.9 18.6l-3.8 5.4M10 12.6l-6.4-2" stroke="#111" stroke-width="1.6"/></svg>
+<h1>38<b>–</b>0 SOCCER</h1>
+<p>Draft a full starting XI from any club and decade, then play all 38 league matches.</p>
+</div></header>
+
+<style>
+#draft .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;padding-block:20px}
+@media(max-width:780px){#draft .wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.slot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.reel{background:#0d120f;color:#fff;border-radius:12px;padding:10px 12px;text-align:center;border:2px solid #29332c;overflow:hidden}
+.reel small{display:block;color:#8c968e;font-size:13px;font-weight:600}
+.reel .big{font-size:32px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.reel.spin .big{animation:jit .1s linear infinite}
+@keyframes jit{50%{transform:translateY(3px);opacity:.6}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.go{background:var(--py);color:#111}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.round{font-weight:800;color:var(--mute);font-size:14px}
+.plist{display:grid;gap:8px;margin-top:14px}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);padding:10px 14px;font-weight:600}
+.pl:hover:not(:disabled){border-color:var(--py)}
+.pl.sel{border-color:var(--py);background:color-mix(in srgb,var(--py) 14%,var(--bg))}
+.pos{display:flex;gap:4px;flex:none}
+.pos span{font-size:12px;font-weight:800;padding:2px 6px;border-radius:6px;background:var(--line)}
+.hint{color:var(--mute);font-size:14px;margin:10px 0 0}
+.note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--py) 16%,var(--panel));font-size:14px;font-weight:600;display:none}
+</style>
+<style>
+.field{background:var(--turf);background-image:repeating-linear-gradient(0deg,var(--turf) 0 38px,var(--turf2) 38px 76px);border-radius:16px;padding:14px;border:4px solid #fff;position:relative;overflow:hidden}
+.field::before,.field::after{content:"";position:absolute;left:0;right:0;height:22px;background:#1d4f28;color:#fff}
+.field::before{top:0}.field::after{bottom:0}
+.field h2{font-size:30px;color:#fff;margin:14px 0 10px;position:relative}
+.ls{display:grid;gap:8px;position:relative}
+.lsl{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.92);color:#121512;border-radius:12px;padding:6px 10px;min-height:54px;border:3px solid transparent;width:100%;text-align:left;font-weight:600}
+.lsl .tag{font-family:Teko,Impact,sans-serif;font-size:22px;width:52px;height:40px;display:grid;place-items:center;border-radius:8px;background:#0d120f;color:#fff;flex:none}
+.lsl .who{display:grid;line-height:1.2;flex:1}.lsl .who small{font-size:13px;color:#5a615b;font-weight:600}
+.lsl .empty{color:#6d756e;flex:1}
+.lsl .act{font-size:12px;font-weight:800;padding:3px 8px;border-radius:6px;background:var(--py);color:#111;flex:none}
+.lsl.can{border-color:var(--py);animation:pulse 1s ease-in-out infinite}
+.lsl.swap{border-color:#ffd23f}
+.lsl.moving{border-color:#3d8bff}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(255,106,19,.4)}}
+.fbtns{position:relative;margin:14px 0 22px}
+.fbtns .ghost{background:rgba(255,255,255,.85);color:#121512;border-color:#fff}
+</style>
+<style>
+#modes{padding-top:16px}
+.mb{display:grid;gap:10px}
+.mrow{display:flex;gap:6px;flex-wrap:wrap}
+.mrow button{background:var(--panel);color:var(--ink);border:2px solid var(--line);min-height:44px;padding:0 14px}
+.mrow button.on{background:var(--py);color:#111;border-color:var(--py)}
+.mrow small{font-size:11px;font-weight:800;margin-left:4px;padding:1px 5px;border-radius:5px;background:#111;color:#fff}
+.mrow button.on small{background:#fff;color:#111}
+#teamSel{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;max-width:320px}
+#proBox{background:var(--panel);border:2px solid var(--py);border-radius:14px;padding:14px}
+#proBox b{font-size:18px}#proBox p{margin:4px 0 10px;color:var(--mute);font-size:14px}
+#proBox a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--py);color:#111;font-weight:800;text-decoration:none}
+#proBox .x{background:transparent;color:var(--ink);border:2px solid var(--line);margin-left:6px}
+#proBox[hidden],#teamSel[hidden]{display:none}
+</style>
+<section id="modes"><div class="wrap mb">
+ <div class="mrow" id="modeRow" role="group" aria-label="Game mode"><button data-m="classic" class="on">Classic</button><button data-m="hard">Hard mode</button><button data-m="team">One club</button></div>
+ <select id="teamSel" hidden aria-label="Pick your club"></select>
+ <div id="proBox" hidden><b>Unlock Perfect Season Pro</b><p>$2.99 a month. Hard mode, one-franchise mode, baseball, hockey, and every new feature. Saved to your account, so it works on all your devices. Renews monthly, cancel any time. <a href="terms.html" target="_top" style="color:inherit">Terms</a>. Test mode: use card 4242 4242 4242 4242.</p><a href="https://buy.stripe.com/test_6oU5kFgl19iPebTeGL28800" target="_blank" rel="noopener">Get Pro</a><button class="x" id="proX">Not now</button></div>
+</div></section>
+<div class="wrap"><div id="h2hBar" hidden style="margin-top:10px;padding:12px 14px;border-radius:12px;background:var(--py);color:#111;font-weight:800"></div></div>
+<section id="draft"><div class="wrap">
+ <div class="card">
+  <div class="row" style="justify-content:space-between"><span class="round" id="roundLbl">Pick 1</span><span class="round" id="rrLbl">2 re-spins left</span></div>
+  <div class="slot">
+   <div class="reel" id="reelT"><small>Club</small><span class="big" id="rT">—</span></div>
+   <div class="reel" id="reelD"><small>Decade</small><span class="big" id="rD">—</span></div>
+  </div>
+  <div class="row"><button class="go" id="spinBtn">Spin</button><button class="ghost" id="rerollBtn" disabled>Re-spin</button></div>
+  <div class="plist" id="plist"></div>
+  <p class="hint" id="hint">Spin for a random club and decade, then pick one name. Highlighted spots are open. Yellow spots are taken, but you can swap: the player you bump slides to another open spot he can play, or gets released if there isn't one. Tap a player already on your roster to move him.</p>
+  <p class="note" id="note" role="status"></p>
+ </div>
+ <div class="field">
+  <h2>Your starting XI</h2>
+  <div class="ls" id="lineup"></div>
+  <div class="row fbtns"><button class="go" id="simBtn" disabled style="flex:1">Simulate the season</button><button class="ghost" id="resetBtn">Start over</button></div>
+ </div>
+</div></section>
+
+<style>
+#season{display:none;padding-bottom:40px}
+.score{background:#0d120f;color:#fff;padding:18px 0;border-bottom:6px solid var(--turf)}
+.score .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:600px){.score .wrap{grid-template-columns:minmax(0,1fr)}}
+.rec{font-family:Teko,Impact,sans-serif;font-weight:600;font-size:clamp(80px,20vw,140px);line-height:.85;color:var(--py)}
+.rec span{color:#fff}
+.tick .t1{font-weight:800;font-size:18px}.tick .t2{color:#aab3ab;font-size:15px}
+.ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ctl button{background:#253028;color:#fff;min-height:40px;padding:0 14px}
+.ctl button.on{background:var(--py);color:#111}
+.wk{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin:18px 0}
+.g{border-radius:8px;background:var(--line);padding:6px 8px;font-size:13px;line-height:1.3;color:var(--mute);min-height:58px}
+.g b{display:block;font-size:15px}
+.g.W{background:var(--w);color:#fff}.g.L{background:var(--l);color:#fff}
+.verdict{font-size:clamp(40px,8vw,60px);margin:6px 0 4px}
+.sub{color:var(--mute);margin:0 0 14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi b{font-family:Teko,Impact,sans-serif;font-weight:600;font-size:36px;display:block;line-height:1}
+.kpi small{color:var(--mute);font-size:13px;font-weight:600}
+.lines{display:grid;gap:8px}
+.ln{display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ln .tag{font-family:Teko,Impact,sans-serif;font-size:22px;height:40px;display:grid;place-items:center;border-radius:8px;color:#fff}
+.ln small{color:var(--mute);font-size:13px;display:block}
+.ln .st{font-weight:800;font-variant-numeric:tabular-nums}
+.po{display:grid;gap:8px;margin-top:12px}
+.ser{display:flex;justify-content:space-between;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--line);border-radius:10px;padding:10px 14px;font-weight:600}
+.ser.win{border-left-color:var(--w)}.ser.loss{border-left-color:var(--l)}
+.ser b{font-family:Teko,Impact,sans-serif;font-weight:600;font-size:26px}
+#after{display:none}
+h3{font-size:20px;margin:26px 0 8px}
+</style>
+<section id="season">
+ <div class="score"><div class="wrap">
+  <div class="rec" id="rec">0<span>–</span>0</div>
+  <div>
+   <div class="tick"><div class="t1" id="t1"></div><div class="t2" id="t2"></div></div>
+   <div class="ctl" id="speed"><button data-s="300">Normal</button><button data-s="90" class="on">Fast</button><button data-s="0">Skip to end</button></div>
+  </div>
+ </div></div>
+ <div class="wrap">
+  <style>.wk{grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px}.wk .g{min-height:0;aspect-ratio:1;padding:0;border-radius:6px;display:grid;place-items:center;font-weight:800;font-size:14px}.g.D{background:#c99a1e;color:#fff}.rec{font-size:clamp(64px,15vw,120px)}</style><div class="wk" id="grid"></div>
+  <div id="after">
+   <div class="verdict big" id="verdict"></div>
+   <p class="sub" id="vsub"></p>
+   <div class="kpis" id="kpis"></div>
+   <h3>Simulated season stats</h3>
+   <div class="lines" id="stats"></div>
+   <div class="adslot" hidden style="margin:18px 0;min-height:90px;text-align:center"><small style="display:block;color:var(--mute);font-size:13px">Advertisement</small></div>
+   <h3>Champions Cup</h3><p class="sub" style="margin:0 0 8px">Top-four finish? Take on Europe's best in the knockout rounds.</p>
+   <div class="row"><button class="go" id="poBtn">Play the Champions Cup</button></div>
+   <div class="po" id="po"></div>
+   <div class="row" style="margin-top:14px" id="postRow"><button class="go" id="postBtn">Post to leaderboard</button><span id="postMsg" style="color:var(--mute);font-weight:600"></span></div>
+   <div class="row" style="margin-top:22px"><button class="go" id="againBtn">Draft a new team</button><button class="ghost" id="copyBtn">Copy result</button><button class="ghost" id="resimBtn">Re-simulate same roster</button></div>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+/* Name:POS:impact:goals:assists — peak-season estimates, hidden from the player. */
+const RAW={"Arsenal|1990s":"David Seaman:GK:88:0:0;Lee Dixon:RB:82:1:5;Nigel Winterburn:LB:80:1:4;Tony Adams:CB:88:3:1;Martin Keown:CB:84:1:1;Patrick Vieira:CM:92:3:6;Emmanuel Petit:CM:85:2:5;Ray Parlour:CM/RW:80:4:6;Marc Overmars:LW:88:12:8;Dennis Bergkamp:ST:93:16:13;Ian Wright:ST:90:23:5;Nicolas Anelka:ST:84:17:6",
+"Arsenal|2000s":"Jens Lehmann:GK:86:0:0;Lauren:RB:80:1:3;Ashley Cole:LB:89:1:5;Sol Campbell:CB:89:2:1;Kolo Toure:CB:84:2:1;Patrick Vieira:CM:93:5:7;Gilberto Silva:CM:84:3:3;Cesc Fabregas:CM:89:7:19;Robert Pires:LW:89:14:10;Freddie Ljungberg:RW/CM:85:10:6;Thierry Henry:ST/LW:98:30:15;Robin van Persie:ST:86:15:6",
+"Arsenal|2020s":"David Raya:GK:85:0:0;Ben White:RB:84:2:4;Oleksandr Zinchenko:LB/CM:80:1:3;William Saliba:CB:90:2:1;Gabriel Magalhaes:CB:88:4:1;Declan Rice:CM:90:7:8;Martin Odegaard:CM:91:15:10;Thomas Partey:CM:82:2:2;Gabriel Martinelli:LW:84:15:5;Bukayo Saka:RW:92:16:11;Kai Havertz:ST/CM:84:13:7;Leandro Trossard:LW/ST:82:12:3",
+"Man Utd|1990s":"Peter Schmeichel:GK:95:0:0;Gary Neville:RB:84:1:6;Denis Irwin:LB/RB:85:4:5;Jaap Stam:CB:90:1:1;Gary Pallister:CB:85:2:1;Roy Keane:CM:93:5:6;Paul Scholes:CM:88:9:6;David Beckham:RW/CM:90:9:15;Ryan Giggs:LW:90:9:12;Eric Cantona:ST:94:15:12;Andy Cole:ST:88:24:6;Dwight Yorke:ST:88:18:10",
+"Man Utd|2000s":"Edwin van der Sar:GK:90:0:0;Gary Neville:RB:82:1:4;Patrice Evra:LB:86:1:5;Rio Ferdinand:CB:92:1:1;Nemanja Vidic:CB:91:4:1;Michael Carrick:CM:85:3:6;Paul Scholes:CM:89:8:7;Roy Keane:CM:88:3:4;Cristiano Ronaldo:RW/LW/ST:98:31:8;Ryan Giggs:LW/CM:86:5:9;Wayne Rooney:ST:92:26:10;Ruud van Nistelrooy:ST:92:25:5",
+"Man Utd|2010s":"David de Gea:GK:90:0:0;Antonio Valencia:RB/RW:82:2:8;Patrice Evra:LB:84:1:4;Rio Ferdinand:CB:84:1:1;Nemanja Vidic:CB:86:3:1;Michael Carrick:CM:84:2:5;Paul Pogba:CM:86:13:9;Ander Herrera:CM:80:5:4;Ashley Young:LW/LB:78:5:6;Wayne Rooney:ST/CM:88:27:12;Robin van Persie:ST:90:26:9;Marcus Rashford:LW/ST:84:17:5",
+"Chelsea|2000s":"Petr Cech:GK:94:0:0;Paulo Ferreira:RB:78:0:3;Ashley Cole:LB:88:1:5;John Terry:CB:92:4:1;Ricardo Carvalho:CB:88:2:1;Claude Makelele:CM:89:0:2;Frank Lampard:CM:93:16:15;Michael Essien:CM:88:6:4;Arjen Robben:RW/LW:90:7:9;Damien Duff:LW:85:6:8;Didier Drogba:ST:93:29:10;Joe Cole:LW/CM:83:8:6",
+"Chelsea|2010s":"Thibaut Courtois:GK:88:0:0;Cesar Azpilicueta:RB/LB/CB:86:2:4;Marcos Alonso:LB:80:6:3;Gary Cahill:CB:84:6:1;David Luiz:CB:84:3:2;N'Golo Kante:CM:93:1:3;Nemanja Matic:CM:84:1:5;Cesc Fabregas:CM:87:5:18;Eden Hazard:LW:95:16:15;Willian:RW:84:7:7;Diego Costa:ST:89:20:7;Branislav Ivanovic:RB:83:4:3",
+"Liverpool|1980s":"Bruce Grobbelaar:GK:84:0:0;Phil Neal:RB:84:4:4;Alan Kennedy:LB:78:2:3;Alan Hansen:CB:90:1:1;Mark Lawrenson:CB:86:2:1;Graeme Souness:CM:92:7:6;Ronnie Whelan:CM:82:5:5;Steve McMahon:CM:82:5:5;John Barnes:LW:92:15:12;Peter Beardsley:ST/CM:88:15:10;Kenny Dalglish:ST:94:18:12;Ian Rush:ST:93:32:6",
+"Liverpool|2000s":"Pepe Reina:GK:86:0:0;Steve Finnan:RB:78:1:4;John Arne Riise:LB:80:4:5;Jamie Carragher:CB/RB:86:0:1;Sami Hyypia:CB:86:3:1;Steven Gerrard:CM:95:16:10;Xabi Alonso:CM:90:4:7;Javier Mascherano:CM:85:0:2;Fernando Torres:ST:93:24:6;Dirk Kuyt:RW/ST:80:10:5;Michael Owen:ST:90:19:5;Harry Kewell:LW:78:3:4",
+"Liverpool|2010s":"Alisson:GK:93:0:0;Trent Alexander-Arnold:RB:89:2:13;Andrew Robertson:LB:89:1:11;Virgil van Dijk:CB:95:4:2;Joel Matip:CB:84:1:1;Fabinho:CM:87:1:2;Jordan Henderson:CM:85:3:5;Philippe Coutinho:CM/LW:87:13:7;Sadio Mane:LW:92:22:7;Mohamed Salah:RW:96:32:10;Roberto Firmino:ST:89:12:8;Luis Suarez:ST:95:31:12",
+"Liverpool|2020s":"Alisson:GK:92:0:0;Trent Alexander-Arnold:RB:89:3:12;Andrew Robertson:LB:85:1:8;Virgil van Dijk:CB:92:3:1;Ibrahima Konate:CB:85:1:1;Alexis Mac Allister:CM:87:5:5;Ryan Gravenberch:CM:85:1:4;Dominik Szoboszlai:CM:83:6:6;Luis Diaz:LW:86:13:5;Mohamed Salah:RW:96:29:18;Diogo Jota:ST/LW:84:15:4;Darwin Nunez:ST:80:11:8",
+"Man City|2010s":"Ederson:GK:88:0:0;Kyle Walker:RB:86:1:3;Oleksandr Zinchenko:LB:78:0:3;Vincent Kompany:CB:89:2:1;Aymeric Laporte:CB:87:3:1;Fernandinho:CM:86:2:3;Kevin De Bruyne:CM:96:8:20;David Silva:CM:92:9:11;Yaya Toure:CM:91:20:9;Raheem Sterling:LW/RW:89:20:10;Sergio Aguero:ST:95:26:8;Riyad Mahrez:RW:85:7:9",
+"Man City|2020s":"Ederson:GK:88:0:0;Kyle Walker:RB:85:0:3;Josko Gvardiol:LB/CB:85:5:2;Ruben Dias:CB:91:1:1;John Stones:CB/CM:87:2:1;Rodri:CM:95:8:9;Kevin De Bruyne:CM:94:7:16;Bernardo Silva:CM/RW:89:7:7;Ilkay Gundogan:CM:88:13:5;Phil Foden:LW/CM:91:19:8;Erling Haaland:ST:97:36:8;Jack Grealish:LW:82:5:7",
+"Tottenham|2010s":"Hugo Lloris:GK:87:0:0;Kyle Walker:RB:84:1:5;Danny Rose:LB:80:2:3;Jan Vertonghen:CB:86:2:1;Toby Alderweireld:CB:87:2:1;Mousa Dembele:CM:86:2:3;Christian Eriksen:CM:89:10:12;Dele Alli:CM:86:18:7;Luka Modric:CM:88:4:6;Son Heung-min:LW:90:14:8;Gareth Bale:RW/LW:93:21:4;Harry Kane:ST:94:30:5",
+"Leicester|2010s":"Kasper Schmeichel:GK:85:0:0;Danny Simpson:RB:74:0:1;Christian Fuchs:LB:76:0:4;Wes Morgan:CB:78:2:1;Robert Huth:CB:80:3:1;N'Golo Kante:CM:91:1:4;Danny Drinkwater:CM:78:2:7;James Maddison:CM:82:7:7;Marc Albrighton:LW:76:2:6;Riyad Mahrez:RW:89:17:11;Jamie Vardy:ST:90:24:6;Shinji Okazaki:ST:76:5:2",
+"Newcastle|1990s":"Shay Given:GK:82:0:0;Warren Barton:RB:76:1:3;John Beresford:LB:76:2:3;Philippe Albert:CB:80:4:1;Steve Howey:CB:78:1:1;Rob Lee:CM:82:8:6;David Batty:CM:80:1:3;David Ginola:LW:88:6:10;Keith Gillespie:RW:78:4:7;Peter Beardsley:CM/ST:86:11:10;Alan Shearer:ST:95:25:6;Les Ferdinand:ST:88:25:5",
+"Blackburn|1990s":"Tim Flowers:GK:84:0:0;Henning Berg:RB/CB:80:1:2;Graeme Le Saux:LB:84:3:6;Colin Hendry:CB:84:4:1;Ian Pearce:CB:76:1:1;Tim Sherwood:CM:82:6:6;Mark Atkins:CM:74:3:3;Jason Wilcox:LW:80:5:8;Stuart Ripley:RW:78:3:8;Alan Shearer:ST:96:34:9;Chris Sutton:ST:86:15:8",
+"Everton|1980s":"Neville Southall:GK:90:0:0;Gary Stevens:RB:80:1:4;Pat Van Den Hauwe:LB:76:1:2;Kevin Ratcliffe:CB:82:0:1;Derek Mountfield:CB:78:5:1;Peter Reid:CM:86:3:6;Paul Bracewell:CM:80:2:4;Trevor Steven:RW:84:10:8;Kevin Sheedy:LW:84:11:8;Graeme Sharp:ST:84:21:5;Gary Lineker:ST:90:30:4",
+"Real Madrid|2000s":"Iker Casillas:GK:90:0:0;Michel Salgado:RB:82:0:3;Roberto Carlos:LB:92:5:7;Fernando Hierro:CB:88:5:1;Ivan Helguera:CB:82:3:1;Claude Makelele:CM:88:0:2;Zinedine Zidane:CM:98:9:12;Guti:CM:82:4:8;David Beckham:CM/RW:88:4:10;Luis Figo:RW:94:10:13;Raul:ST:92:22:8;Ronaldo Nazario:ST:97:24:5",
+"Real Madrid|2010s":"Iker Casillas:GK:90:0:0;Dani Carvajal:RB:86:1:6;Marcelo:LB:88:3:9;Sergio Ramos:CB:93:7:1;Raphael Varane:CB:88:2:1;Luka Modric:CM:94:3:8;Toni Kroos:CM:91:3:11;Casemiro:CM:88:4:3;Angel Di Maria:LW/CM:87:7:17;Cristiano Ronaldo:LW/ST:99:44:12;Gareth Bale:RW:91:16:10;Karim Benzema:ST:90:21:8",
+"Barcelona|2000s":"Victor Valdes:GK:84:0:0;Gianluca Zambrotta:RB/LB:84:1:3;Giovanni van Bronckhorst:LB:80:1:3;Carles Puyol:CB:90:1:1;Rafael Marquez:CB:84:2:1;Deco:CM:89:5:8;Xavi:CM:90:5:12;Andres Iniesta:CM:88:5:8;Yaya Toure:CM:84:3:3;Ronaldinho:LW:97:22:14;Lionel Messi:RW:94:23:11;Samuel Eto'o:ST:93:30:6",
+"Barcelona|2010s":"Marc-Andre ter Stegen:GK:89:0:0;Dani Alves:RB:90:2:9;Jordi Alba:LB:88:3:10;Gerard Pique:CB:90:3:1;Carles Puyol:CB:89:2:1;Sergio Busquets:CM:91:1:4;Xavi:CM:95:6:14;Andres Iniesta:CM:95:6:10;Neymar:LW:94:22:12;Lionel Messi:RW/ST:100:45:15;Luis Suarez:ST:94:35:16;David Villa:ST/LW:88:18:5",
+"Bayern|2010s":"Manuel Neuer:GK:96:0:0;Philipp Lahm:RB/CM:92:1:7;David Alaba:LB:89:3:5;Jerome Boateng:CB:88:1:1;Mats Hummels:CB:88:3:1;Bastian Schweinsteiger:CM:90:4:7;Thiago:CM:88:3:6;Arturo Vidal:CM:86:6:4;Thomas Muller:CM/ST/RW:90:16:15;Franck Ribery:LW:92:13:14;Arjen Robben:RW:93:17:10;Robert Lewandowski:ST:96:34:7",
+"AC Milan|2000s":"Dida:GK:86:0:0;Cafu:RB:90:1:6;Paolo Maldini:LB/CB:93:2:2;Alessandro Nesta:CB:92:1:1;Jaap Stam:CB:86:1:1;Andrea Pirlo:CM:93:5:10;Gennaro Gattuso:CM:85:1:2;Clarence Seedorf:CM:88:6:8;Kaka:CM/LW:96:14:10;Rui Costa:CM:86:3:8;Andriy Shevchenko:ST:95:24:6;Filippo Inzaghi:ST:86:16:3",
+"PSG|2020s":"Gianluigi Donnarumma:GK:88:0:0;Achraf Hakimi:RB:89:4:8;Nuno Mendes:LB:86:3:5;Marquinhos:CB:89:3:1;Sergio Ramos:CB:84:4:1;Marco Verratti:CM:88:1:5;Vitinha:CM:86:6:6;Joao Neves:CM:84:3:6;Kylian Mbappe:LW/ST:97:29:7;Ousmane Dembele:RW:90:21:6;Neymar:LW:91:13:11;Lionel Messi:RW:92:16:16",
+"Juventus|1990s":"Angelo Peruzzi:GK:88:0:0;Moreno Torricelli:RB:80:0:3;Gianluca Pessotto:LB:80:1:3;Ciro Ferrara:CB:88:2:1;Paolo Montero:CB:86:1:1;Didier Deschamps:CM:88:1:4;Edgar Davids:CM:88:2:4;Antonio Conte:CM:84:4:4;Zinedine Zidane:CM:94:7:10;Alessandro Del Piero:LW/ST:94:21:9;Gianluca Vialli:ST:88:16:5;Fabrizio Ravanelli:ST:84:12:4",
+"Inter|2000s":"Julio Cesar:GK:88:0:0;Maicon:RB:90:5:8;Javier Zanetti:LB/RB/CM:90:1:4;Lucio:CB:88:2:1;Walter Samuel:CB:88:3:1;Esteban Cambiasso:CM:88:5:4;Wesley Sneijder:CM:91:8:12;Thiago Motta:CM:82:3:2;Samuel Eto'o:RW/ST:90:16:8;Goran Pandev:LW:80:6:5;Diego Milito:ST:90:22:5;Zlatan Ibrahimovic:ST:93:25:7",
+"Dortmund|2010s":"Roman Weidenfeller:GK:82:0:0;Lukasz Piszczek:RB:84:2:5;Marcel Schmelzer:LB:80:1:4;Mats Hummels:CB:88:3:1;Neven Subotic:CB:84:2:1;Ilkay Gundogan:CM:86:4:6;Sven Bender:CM:80:1:2;Mario Gotze:CM/LW:88:10:8;Marco Reus:LW:90:16:10;Jadon Sancho:RW:88:12:16;Robert Lewandowski:ST:93:24:5;Pierre-Emerick Aubameyang:ST:91:31:5",
+"Arsenal|1980s":"John Lukic:GK:82:0:0;Lee Dixon:RB:80:1:4;Kenny Sansom:LB:84:1:4;Tony Adams:CB:86:3:1;Steve Bould:CB:82:2:1;David O'Leary:CB:84:1:1;Paul Davis:CM:80:3:5;Michael Thomas:CM:82:7:5;David Rocastle:RW:84:7:8;Brian Marwood:LW:78:9:7;Alan Smith:ST:86:23:5;Paul Merson:ST/LW:84:10:8"};
+const COL={Arsenal:"#db0007","Man Utd":"#da291c",Chelsea:"#034694",Liverpool:"#c8102e","Man City":"#6cabdd",Tottenham:"#132257",Leicester:"#003090",Newcastle:"#241f20",Blackburn:"#009ee0",Everton:"#003399","Real Madrid":"#3a3a3a",Barcelona:"#a50044",Bayern:"#dc052d","AC Milan":"#fb090b",PSG:"#004170",Juventus:"#111",Inter:"#0068a8",Dortmund:"#b89a00"};
+const DB=Object.entries(RAW).map(([k,v])=>{const[team,dec]=k.split('|');return{team,dec,players:v.split(';').map(s=>{const a=s.split(':');return{name:a[0],pos:a[1].split('/'),imp:+a[2],a:+a[3],b:+a[4],team,dec}})}});
+const SLOTS=['GK','LB','CB','CB2','RB','CM','CM2','CM3','LW','ST','RW'];
+const LBL={CB2:'CB',CM2:'CM',CM3:'CM'};
+const base=s=>s.replace(/\d$/,'');
+const fits=(p,s)=>p.pos.includes(base(s));
+const OPP=["Birmingham","Bournemouth","Brentford","Brighton","Bristol","Burnley","Coventry","Derby","Ipswich","Leeds","Middlesbrough","Norwich","Nottingham","Sheffield","Southampton","Stoke","Sunderland","Watford","Wolverhampton"];
+const EURO=["Porto","Lisbon","Amsterdam","Marseille","Lyon","Naples","Rome","Seville","Valencia","Glasgow","Eindhoven","Leipzig","Dortmund","Turin","Milan","Munich","Madrid","Barcelona","Paris"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rn=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const cl=(x,a,b)=>Math.max(a,Math.min(b,x));
+const pois=l=>{if(l<=0)return 0;const L=Math.exp(-l);let k=0,p=1;do{k++;p*=Math.random()}while(p>L);return k-1};
+const wpick=(arr,wf)=>{const t=arr.reduce((a,x)=>a+wf(x),0);let r=Math.random()*t;for(const x of arr){r-=wf(x);if(r<=0)return x}return arr[arr.length-1]};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let MODE='classic',TEAMLOCK=null;
+const isPro=()=>true;
+const TEAMS=[...new Set(DB.map(e=>e.team))].filter(t=>DB.filter(e=>e.team===t).length>=2).sort();
+$('teamSel').innerHTML=TEAMS.map(t=>`<option>${esc(t)}</option>`).join('');
+function setMode(m){MODE=m;$('proBox').hidden=true;[...$('modeRow').children].forEach(b=>b.classList.toggle('on',b.dataset.m===m));$('teamSel').hidden=m!=='team';TEAMLOCK=m==='team'?$('teamSel').value:null;reset();if(m==='hard')note('Hard mode: no re-spins, and every opponent plays like a title rival.');if(m==='team')note(`One club: every spin lands on ${TEAMLOCK}. Only the decade changes.`)}
+$('modeRow').onclick=e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)};
+$('teamSel').onchange=()=>{TEAMLOCK=$('teamSel').value;reset();note(`One club: every spin lands on ${TEAMLOCK}. Only the decade changes.`)};
+$('proX').onclick=()=>{$('proBox').hidden=true};
+let S;
+function reset(){S={picks:0,lineup:{},rr:MODE==='hard'?0:3,cur:null,sel:null,mov:null,spinning:false};$('plist').innerHTML='';$('rT').textContent='—';$('rD').textContent='—';note('');drawLineup();drawTop()}
+const openS=()=>SLOTS.filter(s=>!S.lineup[s]);
+const full=()=>openS().length===0;
+const taken=n=>Object.values(S.lineup).some(p=>p&&p.name===n);
+const usable=p=>!taken(p.name)&&SLOTS.some(s=>fits(p,s));
+function note(t){$('note').textContent=t;$('note').style.display=t?'block':'none'}
+function drawTop(){$('roundLbl').textContent=full()?'Starting XI complete':`Pick ${S.picks+1} · ${openS().length} spot${openS().length===1?'':'s'} open`;$('rrLbl').textContent=`${S.rr} re-spin${S.rr===1?'':'s'} left`;$('spinBtn').disabled=S.spinning||full()||!!S.cur;$('rerollBtn').disabled=S.spinning||!S.cur||S.rr<1;$('simBtn').disabled=!full()}
+function drawLineup(){$('lineup').innerHTML=SLOTS.map(s=>{const p=S.lineup[s];let cls='',act='';if(S.sel&&fits(S.sel,s)){cls=p?' swap':' can';act=p?'Swap':'Place'}else if(S.mov){if(S.mov===s){cls=' moving';act='Cancel'}else if(!p&&fits(S.lineup[S.mov],s)){cls=' can';act='Move here'}else if(p&&fits(S.lineup[S.mov],s)&&fits(p,S.mov)){cls=' swap';act='Trade spots'}}return `<button class="lsl${cls}" data-slot="${s}"><span class="tag" style="${p?`background:${COL[p.team]||'#0d120f'}`:''}">${LBL[s]||s}</span>${p?`<span class="who">${esc(p.name)}<small>${p.pos.join('/')} · ${esc(p.team)} ${esc(p.dec)}</small></span>`:`<span class="empty">Open</span>`}${act?`<span class="act">${act}</span>`:''}</button>`}).join('')}
+function drawPlayers(){if(!S.cur){$('plist').innerHTML='';return}$('plist').innerHTML=S.cur.players.map((p,i)=>`<button class="pl${S.sel===p?' sel':''}" data-i="${i}" ${usable(p)?'':'disabled'}><span>${esc(p.name)}</span><span class="pos">${p.pos.map(x=>`<span>${x}</span>`).join('')}</span></button>`).join('')}
+function spin(){const pool=DB.filter(e=>(!TEAMLOCK||e.team===TEAMLOCK)&&(e!==S.cur||TEAMLOCK)&&e.players.some(p=>usable(p)&&openS().some(s=>fits(p,s))));if(!pool.length){note('No club left has a player for your open spots. Start over or move players around.');return}const res=pick(pool);S.spinning=true;S.cur=null;S.sel=null;S.mov=null;note('');drawPlayers();drawLineup();drawTop();$('reelT').classList.add('spin');$('reelD').classList.add('spin');const teams=[...new Set(DB.map(e=>e.team))],decs=[...new Set(DB.map(e=>e.dec))];const fast=matchMedia('(prefers-reduced-motion:reduce)').matches;let n=0;const iv=setInterval(()=>{$('rT').textContent=pick(teams);$('rD').textContent=pick(decs);if(++n>(fast?0:14)){clearInterval(iv);$('rT').textContent=res.team;$('rD').textContent=res.dec;$('reelT').classList.remove('spin');$('reelD').classList.remove('spin');S.cur=res;S.spinning=false;drawPlayers();drawTop()}},70)}
+function place(slot){const p=S.sel;if(!p||!fits(p,slot))return;const old=S.lineup[slot];S.lineup[slot]=p;let msg='';if(old){const dest=openS().find(s=>fits(old,s));if(dest){S.lineup[dest]=old;msg=`${old.name} slid over to ${LBL[dest]||dest}.`}else msg=`${old.name} was released. No open spot fits him.`}S.sel=null;S.cur=null;S.picks++;note(msg);drawLineup();drawPlayers();drawTop();if(full())$('simBtn').focus()}
+function moveTap(slot){const from=S.mov,mp=S.lineup[from],tp=S.lineup[slot];if(slot===from){S.mov=null}else if(!tp&&fits(mp,slot)){S.lineup[slot]=mp;S.lineup[from]=null;S.mov=null;note(`${mp.name} moved to ${LBL[slot]||slot}.`)}else if(tp&&fits(mp,slot)&&fits(tp,from)){S.lineup[slot]=mp;S.lineup[from]=tp;S.mov=null;note(`${mp.name} and ${tp.name} traded spots.`)}else return;drawLineup();drawTop()}
+$('spinBtn').onclick=spin;
+$('rerollBtn').onclick=()=>{if(S.rr<1)return;S.rr--;spin()};
+$('resetBtn').onclick=reset;
+$('plist').onclick=e=>{const b=e.target.closest('.pl');if(!b||b.disabled)return;const p=S.cur.players[+b.dataset.i];S.mov=null;S.sel=S.sel===p?null:p;if(S.sel){const can=SLOTS.filter(s=>fits(p,s));const op=can.filter(s=>!S.lineup[s]);if(op.length&&new Set(can.map(base)).size===1){place(op[0]);return}note(op.length?'':`Every spot ${p.name} can play is taken. Tap one to swap him in.`)}drawPlayers();drawLineup()};
+$('lineup').onclick=e=>{const b=e.target.closest('.lsl');if(!b)return;const s=b.dataset.slot;if(S.sel){place(s);return}if(S.mov){moveTap(s);return}if(S.lineup[s]){const p=S.lineup[s];const any=SLOTS.some(t=>t!==s&&fits(p,t)&&(!S.lineup[t]||fits(S.lineup[t],s)));if(!any){note(`${p.name} can only play ${LBL[s]||s}.`);return}S.mov=s;note(`Moving ${p.name}. Tap a highlighted spot, or tap him again to cancel.`);drawLineup()}};
+
+/* ---------- season sim ---------- */
+const CFG={N:38,scale:.1,home:.12,sd:.55,cupBoost:.2};
+const W={GK:.1,LB:.07,CB:.09,CB2:.09,RB:.07,CM:.1,CM2:.1,CM3:.08,LW:.1,ST:.12,RW:.08};
+function teamNet(L){let w=0,low=100;for(const s of SLOTS){w+=L[s].imp*W[s];low=Math.min(low,L[s].imp)}return (w-82)*CFG.scale+Math.min(0,(low-76)*CFG.scale*.2)}
+function match(net,onet,home){const m=net-onet+(home?CFG.home:-CFG.home)+rn()*CFG.sd;const us=pois(cl(1.4+.8*m,.12,5.5)),them=pois(cl(1.15-.6*m,.08,4));return[us,them]}
+function credit(L,tot,us,them,box){const out=SLOTS.filter(s=>s!=='GK');const scorers=[];for(let k=0;k<us;k++){const s=wpick(out,x=>L[x].a+.35);tot[s].g++;box[s].g++;scorers.push(s);if(Math.random()<.72){const a=wpick(out.filter(x=>x!==s),x=>L[x].b+.6);tot[a].a++;box[a].a++}}tot.GK.ga+=them;if(them===0)tot.GK.cs++;return scorers}
+function simulate(){const L={...S.lineup};const net=teamNet(L)-(MODE==='hard'?.45:0);const league=OPP.map(n=>({n,net:cl(rn()*.42+(MODE==='hard'?.2:0),-1,1.2)}));const tot={};SLOTS.forEach(s=>tot[s]={g:0,a:0,cs:0,ga:0});const fix=shuffle([...league.map(o=>[o,true]),...league.map(o=>[o,false])]);const games=fix.map(([o,home],i)=>{const[us,them]=match(net,o.net,home);const box={};SLOTS.forEach(s=>box[s]={g:0,a:0});const sc=credit(L,tot,us,them,box);return{n:i+1,opp:o.n,home,us,them,R:us>them?'W':us<them?'L':'D',box,sc}});SEA={net,L,league,games,tot,shown:0,w:0,d:0,l:0,streak:0,best:0,unb:0,po:null}}
+function star(g){if(!g.sc.length)return g.them===0?`${SEA.L.GK.name.split(' ').pop()} keeps a clean sheet`:'No goals for your side';const c={};g.sc.forEach(s=>c[s]=(c[s]||0)+1);const s=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];const n=c[s];return `${SEA.L[s].name.split(' ').pop()} ${n===1?'scores':n===2?'scores twice':'hat-trick!'}`}
+const recHTML=s=>`${s.w}<span>–</span>${s.d}<span>–</span>${s.l}`;
+function verdict(w,d,l,rk){const pts=w*3+d;return w===38?['38–0. PERFECT.','Thirty-eight matches, thirty-eight wins. Never been done.']:l===0?['Invincibles','Unbeaten all season. Legendary.']:pts>=100&&rk===1?['Centurions','100+ points and the title. One of the greatest seasons ever.']:rk===1?['League champions','Top of the table at the final whistle.']:rk<=4?['Top-four finish','Champions Cup nights are coming.']:rk<=7?['European spot','A solid season.']:rk<=14?['Mid-table','Safe, nothing more.']:rk<=17?['Relegation scrap','Survived on the final day.']:['Relegated','Down you go.']}
+function line(s){const t=SEA.tot[s];if(s==='GK')return `${t.cs} clean sheets · ${t.ga} conceded`;return `${t.g} goal${t.g===1?'':'s'} · ${t.a} assist${t.a===1?'':'s'}`}
+let SEA,timer,speed=90;
+function startSeason(){simulate();$('draft').style.display='none';$('season').style.display='block';$('after').style.display='none';$('po').innerHTML='';$('poBtn').disabled=false;$('grid').innerHTML=SEA.games.map(g=>`<div class="g" id="g${g.n}" title="Match ${g.n}"></div>`).join('');$('rec').innerHTML=recHTML(SEA);$('t1').textContent='Kick-off';$('t2').textContent=`Match 1 of ${CFG.N}`;scrollTo({top:0});run()}
+function step(){const g=SEA.games[SEA.shown++];if(g.R==='W'){SEA.w++;SEA.streak++;SEA.best=Math.max(SEA.best,SEA.streak)}else{SEA.streak=0;g.R==='D'?SEA.d++:SEA.l++}const c=$('g'+g.n);c.className='g '+g.R;c.textContent=g.R;c.title=`Match ${g.n}: ${g.R} ${g.us}-${g.them} ${g.home?'vs':'@'} ${g.opp}`;$('rec').innerHTML=recHTML(SEA);$('t1').textContent=`Match ${g.n}: ${g.R} ${g.us}–${g.them} ${g.home?'vs':'@'} ${g.opp}`;$('t2').textContent=star(g)+(SEA.streak>4?` · ${SEA.streak} wins in a row`:'')}
+function run(){clearTimeout(timer);if(SEA.shown>=CFG.N){finish();return}if(speed===0){while(SEA.shown<CFG.N)step();finish();return}step();timer=setTimeout(run,speed)}
+$('speed').onclick=e=>{const b=e.target.closest('button');if(!b)return;speed=+b.dataset.s;[...$('speed').children].forEach(x=>x.classList.toggle('on',x===b));if(SEA&&SEA.shown<CFG.N)run()};
+function finish(){$('postBtn').disabled=false;$('postMsg').textContent='';const s=SEA;$('after').style.display='block';const gf=s.games.reduce((a,g)=>a+g.us,0),ga=s.games.reduce((a,g)=>a+g.them,0);s.pts=s.w*3+s.d;const lp=s.league.map(o=>Math.round(cl(52+o.net*45+rn()*6,18,98)));s.rank=1+lp.filter(p=>p>s.pts||(p===s.pts&&Math.random()<.5)).length;const[v,sub]=verdict(s.w,s.d,s.l,s.rank);$('verdict').textContent=v;$('vsub').textContent=sub;const sfx=n=>n===1?'st':n===2?'nd':n===3?'rd':'th';$('kpis').innerHTML=[[`${s.w}–${s.d}–${s.l}`,'Won–drawn–lost'],[s.pts,'Points'],[gf,'Goals scored'],[ga,'Goals conceded'],[(gf-ga>0?'+':'')+(gf-ga),'Goal difference'],[s.best,'Longest win streak'],[s.rank+sfx(s.rank),'League finish']].map(([b,l])=>`<div class="kpi"><b>${b}</b><small>${l}</small></div>`).join('');$('stats').innerHTML=SLOTS.map(x=>{const p=s.L[x];return `<div class="ln"><span class="tag" style="background:${COL[p.team]||'#0d120f'}">${LBL[x]||x}</span><div><b>${esc(p.name)}</b><small>${esc(p.team)} ${esc(p.dec)}</small><span class="st">${line(x)}</span></div></div>`}).join('');if(s.rank>4){$('poBtn').disabled=true;$('po').innerHTML=`<div class="ser loss"><span>Finished ${s.rank}${sfx(s.rank)} in the league</span><b>Missed the top four</b></div>`}$('after').scrollIntoView({behavior:'smooth',block:'start'})}
+function cup(){const s=SEA;const opps=shuffle([...EURO]).slice(0,4).map((n,i)=>({n,net:.45+i*.18+rn()*.12}));const R=[['Round of 16',2],['Quarter-final',2],['Semi-final',2],['Final',1]];const out=[];let alive=true;R.forEach(([r,legs],i)=>{if(!alive)return;const o=opps[i];let a=0,b=0,txt='';const res=[];for(let k=0;k<legs;k++){const[x,y]=match(s.net,o.net+CFG.cupBoost,legs===1?Math.random()<.5:k===1);a+=x;b+=y;res.push(`${x}–${y}`)}let won=a>b;if(a===b){const pa=3+Math.floor(Math.random()*3),pb=pa+(Math.random()<.5+(s.net-o.net)*.1?-1:1);won=pa>pb;txt=` · ${won?'won':'lost'} ${Math.max(pa,pb)}–${Math.min(pa,pb)} on penalties`}out.push({r,opp:o.n,won,score:legs===2?`${a}–${b} agg.`:`${a}–${b}`,legs:res.join(', '),txt});if(!won)alive=false});s.po={out,champ:alive};$('po').innerHTML=out.map(x=>`<div class="ser ${x.won?'win':'loss'}"><span>${x.r}<br><small style="color:var(--mute)">vs ${esc(x.opp)}${x.legs.includes(',')?' ('+x.legs+')':''}${x.txt}</small></span><b>${x.won?'Won':'Lost'} ${x.score}</b></div>`).join('')+`<div class="verdict big" style="margin-top:8px">${alive?'Champions Cup winners':'Out of Europe'}</div>`;$('poBtn').disabled=true}
+$('poBtn').onclick=cup;
+$('resimBtn').onclick=startSeason;
+$('againBtn').onclick=()=>{clearTimeout(timer);$('season').style.display='none';$('draft').style.display='';reset();scrollTo({top:0})};
+$('copyBtn').onclick=async()=>{const s=SEA;const t=`SOCCER 38-0 SIM${MODE!=='classic'?' ('+MODE+' mode)':''}: ${s.w}-${s.d}-${s.l}, ${s.pts} pts\n`+SLOTS.map(x=>`${LBL[x]||x} ${s.L[x].name} (${s.L[x].team} ${s.L[x].dec}) - ${line(x)}`).join('\n')+(s.po?`\nChampions Cup: ${s.po.champ?'winners':'out in the '+s.po.out[s.po.out.length-1].r}`:'');try{await navigator.clipboard.writeText(t);$('copyBtn').textContent='Copied'}catch(e){$('copyBtn').textContent='Copy blocked'}setTimeout(()=>$('copyBtn').textContent='Copy result',1500)};
+
+const SPORT='soc',SIMTXT=$('simBtn').textContent,EMBED=window.parent!==window;
+let H2H=null;
+if(!EMBED)$('postRow').style.display='none';
+const roster=()=>SLOTS.map(s=>{const p=(SEA&&SEA.L?SEA.L[s]:null)||(SEA&&SEA.ps?SEA.ps[SLOTS.indexOf(s)]:null)||S.lineup[s];return p?{slot:s,name:p.name,team:p.team,dec:p.dec}:null}).filter(Boolean);
+const up=m=>{if(EMBED)parent.postMessage(Object.assign({pss:1,sport:SPORT},m),location.origin)};
+$('simBtn').onclick=()=>{if(H2H){const r=SLOTS.map(s=>({slot:s,name:S.lineup[s].name,team:S.lineup[s].team,dec:S.lineup[s].dec}));up({t:'lineup',code:H2H,net:+(teamNet({...S.lineup})).toFixed(2),roster:r});note('Locked in. Your matchup result is on the Online tab.');return}startSeason()};
+$('postBtn').onclick=()=>{if(!SEA)return;$('postBtn').disabled=true;$('postMsg').textContent='Posting…';up({t:'season',mode:MODE,wins:SEA.w,losses:SEA.d+SEA.l,champion:!!(SEA.po&&SEA.po.champ),roster:roster()})};
+addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(!d.pss)return;
+ if(d.t==='h2h'){H2H=d.code;if(MODE!=='classic')setMode('classic');else reset();$('season').style.display='none';$('draft').style.display='';$('h2hBar').hidden=false;$('h2hBar').textContent=`Head-to-head draft for room ${d.code}. Build your team, then tap "Lock in for the matchup".`;$('simBtn').textContent='Lock in for the matchup';scrollTo({top:0})}
+ if(d.t==='h2hEnd'){H2H=null;$('h2hBar').hidden=true;$('simBtn').textContent=SIMTXT}
+ if(d.t==='posted'){$('postMsg').textContent=d.msg;$('postBtn').disabled=!!d.ok}
+});
+const _spin=$('spinBtn').onclick;$('spinBtn').onclick=()=>{if(!isPro()){$('proBox').hidden=false;note('Get Pro to play.');return}_spin()};
+{const a=document.querySelector('#proBox a'),LINK=a.href.split('?')[0];a.onclick=e=>{let uid=null;try{uid=localStorage.getItem('pss-uid')}catch(_){}if(!uid){e.preventDefault();note('Sign in on the Online tab first, so Pro is saved to your account.');if(window.parent!==window)parent.postMessage({pss:1,t:'goOnline'},location.origin);return}a.href=LINK+'?client_reference_id='+encodeURIComponent(uid)}}
+reset();
+up({t:'ready'});
+}
+</script>
+</body>
+</html>
