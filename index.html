@@ -148,12 +148,19 @@ td.r,th.r{text-align:right}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VIEWS=['nba','nfl','mlb','nhl','online'];
+/* visitor counter: counts opens per browser session, no personal info */
+const track=k=>{try{const key='pss-seen-'+k;if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,'1');
+ const r=(document.referrer||'').toLowerCase();
+ const src=matchMedia('(display-mode: standalone)').matches?'app':!r||r.includes(location.host)?'direct':/youtu/.test(r)?'youtube':/google\./.test(r)?'google':'other';
+ fetch('https://dxrzbmzgtircnfmknajq.supabase.co/rest/v1/visits',{method:'POST',keepalive:true,headers:{apikey:'sb_publishable_uEzoUvtFOU19B9TW6JwDHw_IRGUf7yW',Authorization:'Bearer sb_publishable_uEzoUvtFOU19B9TW6JwDHw_IRGUf7yW','Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({kind:k,source:src})}).catch(()=>{})}catch(e){}};
+track('open');
 const show=g=>{
  for(const b of document.querySelectorAll('nav button[data-g]')){const on=b.dataset.g===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
  for(const v of VIEWS){$(v).hidden=v!==g}
- const f=$(g);if(f.tagName==='IFRAME'&&!f.getAttribute('src'))f.src=g+'.html?v=11';
+ const f=$(g);if(f.tagName==='IFRAME'&&!f.getAttribute('src'))f.src=g+'.html?v=12';
  if(g==='online')loadBoard();
  try{localStorage.setItem('pss-game',g)}catch(e){}
+ track(g);
 };
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button[data-g]');if(b)show(b.dataset.g)};
 
