@@ -1,0 +1,17 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Perfect Season visitors</title>
+<style>body{font-family:system-ui,sans-serif;background:#111214;color:#f3f1ec;margin:0;padding:20px}h1{color:#ff6a1a;margin:0 0 4px}p{color:#bdb8ae;margin:0 0 16px}
+.tot{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.tot div{background:#1d1e22;border-radius:12px;padding:12px 16px}.tot b{display:block;font-size:28px;color:#ff6a1a}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid #2c2d33;text-align:right}th:first-child,td:first-child{text-align:left}th{color:#bdb8ae;font-weight:600}</style></head><body>
+<h1>Visitors</h1><p>Times the game was opened in the last 30 days (one per visit, so reloading doesn't count twice).</p>
+<div class="tot" id="tot"></div>
+<table><thead><tr><th>Day</th><th>Opens</th><th>🏀</th><th>🏈</th><th>⚾</th><th>🏒</th><th>Online</th><th>From YouTube</th><th>From Google</th></tr></thead><tbody id="rows"><tr><td colspan="9">Loading…</td></tr></tbody></table>
+<script>
+const K='sb_publishable_uEzoUvtFOU19B9TW6JwDHw_IRGUf7yW';
+fetch('https://dxrzbmzgtircnfmknajq.supabase.co/rest/v1/rpc/visit_stats',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:'{"days":30}'})
+.then(r=>r.json()).then(d=>{
+ const sum=k=>d.reduce((a,r)=>a+r[k],0);
+ document.getElementById('tot').innerHTML=[['Opens','opens'],['From YouTube','from_youtube'],['From Google','from_google']].map(([l,k])=>`<div><b>${sum(k)}</b>${l}</div>`).join('');
+ document.getElementById('rows').innerHTML=d.length?d.map(r=>`<tr><td>${r.day}</td><td>${r.opens}</td><td>${r.basketball}</td><td>${r.football}</td><td>${r.baseball}</td><td>${r.hockey}</td><td>${r.online}</td><td>${r.from_youtube}</td><td>${r.from_google}</td></tr>`).join(''):'<tr><td colspan="9">No visits yet.</td></tr>';
+}).catch(()=>{document.getElementById('rows').innerHTML='<tr><td colspan="9">Couldn\'t load.</td></tr>'});
+</script></body></html>
