@@ -20,6 +20,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="ads.js" defer></script>
+<script src="smart.js?v=2"></script>
 </head>
 <body>
 <style>
@@ -112,6 +113,7 @@ header p{margin:0;color:#aab3ab;font-size:14px;flex:1 1 220px}
  <div class="field">
   <h2>Your roster</h2>
   <div class="ls" id="lineup"></div>
+  <p id="chem" style="position:relative;color:#fff;font-weight:600;font-size:14px;line-height:1.4;margin:10px 0 0;background:rgba(0,0,0,.38);border-radius:10px;padding:8px 10px"></p>
   <div class="row fbtns"><button class="go" id="simBtn" disabled style="flex:1">Simulate the season</button><button class="ghost" id="resetBtn">Start over</button></div>
  </div>
 </div></section>
@@ -256,7 +258,8 @@ $('lineup').onclick=e=>{const b=e.target.closest('.lsl');if(!b)return;const s=b.
 /* ---------- season sim ---------- */
 const CFG={N:82,scale:.13,home:.15,sd:2.2,poBoost:.15,lwk:.25,cut:8,bye:false,unit:'Goals',start:'Puck drop',xtra:'OT',champ:'Stanley Cup champions',rounds:[['First Round',7,7],['Second Round',7,3],['Conference Final',7,1],['Stanley Cup Final',7,0]]};
 const W={C:.2,LW:.15,RW:.15,D:.13,D2:.12,G:.25};
-function simulate(){const L={...S.lineup};const net=teamNet(L)-(MODE==='hard'?.7:0);const league=OPP.map(n=>({n,net:cl(rn()*.5+(MODE==='hard'?.25:0),-1.3,1.5)}));const tot={};SLOTS.forEach(s=>tot[s]={g:0,a:0,pm:0,w:0,l:0,ga:0,sa:0});const games=[];for(let i=0;i<CFG.N;i++){const o=pick(league),home=i%2===0;const m=net-o.net+(home?CFG.home:-CFG.home)+rn()*CFG.sd;const base=3+rn()*.8;let us=Math.max(0,Math.round(base+m/2)),them=Math.max(0,Math.round(base-m/2)),xtra=false;if(us===them){xtra=true;m>0?us++:them++}const Wn=us>them;const f=cl(.75+.25*us/3,.4,1.6);const box={};let gl=0;for(const s of SLOTS){const p=L[s],t=tot[s];if(s==='G'){t.ga+=them;t.sa+=Math.max(them+12,Math.round(28+rn()*4));Wn?t.w++:t.l++;box[s]={ga:them};continue}const g=Math.min(us,pois(p.a/82*f)),a=pois(p.b/82*f),pm=Math.round((us-them)*.35+rn()*.7+p.c/120);t.g+=g;t.a+=a;t.pm+=pm;box[s]={g,a}}games.push({n:i+1,opp:o.n,home,us,them,W:Wn,xtra,box})}SEA={net,L,league,games,tot,shown:0,w:0,l:0,streak:0,best:0,po:null}}
+const SMO={off:3,cap:2,rep:74,inj:{rate:.01,min:1,max:8}};
+function simulate(){const A=SM.adjust({...S.lineup},SLOTS,SMO);const L=A.L;const HD=MODE==='hard'?.7:0;const net=teamNet(L)-HD;const INJ=SM.injuries(SLOTS,CFG.N,SMO.inj);const NET=SM.netFn(L,INJ,X=>teamNet(X)-HD,SMO.rep);const league=OPP.map(n=>({n,net:cl(rn()*.5+(MODE==='hard'?.25:0),-1.3,1.5)}));const tot={};SLOTS.forEach(s=>tot[s]={g:0,a:0,pm:0,w:0,l:0,ga:0,sa:0});const games=[];for(let i=0;i<CFG.N;i++){const o=pick(league),home=i%2===0;const m=NET(i)-o.net+(home?CFG.home:-CFG.home)+rn()*CFG.sd;const base=3+rn()*.8;let us=Math.max(0,Math.round(base+m/2)),them=Math.max(0,Math.round(base-m/2)),xtra=false;if(us===them){xtra=true;m>0?us++:them++}const Wn=us>them;const f=cl(.75+.25*us/3,.4,1.6);const box={};let gl=0;for(const s of SLOTS){const p=L[s],t=tot[s];if(INJ.per[i].includes(s)){box[s]={g:0,a:0,ga:0};continue}if(s==='G'){t.ga+=them;t.sa+=Math.max(them+12,Math.round(28+rn()*4));Wn?t.w++:t.l++;box[s]={ga:them};continue}const g=Math.min(us,pois(p.a/82*f)),a=pois(p.b/82*f),pm=Math.round((us-them)*.35+rn()*.7+p.c/120);t.g+=g;t.a+=a;t.pm+=pm;box[s]={g,a}}games.push({n:i+1,opp:o.n,home,us,them,W:Wn,xtra,box})}SEA={A,INJ,net,L,league,games,tot,shown:0,w:0,l:0,streak:0,best:0,po:null}}
 function star(g){let best=null,sc=-1;for(const s of ['C','LW','RW','D','D2']){const b=g.box[s];const v=b.g*2+b.a;if(v>sc){sc=v;best=s}}const b=g.box[best],p=SEA.L[best];return `${p.name.split(' ').pop()}: ${b.g} G, ${b.a} A · ${SEA.L.G.name.split(' ').pop()}: ${g.them} GA`}
 function verdict(w){return w===82?['82–0. PERFECT.','Eighty-two games, eighty-two wins. Unreal.']:w>=68?['Greatest team ever','No team in history has won this many.']:w>=60?['Juggernaut','Presidents’ Trophy, easily.']:w>=52?['Cup contender','Top of the league.']:w>=45?['Playoff team','Good enough for the spring.']:w>=38?['Bubble team','Fighting for a wild card spot.']:['Rebuilding','Lottery balls incoming.']}
 function line(s){const t=SEA.tot[s];if(s==='G'){const sv=(t.sa-t.ga)/Math.max(1,t.sa);return `${t.w}–${t.l} · ${(t.ga/CFG.N).toFixed(2)} GAA · ${sv.toFixed(3).replace(/^0/,'')} SV%`}return `${t.g} G · ${t.a} A · ${t.g+t.a} PTS · ${t.pm>0?'+':''}${t.pm}`}
@@ -279,7 +282,7 @@ let H2H=null;
 if(!EMBED)$('postRow').style.display='none';
 const roster=()=>SLOTS.map(s=>{const p=(SEA&&SEA.L?SEA.L[s]:null)||(SEA&&SEA.ps?SEA.ps[SLOTS.indexOf(s)]:null)||S.lineup[s];return p?{slot:s,name:p.name,team:p.team,dec:p.dec}:null}).filter(Boolean);
 const up=m=>{if(EMBED)parent.postMessage(Object.assign({pss:1,sport:SPORT},m),location.origin)};
-$('simBtn').onclick=()=>{if(H2H){const r=SLOTS.map(s=>({slot:s,name:S.lineup[s].name,team:S.lineup[s].team,dec:S.lineup[s].dec}));up({t:'lineup',code:H2H,net:+(teamNet({...S.lineup})).toFixed(2),roster:r});note('Locked in. Your matchup result is on the Online tab.');return}startSeason()};
+$('simBtn').onclick=()=>{if(H2H){const r=SLOTS.map(s=>({slot:s,name:S.lineup[s].name,team:S.lineup[s].team,dec:S.lineup[s].dec}));up({t:'lineup',code:H2H,net:+(teamNet(SM.adjust({...S.lineup},SLOTS,SMO).L)).toFixed(2),roster:r});note('Locked in. Your matchup result is on the Online tab.');return}startSeason()};
 $('postBtn').onclick=()=>{if(!SEA)return;$('postBtn').disabled=true;$('postMsg').textContent='Posting…';up({t:'season',mode:MODE,wins:SEA.w,losses:SEA.l,champion:!!(SEA.po&&SEA.po.champ),roster:roster()})};
 addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(!d.pss)return;
  if(d.t==='h2h'){H2H=d.code;if(MODE!=='classic')setMode('classic');else reset();$('season').style.display='none';$('draft').style.display='';$('h2hBar').hidden=false;$('h2hBar').textContent=`Head-to-head draft for room ${d.code}. Build your team, then tap "Lock in for the matchup".`;$('simBtn').textContent='Lock in for the matchup';scrollTo({top:0})}
@@ -288,6 +291,9 @@ addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.da
 });
 const _spin=$('spinBtn').onclick;$('spinBtn').onclick=()=>{if(!isPro()){$('proBox').hidden=false;note('Hockey is a Pro sport. Get Pro to play it.');return}_spin()};
 {const a=document.querySelector('#proBox a'),LINK=a.href.split('?')[0];a.onclick=e=>{let uid=null;try{uid=localStorage.getItem('pss-uid')}catch(_){}if(!uid){e.preventDefault();note('Sign in on the Online tab first, so Pro is saved to your account.');if(window.parent!==window)parent.postMessage({pss:1,t:'goOnline'},location.origin);return}a.href=LINK+'?client_reference_id='+encodeURIComponent(uid)}}
+{const _d=drawLineup;drawLineup=function(){_d();try{SM.chem(S.lineup,SLOTS,SMO,typeof LBL==='object'?LBL:{})}catch(e){}};
+const _s=step;step=function(){const g=SEA.shown;_s();try{SM.tick(SEA,g,SLOTS,s=>SEA.L[s],'game')}catch(e){}};
+const _f=finish;finish=function(){_f();try{SM.report(SEA,SLOTS,s=>SEA.L[s],typeof LBL==='object'?LBL:{},'game')}catch(e){}}}
 reset();
 up({t:'ready'});
 }

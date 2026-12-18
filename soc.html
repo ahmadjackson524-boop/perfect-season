@@ -20,6 +20,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script src="ads.js" defer></script>
+<script src="smart.js?v=2"></script>
 </head>
 <body>
 <style>
@@ -112,6 +113,7 @@ header p{margin:0;color:#aab3ab;font-size:14px;flex:1 1 220px}
  <div class="field">
   <h2>Your starting XI</h2>
   <div class="ls" id="lineup"></div>
+  <p id="chem" style="position:relative;color:#fff;font-weight:600;font-size:14px;line-height:1.4;margin:10px 0 0;background:rgba(0,0,0,.38);border-radius:10px;padding:8px 10px"></p>
   <div class="row fbtns"><button class="go" id="simBtn" disabled style="flex:1">Simulate the season</button><button class="ghost" id="resetBtn">Start over</button></div>
  </div>
 </div></section>
@@ -257,8 +259,9 @@ const CFG={N:38,scale:.1,home:.12,sd:.55,cupBoost:.2};
 const W={GK:.1,LB:.07,CB:.09,CB2:.09,RB:.07,CM:.1,CM2:.1,CM3:.08,LW:.1,ST:.12,RW:.08};
 function teamNet(L){let w=0,low=100;for(const s of SLOTS){w+=L[s].imp*W[s];low=Math.min(low,L[s].imp)}return (w-82)*CFG.scale+Math.min(0,(low-76)*CFG.scale*.2)}
 function match(net,onet,home){const m=net-onet+(home?CFG.home:-CFG.home)+rn()*CFG.sd;const us=pois(cl(1.4+.8*m,.12,5.5)),them=pois(cl(1.15-.6*m,.08,4));return[us,them]}
-function credit(L,tot,us,them,box){const out=SLOTS.filter(s=>s!=='GK');const scorers=[];for(let k=0;k<us;k++){const s=wpick(out,x=>L[x].a+.35);tot[s].g++;box[s].g++;scorers.push(s);if(Math.random()<.72){const a=wpick(out.filter(x=>x!==s),x=>L[x].b+.6);tot[a].a++;box[a].a++}}tot.GK.ga+=them;if(them===0)tot.GK.cs++;return scorers}
-function simulate(){const L={...S.lineup};const net=teamNet(L)-(MODE==='hard'?.45:0);const league=OPP.map(n=>({n,net:cl(rn()*.42+(MODE==='hard'?.2:0),-1,1.2)}));const tot={};SLOTS.forEach(s=>tot[s]={g:0,a:0,cs:0,ga:0});const fix=shuffle([...league.map(o=>[o,true]),...league.map(o=>[o,false])]);const games=fix.map(([o,home],i)=>{const[us,them]=match(net,o.net,home);const box={};SLOTS.forEach(s=>box[s]={g:0,a:0});const sc=credit(L,tot,us,them,box);return{n:i+1,opp:o.n,home,us,them,R:us>them?'W':us<them?'L':'D',box,sc}});SEA={net,L,league,games,tot,shown:0,w:0,d:0,l:0,streak:0,best:0,unb:0,po:null}}
+function credit(L,tot,us,them,box,inj=[]){const out=SLOTS.filter(s=>s!=='GK'&&!inj.includes(s));const scorers=[];for(let k=0;k<us;k++){const s=wpick(out,x=>L[x].a+.35);tot[s].g++;box[s].g++;scorers.push(s);if(Math.random()<.72){const a=wpick(out.filter(x=>x!==s),x=>L[x].b+.6);tot[a].a++;box[a].a++}}tot.GK.ga+=them;if(them===0)tot.GK.cs++;return scorers}
+const SMO={off:3,cap:2,rep:76,inj:{rate:.012,min:1,max:4}};
+function simulate(){const A=SM.adjust({...S.lineup},SLOTS,SMO);const L=A.L;const HD=MODE==='hard'?.45:0;const net=teamNet(L)-HD;const INJ=SM.injuries(SLOTS,CFG.N,SMO.inj);const NET=SM.netFn(L,INJ,X=>teamNet(X)-HD,SMO.rep);const league=OPP.map(n=>({n,net:cl(rn()*.42+(MODE==='hard'?.2:0),-1,1.2)}));const tot={};SLOTS.forEach(s=>tot[s]={g:0,a:0,cs:0,ga:0});const fix=shuffle([...league.map(o=>[o,true]),...league.map(o=>[o,false])]);const games=fix.map(([o,home],i)=>{const[us,them]=match(NET(i),o.net,home);const box={};SLOTS.forEach(s=>box[s]={g:0,a:0});const sc=credit(L,tot,us,them,box,INJ.per[i]);return{n:i+1,opp:o.n,home,us,them,R:us>them?'W':us<them?'L':'D',box,sc}});SEA={A,INJ,net,L,league,games,tot,shown:0,w:0,d:0,l:0,streak:0,best:0,unb:0,po:null}}
 function star(g){if(!g.sc.length)return g.them===0?`${SEA.L.GK.name.split(' ').pop()} keeps a clean sheet`:'No goals for your side';const c={};g.sc.forEach(s=>c[s]=(c[s]||0)+1);const s=Object.keys(c).sort((a,b)=>c[b]-c[a])[0];const n=c[s];return `${SEA.L[s].name.split(' ').pop()} ${n===1?'scores':n===2?'scores twice':'hat-trick!'}`}
 const recHTML=s=>`${s.w}<span>–</span>${s.d}<span>–</span>${s.l}`;
 function verdict(w,d,l,rk){const pts=w*3+d;return w===38?['38–0. PERFECT.','Thirty-eight matches, thirty-eight wins. Never been done.']:l===0?['Invincibles','Unbeaten all season. Legendary.']:pts>=100&&rk===1?['Centurions','100+ points and the title. One of the greatest seasons ever.']:rk===1?['League champions','Top of the table at the final whistle.']:rk<=4?['Top-four finish','Champions Cup nights are coming.']:rk<=7?['European spot','A solid season.']:rk<=14?['Mid-table','Safe, nothing more.']:rk<=17?['Relegation scrap','Survived on the final day.']:['Relegated','Down you go.']}
@@ -280,7 +283,7 @@ let H2H=null;
 if(!EMBED)$('postRow').style.display='none';
 const roster=()=>SLOTS.map(s=>{const p=(SEA&&SEA.L?SEA.L[s]:null)||(SEA&&SEA.ps?SEA.ps[SLOTS.indexOf(s)]:null)||S.lineup[s];return p?{slot:s,name:p.name,team:p.team,dec:p.dec}:null}).filter(Boolean);
 const up=m=>{if(EMBED)parent.postMessage(Object.assign({pss:1,sport:SPORT},m),location.origin)};
-$('simBtn').onclick=()=>{if(H2H){const r=SLOTS.map(s=>({slot:s,name:S.lineup[s].name,team:S.lineup[s].team,dec:S.lineup[s].dec}));up({t:'lineup',code:H2H,net:+(teamNet({...S.lineup})).toFixed(2),roster:r});note('Locked in. Your matchup result is on the Online tab.');return}startSeason()};
+$('simBtn').onclick=()=>{if(H2H){const r=SLOTS.map(s=>({slot:s,name:S.lineup[s].name,team:S.lineup[s].team,dec:S.lineup[s].dec}));up({t:'lineup',code:H2H,net:+(teamNet(SM.adjust({...S.lineup},SLOTS,SMO).L)).toFixed(2),roster:r});note('Locked in. Your matchup result is on the Online tab.');return}startSeason()};
 $('postBtn').onclick=()=>{if(!SEA)return;$('postBtn').disabled=true;$('postMsg').textContent='Posting…';up({t:'season',mode:MODE,wins:SEA.w,losses:SEA.d+SEA.l,champion:!!(SEA.po&&SEA.po.champ),roster:roster()})};
 addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};if(!d.pss)return;
  if(d.t==='h2h'){H2H=d.code;if(MODE!=='classic')setMode('classic');else reset();$('season').style.display='none';$('draft').style.display='';$('h2hBar').hidden=false;$('h2hBar').textContent=`Head-to-head draft for room ${d.code}. Build your team, then tap "Lock in for the matchup".`;$('simBtn').textContent='Lock in for the matchup';scrollTo({top:0})}
@@ -289,6 +292,9 @@ addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.da
 });
 const _spin=$('spinBtn').onclick;$('spinBtn').onclick=()=>{if(!isPro()){$('proBox').hidden=false;note('Get Pro to play.');return}_spin()};
 {const a=document.querySelector('#proBox a'),LINK=a.href.split('?')[0];a.onclick=e=>{let uid=null;try{uid=localStorage.getItem('pss-uid')}catch(_){}if(!uid){e.preventDefault();note('Sign in on the Online tab first, so Pro is saved to your account.');if(window.parent!==window)parent.postMessage({pss:1,t:'goOnline'},location.origin);return}a.href=LINK+'?client_reference_id='+encodeURIComponent(uid)}}
+{const _d=drawLineup;drawLineup=function(){_d();try{SM.chem(S.lineup,SLOTS,SMO,typeof LBL==='object'?LBL:{})}catch(e){}};
+const _s=step;step=function(){const g=SEA.shown;_s();try{SM.tick(SEA,g,SLOTS,s=>SEA.L[s],'match')}catch(e){}};
+const _f=finish;finish=function(){_f();try{SM.report(SEA,SLOTS,s=>SEA.L[s],typeof LBL==='object'?LBL:{},'match')}catch(e){}}}
 reset();
 up({t:'ready'});
 }

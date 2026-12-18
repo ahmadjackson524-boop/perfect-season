@@ -160,7 +160,7 @@ track('open');
 const show=g=>{
  for(const b of document.querySelectorAll('nav button[data-g]')){const on=b.dataset.g===g;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
  for(const v of VIEWS){$(v).hidden=v!==g}
- const f=$(g);if(f.tagName==='IFRAME'&&!f.getAttribute('src'))f.src=g+'.html?v=13';
+ const f=$(g);if(f.tagName==='IFRAME'&&!f.getAttribute('src'))f.src=g+'.html?v=14';
  if(g==='online')loadBoard();
  try{localStorage.setItem('pss-game',g)}catch(e){}
  track(g);
