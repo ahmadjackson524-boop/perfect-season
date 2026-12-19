@@ -172,7 +172,7 @@ h3{font-size:20px;margin:26px 0 8px}
    <div class="row"><button class="go" id="poBtn">Play the playoffs</button></div>
    <div class="po" id="po"></div>
    <div class="row" style="margin-top:14px" id="postRow"><button class="go" id="postBtn">Post to leaderboard</button><span id="postMsg" style="color:var(--mute);font-weight:600"></span></div>
-   <div class="row" style="margin-top:22px"><button class="go" id="againBtn">Draft a new team</button><button class="ghost" id="copyBtn">Copy result</button><button class="ghost" id="resimBtn">Re-simulate same roster</button></div>
+   <div class="row" style="margin-top:22px"><button class="go" id="againBtn">Draft a new team</button><button class="ghost" id="copyBtn">Share result</button><button class="ghost" id="resimBtn">Re-simulate same roster</button></div>
   </div>
  </div>
 </section>
@@ -286,7 +286,7 @@ $('poBtn').onclick=playoffs;
 
 $('resimBtn').onclick=startSeason;
 $('againBtn').onclick=()=>{clearTimeout(timer);$('season').style.display='none';$('draft').style.display='';reset();scrollTo({top:0})};
-$('copyBtn').onclick=async()=>{const s=SEA;const t=`162-0 SIM${MODE!=='classic'?' ('+MODE+' mode)':''}: ${s.w}-${s.l}\n`+SLOTS.map(x=>`${x} ${s.L[x].name} (${s.L[x].team} ${s.L[x].dec}) - ${line(x)}`).join('\n')+(s.po?`\nPlayoffs: ${s.po.champ?'Super Bowl champions':'Lost in the '+s.po.out[s.po.out.length-1].r}`:'');try{await navigator.clipboard.writeText(t);$('copyBtn').textContent='Copied'}catch(e){$('copyBtn').textContent='Copy blocked'}setTimeout(()=>$('copyBtn').textContent='Copy result',1500)};
+$('copyBtn').onclick=async()=>{const s=SEA;const t=`162-0 SIM${MODE!=='classic'?' ('+MODE+' mode)':''}: ${s.w}-${s.l}\n`+SLOTS.map(x=>`${x} ${s.L[x].name} (${s.L[x].team} ${s.L[x].dec}) - ${line(x)}`).join('\n')+(s.po?`\nPlayoffs: ${s.po.champ?'World Series champions':'Lost in the '+s.po.out[s.po.out.length-1].r}`:'');const full=t+'\n\nCan you beat it? https://ahmadjackson524-boop.github.io/perfect-season/';if(navigator.share){try{await navigator.share({title:'Perfect Season',text:full});return}catch(e){if(e.name==='AbortError')return}}try{await navigator.clipboard.writeText(full);$('copyBtn').textContent='Copied! Paste it anywhere'}catch(e){$('copyBtn').textContent='Copy blocked'}setTimeout(()=>$('copyBtn').textContent='Share result',1800)};
 const SPORT='mlb',SIMTXT=$('simBtn').textContent,EMBED=window.parent!==window;
 let H2H=null;
 if(!EMBED)$('postRow').style.display='none';
