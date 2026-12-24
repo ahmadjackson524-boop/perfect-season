@@ -127,7 +127,7 @@ td.r,th.r{text-align:right}
     <div class="msg" style="margin:0" id="roomSportLbl"></div>
     <div class="code" id="roomCode"></div>
     <p class="msg" id="roomStatus" role="status" style="margin-top:0"></p>
-    <div class="row"><button class="btn" id="draftBtn">Draft my team</button><button class="btn ghost" id="leaveRoom">Leave room</button></div>
+    <div class="row"><button class="btn" id="draftBtn">Draft my team</button><button class="btn" id="againBtn" hidden>Play again</button><button class="btn ghost" id="leaveRoom">Leave room</button></div>
     <div id="matchup"></div>
    </div>
    <p class="msg" id="roomMsg" role="status"></p>
@@ -199,7 +199,10 @@ async function loadMe(){
 }
 function syncPro(){try{if(me){localStorage.setItem('pss-uid',me.id);me.pro?localStorage.setItem('pss-pro','1'):localStorage.removeItem('pss-pro')}else{localStorage.removeItem('pss-uid');localStorage.removeItem('pss-pro')}}catch(e){}}
 const PAID_PRO=false; /* paid Pro switched off: set true to show Pro badges and Manage subscription again */
-async function loadH2H(){if(!sb||!me)return;const{data}=await sb.from('rooms').select('host,guest,state').or(`host.eq.${me.id},guest.eq.${me.id}`);let w=0,l=0;for(const r of data||[]){const res=r.state&&r.state.result;if(!res)continue;const mine=r.host===me.id?'host':'guest';res.winner===mine?w++:l++}$('h2hRec').textContent=w+l?`Head-to-head vs friends: ${w}–${l}`:'No head-to-head games yet.'}
+/* a room can hold many games: state.n is the game number, state.won the wins from earlier games, state.last the previous game */
+const gameNo=r=>(r&&r.state&&r.state.n)||1;
+const tally=st=>{const w=Object.assign({host:0,guest:0},st&&st.won);if(st&&st.result)w[st.result.winner]++;return w};
+async function loadH2H(){if(!sb||!me)return;const{data}=await sb.from('rooms').select('host,guest,state').or(`host.eq.${me.id},guest.eq.${me.id}`);let w=0,l=0;for(const r of data||[]){const t=tally(r.state),h=r.host===me.id;w+=h?t.host:t.guest;l+=h?t.guest:t.host}$('h2hRec').textContent=w+l?`Head-to-head vs friends: ${w}–${l}`:'No head-to-head games yet.'}
 function drawAcct(){syncPro();$('signedOut').hidden=!!me;$('signedIn').hidden=!me;if(me){$('meName').textContent=me.username;$('proTag').hidden=!PAID_PRO||!me.pro;$('proRow').hidden=!PAID_PRO||!me.pro;loadH2H()}}
 async function auth(create){
  if(!sb)return offline();
@@ -250,7 +253,7 @@ addEventListener('message',async e=>{
  if(d.t==='ready'){READY.add(d.sport);if(PENDING[d.sport]){reply(d.sport,{t:'h2h',code:PENDING[d.sport]});delete PENDING[d.sport]}return}
  if(d.t==='goOnline'){show('online');setMsg('acctMsg','Sign in or create an account first, so Pro is saved to your account.',1);$('uName').focus();return}
  if(d.t==='lineup'){
-  if(!room||room.code!==d.code)return;
+  if(!room||room.code!==d.code||(room.state&&room.state.result))return;
   await patchState(me.id===room.host?'host_team':'guest_team',{net:d.net,roster:d.roster});
   show('online');
  }
@@ -286,32 +289,65 @@ async function enter(r){
  room=r;setMsg('roomMsg','');$('roomNone').hidden=true;$('roomBox').hidden=false;
  try{localStorage.setItem('pss-room',r.code)}catch(e){}
  if(chan)sb.removeChannel(chan);
- chan=sb.channel('room-'+r.code).on('postgres_changes',{event:'UPDATE',schema:'public',table:'rooms',filter:`code=eq.${r.code}`},p=>{room=p.new;drawRoom()}).subscribe();
+ chan=sb.channel('room-'+r.code).on('postgres_changes',{event:'UPDATE',schema:'public',table:'rooms',filter:`code=eq.${r.code}`},p=>gotRoom(p.new)).subscribe();
  clearInterval(poll);poll=setInterval(refresh,5000);
  drawRoom();
 }
-async function refresh(){if(!room)return;const{data}=await sb.from('rooms').select('*').eq('code',room.code).maybeSingle();if(data){room=data;drawRoom()}}
+async function refresh(){if(!room)return;const{data}=await sb.from('rooms').select('*').eq('code',room.code).maybeSingle();if(data)gotRoom(data)}
+const SPORTS=['nba','nfl','mlb','nhl','soc'];
+const endDraft=()=>{for(const s of SPORTS){delete PENDING[s];try{if($(s).getAttribute('src'))reply(s,{t:'h2hEnd'})}catch(e){}}};
+function gotRoom(r){
+ if(!room||room.code!==r.code||gameNo(r)<gameNo(room))return; /* left the room, or an old copy arriving late */
+ const next=gameNo(r)>gameNo(room);room=r;
+ if(next){endDraft();if(me&&r.state.by!==me.id)nameOf(r.state.by).then(n=>toast(`${n||'Your friend'} wants to play again. Open the Online tab to draft.`))}
+ drawRoom();
+}
+$('againBtn').onclick=async()=>{
+ if(!room||!me)return;const b=$('againBtn'),code=room.code,n=gameNo(room);b.disabled=true;setMsg('roomMsg','');
+ try{
+  const{data:cur}=await sb.from('rooms').select('*').eq('code',code).maybeSingle();
+  if(!cur)throw 0;
+  let now=cur;
+  if(gameNo(cur)===n){
+   const st=cur.state;if(!st.result)throw 0;
+   const state={n:n+1,by:me.id,won:tally(st),last:{host_team:st.host_team,guest_team:st.guest_team,result:st.result}};
+   const{data}=await sb.from('rooms').update({state,updated_at:new Date().toISOString()}).eq('code',code).eq('updated_at',cur.updated_at).select().maybeSingle();
+   /* no row back means your friend tapped it first, so join the game they started */
+   now=data||(await sb.from('rooms').select('*').eq('code',code).maybeSingle()).data;
+  }
+  if(!now||gameNo(now)<=n)throw 0;
+  if(!room||room.code!==code)return;
+  if(gameNo(room)<gameNo(now)){room=now;endDraft();drawRoom()}
+  if(!room.state[me.id===room.host?'host_team':'guest_team'])$('draftBtn').onclick();
+ }catch(e){setMsg('roomMsg','Could not start the next game. Try again.',1)}
+ finally{b.disabled=false}
+};
 function leave(silent){
- if(room)for(const s of['nba','nfl','mlb','nhl','soc'])try{if($(s).getAttribute('src'))reply(s,{t:'h2hEnd'})}catch(e){}
- room=null;clearInterval(poll);if(chan&&sb)sb.removeChannel(chan);chan=null;
+ if(room)endDraft();
+ room=null;doneKey='';clearInterval(poll);if(chan&&sb)sb.removeChannel(chan);chan=null;
  try{localStorage.removeItem('pss-room')}catch(e){}
- $('roomNone').hidden=false;$('roomBox').hidden=true;$('matchup').innerHTML='';if(!silent)setMsg('roomMsg','You left the room.');
+ $('roomNone').hidden=false;$('roomBox').hidden=true;$('matchup').innerHTML=$('matchup')._h='';if(!silent)setMsg('roomMsg','You left the room.');
 }
 async function nameOf(id){if(!id)return null;if(names[id])return names[id];const{data}=await sb.from('profiles').select('username').eq('id',id).maybeSingle();return names[id]=data?data.username:'Player'}
 async function patchState(key,val){
- for(let i=0;i<3;i++){
-  const{data:cur}=await sb.from('rooms').select('state').eq('code',room.code).single();
-  const st=Object.assign({},cur&&cur.state,{[key]:val});
-  await sb.from('rooms').update({state:st,updated_at:new Date().toISOString()}).eq('code',room.code);
-  const{data:chk}=await sb.from('rooms').select('*').eq('code',room.code).single();
-  if(chk&&chk.state&&chk.state[key]){room=chk;drawRoom();return}
+ const code=room.code,n=gameNo(room);
+ for(let i=0;i<6;i++){
+  const{data:cur}=await sb.from('rooms').select('*').eq('code',code).maybeSingle();
+  if(cur){
+   if(gameNo(cur)!==n||(cur.state&&cur.state.result))return gotRoom(cur);
+   /* only save if nobody else saved since we looked, so two phones never overwrite each other */
+   const{data}=await sb.from('rooms').update({state:Object.assign({},cur.state,{[key]:val}),updated_at:new Date().toISOString()}).eq('code',code).eq('updated_at',cur.updated_at).select().maybeSingle();
+   if(data)return gotRoom(data);
+  }
+  await new Promise(f=>setTimeout(f,150+Math.random()*250));
  }
+ setMsg('roomMsg','Could not save. Check your connection and try again.',1);
 }
 /* same seed on both phones, so both see the same result */
 function rng(seed){let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}}
 const SER={nba:{hf:1.8,sd:11,base:110,bsd:6},mlb:{hf:.25,sd:3.2,base:4.5,bsd:1.3},nhl:{hf:.15,sd:2.2,base:3,bsd:.8}};
 function playMatch(r){
- const A=r.state.host_team,B=r.state.guest_team,R=rng(r.code+A.net+'|'+B.net);
+ const A=r.state.host_team,B=r.state.guest_team,R=rng(r.code+(gameNo(r)>1?'#'+gameNo(r)+'#':'')+A.net+'|'+B.net);
  const nrm=()=>{let u=0,v=0;while(!u)u=R();while(!v)v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
  const games=[];
  if(r.sport==='soc'){const P=l=>{const L=Math.exp(-l);let k=0,p=1;do{k++;p*=R()}while(p>L);return k-1};const m=A.net-B.net+nrm()*.55;let x=P(Math.max(.15,1.3+.7*m)),y=P(Math.max(.15,1.3-.7*m));let pen='';if(x===y){const hw=R()<.5+m*.1;const a=3+Math.floor(R()*3),b=a-1;pen=` (${a}–${b} pens)`;games.push([x,y]);return{games,winner:hw?'host':'guest',sum:`${x}–${y}${pen}`}}games.push([x,y]);return{games,winner:x>y?'host':'guest',sum:`${Math.max(x,y)}–${Math.min(x,y)}`}}
@@ -319,25 +355,36 @@ function playMatch(r){
  if(c){let a=0,b=0;const home=[1,1,0,0,1,0,1];let i=0;while(a<4&&b<4){const h=home[i++];const m=A.net-B.net+(h?c.hf:-c.hf)+nrm()*c.sd;const base=c.base+nrm()*c.bsd;let x=Math.max(0,Math.round(base+m/2)),y=Math.max(0,Math.round(base-m/2));if(x===y)m>0?x++:y++;if((x>y)!==(m>0))[x,y]=[y,x];x>y?a++:b++;games.push([x,y])}return{games,winner:a===4?'host':'guest',sum:`${Math.max(a,b)}–${Math.min(a,b)}`}}
  const m=A.net-B.net+nrm()*13;const base=23+nrm()*4;let x=Math.max(0,Math.round(base+m/2)),y=Math.max(0,Math.round(base-m/2));if(x===y)m>0?x+=3:y+=3;if((x>y)!==(m>0))[x,y]=[y,x];games.push([x,y]);return{games,winner:x>y?'host':'guest',sum:`${Math.max(x,y)}–${Math.min(x,y)}`}
 }
+let doneKey='';
 async function drawRoom(){
  if(!room)return;const r=room,st=r.state||{};
  $('roomCode').textContent=r.code;$('roomSportLbl').textContent=({nba:'Basketball, best of 7',nfl:'Football, one game',mlb:'Baseball, best of 7',nhl:'Hockey, best of 7',soc:'Soccer, one match'}[r.sport]||r.sport)+'. Room code:';
  const[hn,gn]=await Promise.all([nameOf(r.host),nameOf(r.guest)]);
+ if(room!==r)return; /* something newer arrived while we waited */
  const mine=me&&me.id===r.host?'host_team':'guest_team';
+ const both=st.host_team&&st.guest_team,t=tally(st),played=t.host+t.guest;
  let s;
  if(!r.guest)s=`Send this code to your friend. Waiting for them to join…`;
- else if(!st.host_team||!st.guest_team)s=`${hn} vs ${gn}. ${st[mine]?'Your team is locked in. Waiting for your opponent…':'Tap "Draft my team" to build your lineup.'}`;
- else s=`${hn} vs ${gn}. Final.`;
+ else{
+  s=`${hn} vs ${gn}. `+(played?`Game ${gameNo(r)}. `:'');
+  if(!both)s+=st[mine]?'Your team is locked in. Waiting for your opponent…':'Tap "Draft my team" to build your lineup.';
+  else s+='Final.';
+  if(played)s+=` Games won: ${hn} ${t.host}, ${gn} ${t.guest}.`;
+ }
  $('roomStatus').textContent=s;
- $('draftBtn').hidden=!r.guest||!!st[mine];
- if(st.host_team&&st.guest_team){
-  if(!st.result&&me&&(me.id===r.host||me.id===r.guest)){await patchState('result',playMatch(r));return}
-  const res=st.result;if(!res)return;
-  const side=(t,n,w)=>`<div class="side${w?' win':''}"><b>${esc(n)}${w?' wins':''}</b><small>${r.sport==='nba'?'Starting five':'Roster'}</small><ul>${t.roster.map(p=>`<li>${esc(p.slot)} ${esc(p.name)} <span style="color:var(--mute)">${esc(p.team)} ${esc(p.dec)}</span></li>`).join('')}</ul></div>`;
-  const youWon=me&&((res.winner==='host'&&me.id===r.host)||(res.winner==='guest'&&me.id===r.guest));
-  $('matchup').innerHTML=`<div class="big">${youWon?'You win':'You lose'} ${esc(res.sum)}</div><div class="games">${res.games.map((g,i)=>`<span class="${(g[0]>g[1])===(me&&me.id===r.host)?'w':'l'}">${r.sport!=='nfl'?'G'+(i+1)+' ':''}${esc(hn)} ${g[0]}–${g[1]}</span>`).join('')}</div><div class="vs">${side(st.host_team,hn,res.winner==='host')}${side(st.guest_team,gn,res.winner==='guest')}</div>`;
-  $('draftBtn').hidden=true;clearInterval(poll);for(const sp of['nba','nfl','mlb','nhl','soc'])try{if($(sp).getAttribute('src'))reply(sp,{t:'h2hEnd'})}catch(e){};loadH2H()
- }else $('matchup').innerHTML='';
+ $('draftBtn').hidden=!r.guest||!!st[mine];$('againBtn').hidden=!st.result;
+ if(both&&!st.result){if(me&&(me.id===r.host||me.id===r.guest))await patchState('result',playMatch(r));return}
+ /* between games, keep showing the last one so nobody misses the result */
+ const g=st.result?st:st.last;
+ const html=g?(st.result?'':'<p class="msg" style="margin:12px 0 0">Last game</p>')+matchHtml(r,g,hn,gn):'';
+ if($('matchup')._h!==html){$('matchup')._h=html;$('matchup').innerHTML=html}
+ const key=r.code+gameNo(r);if(st.result&&doneKey!==key){doneKey=key;endDraft();loadH2H()}
+}
+function matchHtml(r,st,hn,gn){
+ const res=st.result;
+ const side=(t,n,w)=>`<div class="side${w?' win':''}"><b>${esc(n)}${w?' wins':''}</b><small>${r.sport==='nba'?'Starting five':'Roster'}</small><ul>${t.roster.map(p=>`<li>${esc(p.slot)} ${esc(p.name)} <span style="color:var(--mute)">${esc(p.team)} ${esc(p.dec)}</span></li>`).join('')}</ul></div>`;
+ const youWon=me&&((res.winner==='host'&&me.id===r.host)||(res.winner==='guest'&&me.id===r.guest));
+ return `<div class="big">${youWon?'You win':'You lose'} ${esc(res.sum)}</div><div class="games">${res.games.map((g,i)=>`<span class="${(g[0]>g[1])===(me&&me.id===r.host)?'w':'l'}">${r.sport!=='nfl'?'G'+(i+1)+' ':''}${esc(hn)} ${g[0]}–${g[1]}</span>`).join('')}</div><div class="vs">${side(st.host_team,hn,res.winner==='host')}${side(st.guest_team,gn,res.winner==='guest')}</div>`;
 }
 
 (async()=>{
