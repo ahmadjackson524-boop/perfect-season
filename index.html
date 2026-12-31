@@ -99,7 +99,7 @@ td.r,th.r{text-align:right}
 </style>
 <div class="view" id="online" hidden>
  <div class="ow">
-  <div class="hero"><h1>Play online</h1><p>Sign in to post your records to the leaderboard and draft head-to-head against a friend.</p><button class="btn" id="inst" hidden style="background:#fff;color:#111;margin-top:10px">Install the app</button></div>
+  <div class="hero"><h1>Play online</h1><p>Sign in to post your records to the leaderboard and draft head-to-head against one or two friends.</p><button class="btn" id="inst" hidden style="background:#fff;color:#111;margin-top:10px">Install the app</button></div>
 
   <div class="card" id="acct">
    <h2>Your account</h2>
@@ -117,10 +117,10 @@ td.r,th.r{text-align:right}
   </div>
 
   <div class="card">
-   <h2>Play a friend</h2>
+   <h2>Play your friends</h2>
    <div id="roomNone">
-    <p class="msg" style="margin:0 0 10px">One of you makes a room and shares the code. You each draft a team, then the matchup plays out.</p>
-    <div class="row"><select id="roomSport" aria-label="Sport"><option value="nba">Basketball (best of 7)</option><option value="nfl">Football (one game)</option><option value="mlb">Baseball (best of 7)</option><option value="nhl">Hockey (best of 7)</option><option value="soc">Soccer (one match)</option></select><button class="btn" id="mkRoom">Make a room</button></div>
+    <p class="msg" style="margin:0 0 10px">One of you makes a room for 2 or 3 players and shares the code. You each draft a team, then the matchup plays out. With 3 players, everyone plays everyone and the most wins takes it.</p>
+    <div class="row"><select id="roomSport" aria-label="Sport"><option value="nba">Basketball (best of 7)</option><option value="nfl">Football (one game)</option><option value="mlb">Baseball (best of 7)</option><option value="nhl">Hockey (best of 7)</option><option value="soc">Soccer (one match)</option></select><select id="roomSize" aria-label="Number of players"><option value="2">2 players</option><option value="3">3 players</option></select><button class="btn" id="mkRoom">Make a room</button></div>
     <div class="row" style="margin-top:8px"><input id="joinCode" placeholder="Friend's code" maxlength="5" autocapitalize="characters" aria-label="Room code"><button class="btn ghost" id="joinRoom">Join</button></div>
    </div>
    <div id="roomBox" hidden>
@@ -199,10 +199,22 @@ async function loadMe(){
 }
 function syncPro(){try{if(me){localStorage.setItem('pss-uid',me.id);me.pro?localStorage.setItem('pss-pro','1'):localStorage.removeItem('pss-pro')}else{localStorage.removeItem('pss-uid');localStorage.removeItem('pss-pro')}}catch(e){}}
 const PAID_PRO=false; /* paid Pro switched off: set true to show Pro badges and Manage subscription again */
+/* 3-player rooms (state.size 3): the room row has seats for a host and a guest only, so the third player keeps
+   their own row, whose state is {link: main room code, at, n, team, again}. Phones read it as room.third.
+   The host's or guest's phone saves the result and starts rematches; the third player's phone only writes its own row. */
+const is3=r=>!!(r&&r.state&&r.state.size===3);
+const seatOf=r=>!me||!r?null:me.id===r.host?'host':me.id===r.guest?'guest':r.third&&me.id===r.third.host?'third':null;
+const teamOf=(r,k)=>{const st=r.state||{};if(st[k+'_team'])return st[k+'_team'];const t=k==='third'&&r.third&&r.third.state;return t&&t.n===gameNo(r)&&t.team||null};
+async function loadThird(r){if(!is3(r))return r;const{data,error}=await sb.from('rooms').select('*').eq('state->>link',r.code);
+ if(error)return r; /* keep whoever we already knew about */
+ r.third=(data||[]).filter(x=>x.host!==r.host&&x.host!==r.guest).sort((a,b)=>a.state.at-b.state.at||(a.code<b.code?-1:1))[0]||null;return r}
+async function fetchRoom(code){const{data}=await sb.from('rooms').select('*').eq('code',code).maybeSingle();return data?loadThird(data):null}
 /* a room can hold many games: state.n is the game number, state.won the wins from earlier games, state.last the previous game */
 const gameNo=r=>(r&&r.state&&r.state.n)||1;
-const tally=st=>{const w=Object.assign({host:0,guest:0},st&&st.won);if(st&&st.result)w[st.result.winner]++;return w};
-async function loadH2H(){if(!sb||!me)return;const{data}=await sb.from('rooms').select('host,guest,state').or(`host.eq.${me.id},guest.eq.${me.id}`);let w=0,l=0;for(const r of data||[]){const t=tally(r.state),h=r.host===me.id;w+=h?t.host:t.guest;l+=h?t.guest:t.host}$('h2hRec').textContent=w+l?`Head-to-head vs friends: ${w}–${l}`:'No head-to-head games yet.'}
+const tally=st=>{const w=Object.assign({host:0,guest:0,third:0},st&&st.won);if(st&&st.result)w[st.result.winner]++;return w};
+async function loadH2H(){if(!sb||!me)return;const{data}=await sb.from('rooms').select('host,guest,state').or(`host.eq.${me.id},guest.eq.${me.id}`);const rows=(data||[]).filter(r=>!(r.state&&r.state.link)),links=(data||[]).filter(r=>r.state&&r.state.link).map(r=>r.state.link);
+ if(links.length){const{data:more}=await sb.from('rooms').select('host,guest,state').in('code',links);for(const r of more||[])if(r.host!==me.id&&r.guest!==me.id)rows.push(r)}
+ let w=0,l=0;for(const r of rows){const t=tally(r.state),k=r.host===me.id?'host':r.guest===me.id?'guest':'third';w+=t[k];l+=t.host+t.guest+t.third-t[k]}$('h2hRec').textContent=w+l?`Head-to-head vs friends: ${w}–${l}`:'No head-to-head games yet.'}
 function drawAcct(){syncPro();$('signedOut').hidden=!!me;$('signedIn').hidden=!me;if(me){$('meName').textContent=me.username;$('proTag').hidden=!PAID_PRO||!me.pro;$('proRow').hidden=!PAID_PRO||!me.pro;loadH2H()}}
 async function auth(create){
  if(!sb)return offline();
@@ -254,7 +266,8 @@ addEventListener('message',async e=>{
  if(d.t==='goOnline'){show('online');setMsg('acctMsg','Sign in or create an account first, so Pro is saved to your account.',1);$('uName').focus();return}
  if(d.t==='lineup'){
   if(!room||room.code!==d.code||(room.state&&room.state.result))return;
-  await patchState(me.id===room.host?'host_team':'guest_team',{net:d.net,roster:d.roster});
+  const seat=seatOf(room),team={net:d.net,roster:d.roster};
+  if(seat==='third')await patchThird({n:gameNo(room),team});else if(seat)await patchState({[seat+'_team']:team});
   show('online');
  }
 });
@@ -265,21 +278,33 @@ const newCode=()=>Array.from({length:5},()=>CH[Math.floor(Math.random()*CH.lengt
 const need=()=>{if(!sb){offline();return false}if(!me){setMsg('roomMsg','Sign in first, at the top of this page.',1);return false}return true};
 $('mkRoom').onclick=async()=>{
  if(!need())return;
- for(let i=0;i<4;i++){const code=newCode();const{data,error}=await sb.from('rooms').insert({code,sport:$('roomSport').value,host:me.id,state:{}}).select().single();if(!error){enter(data);return}}
+ for(let i=0;i<4;i++){const code=newCode();const{data,error}=await sb.from('rooms').insert({code,sport:$('roomSport').value,host:me.id,state:$('roomSize').value==='3'?{size:3}:{}}).select().single();if(!error){enter(data);return}}
  setMsg('roomMsg','Could not make a room. Try again.',1);
 };
 $('joinRoom').onclick=async()=>{
  if(!need())return;
  const code=$('joinCode').value.trim().toUpperCase();
  if(!/^[A-Z0-9]{5}$/.test(code))return setMsg('roomMsg','Codes are 5 letters and numbers.',1);
- const{data:r}=await sb.from('rooms').select('*').eq('code',code).maybeSingle();
- if(!r)return setMsg('roomMsg','No room with that code.',1);
- if(r.host===me.id||r.guest===me.id)return enter(r);
- if(r.guest)return setMsg('roomMsg','That room is already full.',1);
+ let r=await fetchRoom(code);
+ if(!r||(r.state&&r.state.link))return setMsg('roomMsg','No room with that code.',1);
+ if(seatOf(r))return enter(r);
+ if(r.guest)return is3(r)&&!r.third?joinThird(r):setMsg('roomMsg','That room is already full.',1);
  const{data,error}=await sb.from('rooms').update({guest:me.id,updated_at:new Date().toISOString()}).eq('code',code).is('guest',null).select().single();
- if(error||!data)return setMsg('roomMsg','Could not join that room.',1);
- enter(data);
+ if(error||!data){
+  if(is3(r)){r=await fetchRoom(code);if(r&&r.guest&&!r.third)return joinThird(r)} /* someone took the second seat first */
+  return setMsg('roomMsg','Could not join that room.',1);
+ }
+ enter(await loadThird(data));
 };
+async function joinThird(r){
+ for(let i=0;i<4;i++){
+  const{error}=await sb.from('rooms').insert({code:newCode(),sport:r.sport,host:me.id,state:{link:r.code,at:Date.now()}}).select().single();
+  if(error)continue;
+  const now=await fetchRoom(r.code);
+  return now&&seatOf(now)?enter(now):setMsg('roomMsg','That room is already full.',1);
+ }
+ setMsg('roomMsg','Could not join that room.',1);
+}
 $('joinCode').onkeydown=e=>{if(e.key==='Enter')$('joinRoom').click()};
 $('leaveRoom').onclick=()=>leave(false);
 const READY=new Set(),PENDING={};
@@ -289,36 +314,46 @@ async function enter(r){
  room=r;setMsg('roomMsg','');$('roomNone').hidden=true;$('roomBox').hidden=false;
  try{localStorage.setItem('pss-room',r.code)}catch(e){}
  if(chan)sb.removeChannel(chan);
- chan=sb.channel('room-'+r.code).on('postgres_changes',{event:'UPDATE',schema:'public',table:'rooms',filter:`code=eq.${r.code}`},p=>gotRoom(p.new)).subscribe();
+ chan=sb.channel('room-'+r.code).on('postgres_changes',{event:'UPDATE',schema:'public',table:'rooms',filter:`code=eq.${r.code}`},p=>is3(p.new)?refresh():gotRoom(p.new)).subscribe();
  clearInterval(poll);poll=setInterval(refresh,5000);
  drawRoom();
 }
-async function refresh(){if(!room)return;const{data}=await sb.from('rooms').select('*').eq('code',room.code).maybeSingle();if(data)gotRoom(data)}
+async function refresh(){
+ if(!room)return;const r=await fetchRoom(room.code);if(!r)return;gotRoom(r);
+ /* the third player asked for another game: start it for them */
+ const seat=seatOf(r),t=r.third&&r.third.state;
+ if(room&&room.code===r.code&&(seat==='host'||seat==='guest')&&r.state.result&&t&&t.again===gameNo(r)+1){try{const now=await nextGame(r.code,gameNo(r),r.third.host);if(now)gotRoom(now)}catch(e){}}
+}
 const SPORTS=['nba','nfl','mlb','nhl','soc'];
 const endDraft=()=>{for(const s of SPORTS){delete PENDING[s];try{if($(s).getAttribute('src'))reply(s,{t:'h2hEnd'})}catch(e){}}};
 function gotRoom(r){
  if(!room||room.code!==r.code||gameNo(r)<gameNo(room))return; /* left the room, or an old copy arriving late */
+ if(is3(r)&&r.third===undefined)r.third=room.third;
  const next=gameNo(r)>gameNo(room);room=r;
  if(next){endDraft();if(me&&r.state.by!==me.id)nameOf(r.state.by).then(n=>toast(`${n||'Your friend'} wants to play again. Open the Online tab to draft.`))}
  drawRoom();
+ if(next&&seatOf(r)==='third'&&r.state.by===me.id&&!$('online').hidden)$('draftBtn').onclick(); /* the rematch I asked for has started */
+}
+/* move a finished room on to its next game; if a friend got there first, returns the game they started */
+async function nextGame(code,n,by){
+ const cur=await fetchRoom(code);if(!cur)throw 0;
+ if(gameNo(cur)!==n)return cur;
+ const st=cur.state;if(!st.result)throw 0;
+ const last={host_team:st.host_team,guest_team:st.guest_team,result:st.result};if(st.third_team)last.third_team=st.third_team;
+ const state={n:n+1,by,won:tally(st),last};if(st.size)state.size=st.size;
+ const{data}=await sb.from('rooms').update({state,updated_at:new Date().toISOString()}).eq('code',code).eq('updated_at',cur.updated_at).select().maybeSingle();
+ if(!data)return fetchRoom(code);
+ data.third=cur.third;return data;
 }
 $('againBtn').onclick=async()=>{
  if(!room||!me)return;const b=$('againBtn'),code=room.code,n=gameNo(room);b.disabled=true;setMsg('roomMsg','');
  try{
-  const{data:cur}=await sb.from('rooms').select('*').eq('code',code).maybeSingle();
-  if(!cur)throw 0;
-  let now=cur;
-  if(gameNo(cur)===n){
-   const st=cur.state;if(!st.result)throw 0;
-   const state={n:n+1,by:me.id,won:tally(st),last:{host_team:st.host_team,guest_team:st.guest_team,result:st.result}};
-   const{data}=await sb.from('rooms').update({state,updated_at:new Date().toISOString()}).eq('code',code).eq('updated_at',cur.updated_at).select().maybeSingle();
-   /* no row back means your friend tapped it first, so join the game they started */
-   now=data||(await sb.from('rooms').select('*').eq('code',code).maybeSingle()).data;
-  }
+  if(seatOf(room)==='third'){if(!await patchThird({again:n+1}))throw 0;return}
+  const now=await nextGame(code,n,me.id);
   if(!now||gameNo(now)<=n)throw 0;
   if(!room||room.code!==code)return;
   if(gameNo(room)<gameNo(now)){room=now;endDraft();drawRoom()}
-  if(!room.state[me.id===room.host?'host_team':'guest_team'])$('draftBtn').onclick();
+  if(!teamOf(room,seatOf(room)))$('draftBtn').onclick();
  }catch(e){setMsg('roomMsg','Could not start the next game. Try again.',1)}
  finally{b.disabled=false}
 };
@@ -329,14 +364,23 @@ function leave(silent){
  $('roomNone').hidden=false;$('roomBox').hidden=true;$('matchup').innerHTML=$('matchup')._h='';if(!silent)setMsg('roomMsg','You left the room.');
 }
 async function nameOf(id){if(!id)return null;if(names[id])return names[id];const{data}=await sb.from('profiles').select('username').eq('id',id).maybeSingle();return names[id]=data?data.username:'Player'}
-async function patchState(key,val){
+async function patchThird(val){
+ const r=room,t=r.third;
+ for(let i=0;i<4;i++){
+  const{data}=await sb.from('rooms').update({state:Object.assign({},t.state,val),updated_at:new Date().toISOString()}).eq('code',t.code).select().maybeSingle();
+  if(data){if(room&&room.code===r.code){room.third=data;await refresh()}return true}
+  await new Promise(f=>setTimeout(f,300));
+ }
+ setMsg('roomMsg','Could not save. Check your connection and try again.',1);return false;
+}
+async function patchState(val){
  const code=room.code,n=gameNo(room);
  for(let i=0;i<6;i++){
   const{data:cur}=await sb.from('rooms').select('*').eq('code',code).maybeSingle();
   if(cur){
    if(gameNo(cur)!==n||(cur.state&&cur.state.result))return gotRoom(cur);
    /* only save if nobody else saved since we looked, so two phones never overwrite each other */
-   const{data}=await sb.from('rooms').update({state:Object.assign({},cur.state,{[key]:val}),updated_at:new Date().toISOString()}).eq('code',code).eq('updated_at',cur.updated_at).select().maybeSingle();
+   const{data}=await sb.from('rooms').update({state:Object.assign({},cur.state,val),updated_at:new Date().toISOString()}).eq('code',code).eq('updated_at',cur.updated_at).select().maybeSingle();
    if(data)return gotRoom(data);
   }
   await new Promise(f=>setTimeout(f,150+Math.random()*250));
@@ -355,34 +399,62 @@ function playMatch(r){
  if(c){let a=0,b=0;const home=[1,1,0,0,1,0,1];let i=0;while(a<4&&b<4){const h=home[i++];const m=A.net-B.net+(h?c.hf:-c.hf)+nrm()*c.sd;const base=c.base+nrm()*c.bsd;let x=Math.max(0,Math.round(base+m/2)),y=Math.max(0,Math.round(base-m/2));if(x===y)m>0?x++:y++;if((x>y)!==(m>0))[x,y]=[y,x];x>y?a++:b++;games.push([x,y])}return{games,winner:a===4?'host':'guest',sum:`${Math.max(a,b)}–${Math.min(a,b)}`}}
  const m=A.net-B.net+nrm()*13;const base=23+nrm()*4;let x=Math.max(0,Math.round(base+m/2)),y=Math.max(0,Math.round(base-m/2));if(x===y)m>0?x+=3:y+=3;if((x>y)!==(m>0))[x,y]=[y,x];games.push([x,y]);return{games,winner:x>y?'host':'guest',sum:`${Math.max(x,y)}–${Math.min(x,y)}`}
 }
+/* 3 players: everyone plays everyone. Most wins takes it; if all three win once, total score margin decides. */
+const PAIRS=[['host','guest'],['host','third'],['guest','third']];
+function play3(r){
+ const T={host:teamOf(r,'host'),guest:teamOf(r,'guest'),third:teamOf(r,'third')},wins={host:0,guest:0,third:0},diff={host:0,guest:0,third:0};
+ const pairs=PAIRS.map(([a,b])=>{
+  const m=playMatch({code:r.code+a+b,sport:r.sport,state:{n:gameNo(r),host_team:T[a],guest_team:T[b]}}),winner=m.winner==='host'?a:b;
+  wins[winner]++;for(const[x,y]of m.games){diff[a]+=x-y;diff[b]+=y-x}
+  return{a,b,winner,sum:m.sum,games:m.games};
+ });
+ const order=['host','guest','third'].sort((a,b)=>wins[b]-wins[a]||diff[b]-diff[a]||T[b].net-T[a].net);
+ return{pairs,wins,diff,order,winner:order[0],tie:wins[order[0]]===1};
+}
 let doneKey='';
 async function drawRoom(){
- if(!room)return;const r=room,st=r.state||{};
+ if(!room)return;const r=room;let st=r.state||{};
  $('roomCode').textContent=r.code;$('roomSportLbl').textContent=({nba:'Basketball, best of 7',nfl:'Football, one game',mlb:'Baseball, best of 7',nhl:'Hockey, best of 7',soc:'Soccer, one match'}[r.sport]||r.sport)+'. Room code:';
- const[hn,gn]=await Promise.all([nameOf(r.host),nameOf(r.guest)]);
+ const three=is3(r),seats=three?['host','guest','third']:['host','guest'],ids={host:r.host,guest:r.guest,third:r.third&&r.third.host};
+ const nm={};await Promise.all(seats.map(async k=>{nm[k]=await nameOf(ids[k])}));const hn=nm.host,gn=nm.guest;
  if(room!==r)return; /* something newer arrived while we waited */
- const mine=me&&me.id===r.host?'host_team':'guest_team';
- const both=st.host_team&&st.guest_team,t=tally(st),played=t.host+t.guest;
+ const mine=seatOf(r),full=seats.every(k=>ids[k]),all=full&&seats.every(k=>teamOf(r,k));
+ if(all&&!st.result){
+  const val=three?{third_team:teamOf(r,'third'),result:play3(r)}:{result:playMatch(r)};
+  if(mine==='host'||mine==='guest'){await patchState(val);return}
+  st=Object.assign({},st,val); /* the third player's phone works out the same result and shows it right away */
+ }
+ const t=tally(st),played=t.host+t.guest+t.third;
+ $('roomSportLbl').textContent=$('roomSportLbl').textContent.replace('. Room code:',(three?', 3 players':'')+'. Room code:');
  let s;
- if(!r.guest)s=`Send this code to your friend. Waiting for them to join…`;
+ if(!full)s=!three?'Send this code to your friend. Waiting for them to join…':ids.guest?`${hn} and ${gn} are in. Send this code to one more friend…`:'Send this code to two friends. Waiting for them to join…';
  else{
-  s=`${hn} vs ${gn}. `+(played?`Game ${gameNo(r)}. `:'');
-  if(!both)s+=st[mine]?'Your team is locked in. Waiting for your opponent…':'Tap "Draft my team" to build your lineup.';
+  s=seats.map(k=>nm[k]).join(' vs ')+'. '+(played?`Game ${gameNo(r)}. `:'');
+  const wait=seats.filter(k=>k!==mine&&!teamOf(r,k)).map(k=>nm[k]);
+  if(!all)s+=!teamOf(r,mine)?'Tap "Draft my team" to build your lineup.':three?`Your team is locked in. Waiting for ${wait.join(' and ')}…`:'Your team is locked in. Waiting for your opponent…';
   else s+='Final.';
-  if(played)s+=` Games won: ${hn} ${t.host}, ${gn} ${t.guest}.`;
+  if(played)s+=` Games won: ${seats.map(k=>`${nm[k]} ${t[k]}`).join(', ')}.`;
+  if(mine==='third'&&st.result&&r.third.state.again===gameNo(r)+1)s+=` Starting the next game as soon as ${hn} or ${gn} has the game open…`;
  }
  $('roomStatus').textContent=s;
- $('draftBtn').hidden=!r.guest||!!st[mine];$('againBtn').hidden=!st.result;
- if(both&&!st.result){if(me&&(me.id===r.host||me.id===r.guest))await patchState('result',playMatch(r));return}
+ $('draftBtn').hidden=!full||!mine||!!teamOf(r,mine);$('againBtn').hidden=!st.result;
  /* between games, keep showing the last one so nobody misses the result */
  const g=st.result?st:st.last;
- const html=g?(st.result?'':'<p class="msg" style="margin:12px 0 0">Last game</p>')+matchHtml(r,g,hn,gn):'';
+ const html=g?(st.result?'':'<p class="msg" style="margin:12px 0 0">Last game</p>')+(g.result.pairs?matchHtml3(r,g,nm,mine):matchHtml(r,g,hn,gn)):'';
  if($('matchup')._h!==html){$('matchup')._h=html;$('matchup').innerHTML=html}
- const key=r.code+gameNo(r);if(st.result&&doneKey!==key){doneKey=key;endDraft();loadH2H()}
+ const key=r.code+gameNo(r);if(r.state.result&&doneKey!==key){doneKey=key;endDraft();loadH2H()}
+}
+const sideHtml=(r,t,n,w)=>`<div class="side${w?' win':''}"><b>${esc(n)}${w?' wins':''}</b><small>${r.sport==='nba'?'Starting five':'Roster'}</small><ul>${t.roster.map(p=>`<li>${esc(p.slot)} ${esc(p.name)} <span style="color:var(--mute)">${esc(p.team)} ${esc(p.dec)}</span></li>`).join('')}</ul></div>`;
+function matchHtml3(r,st,nm,mine){
+ const res=st.result,sg=n=>(n>0?'+':'')+n;
+ return `<div class="big">${res.winner===mine?'You win':esc(nm[res.winner])+' wins'}</div>${res.tie?'<p class="msg">Everyone won one, so total score margin decided it.</p>':''}
+ <table><thead><tr><th>#</th><th>Player</th><th class="r">Record</th><th class="r">Margin</th></tr></thead><tbody>${res.order.map((k,i)=>`<tr${k===mine?' style="color:#c9b8ff;font-weight:800"':''}><td>${i+1}</td><td>${esc(nm[k])}</td><td class="r">${res.wins[k]}–${2-res.wins[k]}</td><td class="r">${sg(res.diff[k])}</td></tr>`).join('')}</tbody></table>
+ ${res.pairs.map(p=>{const w=p.winner,l=w===p.a?p.b:p.a;return `<p style="margin:12px 0 0;font-weight:800">${esc(nm[w])} beat ${esc(nm[l])} ${esc(p.sum)}</p>${p.games.length>1?`<div class="games" style="margin-top:6px">${p.games.map((g,i)=>`<span>G${i+1} ${w===p.a?g[0]:g[1]}–${w===p.a?g[1]:g[0]}</span>`).join('')}</div>`:''}`}).join('')}
+ <div class="vs" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${res.order.map(k=>sideHtml(r,st[k+'_team'],nm[k],k===res.winner)).join('')}</div>`;
 }
 function matchHtml(r,st,hn,gn){
  const res=st.result;
- const side=(t,n,w)=>`<div class="side${w?' win':''}"><b>${esc(n)}${w?' wins':''}</b><small>${r.sport==='nba'?'Starting five':'Roster'}</small><ul>${t.roster.map(p=>`<li>${esc(p.slot)} ${esc(p.name)} <span style="color:var(--mute)">${esc(p.team)} ${esc(p.dec)}</span></li>`).join('')}</ul></div>`;
+ const side=(t,n,w)=>sideHtml(r,t,n,w);
  const youWon=me&&((res.winner==='host'&&me.id===r.host)||(res.winner==='guest'&&me.id===r.guest));
  return `<div class="big">${youWon?'You win':'You lose'} ${esc(res.sum)}</div><div class="games">${res.games.map((g,i)=>`<span class="${(g[0]>g[1])===(me&&me.id===r.host)?'w':'l'}">${r.sport!=='nfl'?'G'+(i+1)+' ':''}${esc(hn)} ${g[0]}–${g[1]}</span>`).join('')}</div><div class="vs">${side(st.host_team,hn,res.winner==='host')}${side(st.guest_team,gn,res.winner==='guest')}</div>`;
 }
@@ -392,7 +464,7 @@ function matchHtml(r,st,hn,gn){
  if(PAID&&sb){let n=0;const iv=setInterval(async()=>{n++;await loadMe();if(me&&me.pro){clearInterval(iv);toast('Pro unlocked on your account. Enjoy!')}else if(n>=20){clearInterval(iv);toast(me?'Still waiting on the payment. Reopen the app in a minute.':'Sign in on the Online tab to finish unlocking Pro.')}},3000)}
  if(sb){sb.auth.onAuthStateChange((ev)=>{if(ev==='SIGNED_OUT'){me=null;drawAcct()}});
   let code=null;try{code=localStorage.getItem('pss-room')}catch(e){}
-  if(code&&me){const{data}=await sb.from('rooms').select('*').eq('code',code).maybeSingle();if(data&&(data.host===me.id||data.guest===me.id))enter(data)}}
+  if(code&&me){const r=await fetchRoom(code);if(seatOf(r))enter(r)}}
 })();
 
 let start='nba';try{start=localStorage.getItem('pss-game')||'nba'}catch(e){}
