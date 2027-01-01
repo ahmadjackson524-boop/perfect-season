@@ -21,7 +21,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </style>
 <script src="ads.js" defer></script>
 <script src="smart.js?v=3"></script>
-<script src="play.js?v=1"></script>
+<script src="play.js?v=2"></script>
 </head>
 <body>
 <style>
@@ -309,9 +309,10 @@ const _f=finish;finish=function(){_f();try{SM.report(SEA,SLOTS,s=>SEA.L[s],typeo
 {const H=PLAY.attach({sport:SPORT,SLOTS,COL,DB,SMO,fits,LBL:typeof LBL==='object'?LBL:{},
  get S(){return S},get SEA(){return SEA},set SEA(v){SEA=v},get speed(){return speed},L:()=>SEA.L,record:()=>`${SEA.w}–${SEA.l}`,
  step:()=>step(),finish:()=>finish(),simulate:()=>simulate(),setTimer(t){timer=t},clearTimer(){clearTimeout(timer)},
+ bracket(){const s=SEA,q=[...s.league].sort((a,b)=>b.net-a.net),bye=CFG.bye&&s.rank<=2,hp=s.rank<=4?[1,1,0,0,1,0,1]:[0,0,1,1,0,1,0];return{bye:bye?[CFG.rounds[0][0],'Top-two seed']:null,rounds:CFG.rounds.slice(bye?1:0).map(([r,len,i])=>({r,o:q[i],len,hp})),boost:CFG.poBoost,home:[CFG.home,-CFG.home],sd:CFG.sd,noise:rn,champ:CFG.champ,lose:'Season over'}},
  redraw(){drawLineup()},cancel(){S.sel=null;S.mov=null;note('');drawPlayers();drawLineup()},
  put(p,s){S.mov=null;S.sel=p;place(s)},move(a,b){S.sel=null;S.mov=a;moveTap(b);if(S.mov){S.mov=null;drawLineup()}}});
-run=H.run;const _l=drawLineup;drawLineup=function(){_l();H.afterDraw()};const _p=drawPlayers;drawPlayers=function(){_p();H.afterDraw()}}
+run=H.run;$('poBtn').onclick=()=>H.playoffs();const _l=drawLineup;drawLineup=function(){_l();H.afterDraw()};const _p=drawPlayers;drawPlayers=function(){_p();H.afterDraw()}}
 reset();
 up({t:'ready'});
 }

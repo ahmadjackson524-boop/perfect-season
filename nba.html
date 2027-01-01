@@ -22,7 +22,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </style>
 <script src="ads.js" defer></script>
 <script src="smart.js?v=3"></script>
-<script src="play.js?v=1"></script>
+<script src="play.js?v=2"></script>
 </head>
 <body>
 <style>
@@ -370,9 +370,10 @@ const _f=finish;finish=function(){_f();try{SM.report(SEA,SLOTS,s=>SEA.ps[SLOTS.i
 {const H=PLAY.attach({sport:SPORT,SLOTS,COL,DB,SMO,fits,LBL:typeof LBL==='object'?LBL:{},
  get S(){return S},get SEA(){return SEA},set SEA(v){SEA=v},get speed(){return speed},L:()=>Object.fromEntries(SLOTS.map((s,i)=>[s,SEA.ps[i]])),record:()=>`${SEA.w}–${SEA.l}`,
  step:()=>step(),finish:()=>finish(),simulate:()=>simulate(),setTimer(t){timer=t},clearTimer(){clearTimeout(timer)},
+ bracket(){const s=SEA,q=[...s.league].sort((a,b)=>b.net-a.net),hp=s.rank<=2?[1,1,0,0,1,0,1]:[0,0,1,1,0,1,0];return{rounds:[['First round',7],['Conference semis',3],['Conference finals',1],['NBA Finals',0]].map(([r,i])=>({r,o:q[i],len:7,hp})),boost:1.5,home:[2,-2],sd:10.5,noise:rn,champ:'Champions',lose:'Season over'}},
  redraw(){drawLineup()},cancel(){S.sel=null;S.mov=null;note('');drawPlayers();drawLineup()},
  put(p,s){S.mov=null;S.sel=p;place(s)},move(a,b){S.sel=null;S.mov=a;moveTap(b);if(S.mov){S.mov=null;drawLineup()}}});
-run=H.run;const _l=drawLineup;drawLineup=function(){_l();H.afterDraw()};const _p=drawPlayers;drawPlayers=function(){_p();H.afterDraw()}}
+run=H.run;$('poBtn').onclick=()=>H.playoffs();const _l=drawLineup;drawLineup=function(){_l();H.afterDraw()};const _p=drawPlayers;drawPlayers=function(){_p();H.afterDraw()}}
 reset();
 up({t:'ready'});
 }

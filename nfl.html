@@ -21,7 +21,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </style>
 <script src="ads.js" defer></script>
 <script src="smart.js?v=3"></script>
-<script src="play.js?v=1"></script>
+<script src="play.js?v=2"></script>
 </head>
 <body>
 <style>
@@ -348,9 +348,10 @@ const _f=finish;finish=function(){_f();try{SM.report(SEA,SLOTS,s=>SEA.L[s],typeo
 {const H=PLAY.attach({sport:SPORT,SLOTS,COL,DB,SMO,fits,LBL:typeof LBL==='object'?LBL:{},
  get S(){return S},get SEA(){return SEA},set SEA(v){SEA=v},get speed(){return speed},L:()=>SEA.L,record:()=>`${SEA.w}–${SEA.l}`,
  step:()=>step(),finish:()=>finish(),simulate:()=>simulate(),setTimer(t){timer=t},clearTimer(){clearTimeout(timer)},
+ bracket(){const s=SEA,q=[...s.league].sort((a,b)=>b.net-a.net),bye=s.rank===1;return{bye:bye?['Wild Card','Top seed']:null,rounds:[['Wild Card',6],['Divisional',2],['Conference Championship',1],['Super Bowl',0]].slice(bye?1:0).map(([r,i])=>({r,o:q[i],len:1,hp:[r!=='Super Bowl'&&s.rank<=4]})),boost:1,home:[2,0],sd:12,noise:rn,champ:s.w===17?'Perfect season. Super Bowl champions.':'Super Bowl champions',lose:'Season over'}},
  redraw(){drawLineup()},cancel(){S.sel=null;S.mov=null;note('');drawPlayers();drawLineup()},
  put(p,s){S.mov=null;S.sel=p;place(s)},move(a,b){S.sel=null;S.mov=a;moveTap(b);if(S.mov){S.mov=null;drawLineup()}}});
-run=H.run;const _l=drawLineup;drawLineup=function(){_l();H.afterDraw()};const _p=drawPlayers;drawPlayers=function(){_p();H.afterDraw()}}
+run=H.run;$('poBtn').onclick=()=>H.playoffs();const _l=drawLineup;drawLineup=function(){_l();H.afterDraw()};const _p=drawPlayers;drawPlayers=function(){_p();H.afterDraw()}}
 reset();
 up({t:'ready'});
 }
