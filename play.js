@@ -76,6 +76,9 @@ dialog.pm::backdrop{background:rgba(0,0,0,.72)}
 .zone{cursor:pointer}.zone:focus-visible{outline:3px solid #fff}
 .zone rect,.zone ellipse{fill:rgba(255,255,255,.14);stroke:#fff;stroke-width:1.6;stroke-dasharray:5 4}
 .zone:hover rect,.zone:hover ellipse{fill:rgba(255,255,255,.34)}
+.pocard{background:var(--panel);border:2px solid var(--pa);border-radius:16px;padding:16px;display:grid;gap:8px}
+.pocard .lab{font-size:14px;font-weight:800;color:var(--mute)}.pocard .out{font-weight:800}.pocard .out:empty{display:none}.pocard .out.good{color:var(--w)}.pocard .out.bad{color:var(--l)}
+.popips{display:flex;gap:5px;flex-wrap:wrap}.popips span{font-size:14px;font-weight:800;padding:4px 9px;border-radius:8px;background:var(--line)}.popips .w{background:var(--w);color:#fff}.popips .l{background:var(--l);color:#fff}
 .lock .zone{pointer-events:none;opacity:.3}`;
 {const s=document.createElement('style');s.textContent=css;(document.head||document.documentElement).append(s)}
 
@@ -190,9 +193,9 @@ function jiggle(f,side){const k=C.sport;
 async function watch(g,us,them,upto=1){
  const w=W={skip:false,home:g.home};const ev=events(us,them).map(e=>({...e,t:e.t*upto})),box=$('live');const fresh=box.hidden;box.hidden=false;let u=0,t=0;
  const unit=C.unit==='week'?'Week':C.unit==='match'?'Match':'Game',n=C.SEA.shown+1;
- box.innerHTML=`<div id="lsb"></div>${liveScene()}<div class="lfeed"><span id="lfeed" role="status">${unit} ${n} ${g.home?'vs':'at'} ${esc(g.opp)}</span><button id="lnext">Skip this one</button></div>`;
+ box.innerHTML=`<div id="lsb"></div>${liveScene()}<div class="lfeed"><span id="lfeed" role="status">${g.tag?esc(g.tag):`${unit} ${n}`} ${g.home?'vs':'at'} ${esc(g.opp)}</span><button id="lnext">Skip this one</button></div>`;
  $('lnext').onclick=()=>{w.skip=true;if(w.wake)w.wake()};
- if(fresh&&box.getBoundingClientRect().top>innerHeight*.35)$('speed').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
+ if(g.tag)box.scrollIntoView({behavior:calm?'auto':'smooth',block:'center'});else if(fresh&&box.getBoundingClientRect().top>innerHeight*.35)$('speed').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});
  const draw=f=>{$('lsb').innerHTML=board('Your team',g.opp,u,t,f>=1?'Final':clockAt(Math.min(f,.995)))};draw(0);
  const N=16;let i=0;
  for(let k=1;k<=N&&!w.skip;k++){const f=k/N*upto;let side='';while(i<ev.length&&ev[i].t<=f){const e=ev[i++];side=e.side;if(e.side==='u'){u+=e.pts;if(e.pts)$('lfeed').textContent=scorer(e.pts)}else{t+=e.pts;if(e.pts&&C.sport!=='nba')$('lfeed').textContent=`${g.opp} ${C.sport==='nfl'?(e.pts>3?'scores a touchdown':'adds points'):'scores'}`}}
@@ -328,17 +331,34 @@ const L_g=st=>st.L.G||st.L.GK;
 M.nhl=goalie({title:'Last minutes',gk:'goalie',down:[0,1,1],clock:[85,115],clk:st=>`3rd ${mmss(st.clock)}`,shoot:['C','LW','RW','D'],pass:'Pass it around',all:'Pull the goalie',allOn:'Your net is empty',allT:'Your goalie races to the bench. Six attackers on the ice.',passT:[10,16],shotT:[16,26],hi:.24,mid:.11,reply:.0011,draw:false,bg:'#9fc4e0',floor:'#eef5fb',post:'#d4202f',kit:'#8c1d2b'});
 M.soc=goalie({title:'Final minutes',gk:'keeper',down:[0,0,1],clock:[7,10],clk:st=>{const m=94-Math.max(0,st.clock);return m>90?`90+${m-90}'`:`${m}'`},shoot:['ST','LW','RW','CM'],pass:'Work the ball around',all:'Send everyone forward',allOn:'Everyone is up front',allT:'Your defenders push up. It’s all or nothing.',passT:[1,1],shotT:[2,3],hi:.32,mid:.17,reply:.012,draw:true,bg:'#7fb7dd',floor:'#2e8b3d',post:'#ffffff',kit:'#e08a12'});
 
+/* ---- soccer: penalty shootout, you shoot and you save ---- */
+M.pens={title:'Penalty shootout',
+ init(st){st.us=0;st.them=0;st.ku=0;st.kt=0;st.who='ST';st.save=false;this.look(st)},
+ look(st){if(!st.save){st.look=pick(['left','right','low','tall']);return}st.side=pick(['left','right']);st.tell=R()<.72?st.side:st.side==='left'?'right':'left';st.look='tall'},
+ clk:st=>`Kick ${Math.max(st.ku,st.kt)+(st.ku===st.kt?1:0)}`,sub:()=>'',chipLab:'Who shoots',
+ sit:st=>st.save?'Your turn to save one. Tap where your keeper should dive.':'Tap the net where you want to shoot.',
+ read(st){return st.save?`The shooter keeps glancing at the ${st.tell} side of the net.`:M.soc.read({look:st.look})},
+ chips:st=>st.save?null:['ST','LW','RW','CM'],acts:()=>[],scene:st=>M.soc.scene(st),
+ act(st,k){const z=k.slice(2),xy={tl:[106,62],tr:[254,62],bl:[106,124],br:[254,124],mid:[180,126]},r={};
+  if(!st.save){const p=st.L[st.who],good={left:['tr','br'],right:['tl','bl'],low:['tl','tr'],tall:['bl','br','mid']}[st.look].includes(z);st.ku++;const hit=R()<cl((good?.88:.5)+.05*pw(p),.3,.96);if(hit)st.us++;
+   Object.assign(r,{t:hit?`${last(p.name)} scores!`:`${last(p.name)} is denied!`,c:hit?'good':'bad',x:xy[z][0],y:xy[z][1],dive:hit?[360-xy[z][0],xy[z][1]-10]:[xy[z][0],xy[z][1]-8]})}
+  else{st.kt++;const side=z==='mid'?'mid':/l/.test(z)?'left':'right',to=st.side==='left'?pick(['tl','bl']):pick(['tr','br']);const sv=side===st.side&&R()<cl(.55+.1*pw(st.L.GK),.4,.7),miss=!sv&&R()<.1;if(!sv&&!miss)st.them++;
+   Object.assign(r,{t:sv?`${last(st.L.GK.name)} SAVES it!`:miss?'They put it over the bar!':side===st.side?'Right way, but it squeezes in.':'They score.',c:sv||miss?'good':'bad',x:xy[to][0],y:miss?8:xy[to][1],dive:sv?[xy[to][0],xy[to][1]-8]:[xy[z][0],xy[z][1]-8]})}
+  const a=Math.max(0,5-st.ku),b=Math.max(0,5-st.kt);
+  if((st.ku<5||st.kt<5)?(st.us>st.them+b||st.them>st.us+a):(st.ku===st.kt&&st.us!==st.them)){st.end=1;r.t+=st.us>st.them?' You win the shootout!':` ${st.opp} wins the shootout.`}
+  st.save=!st.save;this.look(st);return r}};
+
 const healthy=()=>{const L={...C.L()},S=C.SEA,h=S&&S.INJ.per[S.shown]||[];h.forEach(s=>{if(L[s])L[s]={...L[s],name:'Backup',imp:Math.min(L[s].imp,C.SMO.rep)}});return L};
 const newState=(g,net,sd)=>({L:healthy(),opp:g.opp,home:g.home,cred:[],edge:cl((net-g.o.net)/sd,-1,1)});
 function dlg(){let d=$('pmDlg');if(!d){d=document.createElement('dialog');d.className='pm';d.id='pmDlg';document.body.append(d)}return d}
 /* returns the final state, or null when the player lets it play out */
-function moment(g){return new Promise(done=>{const m=M[C.sport],st=newState(g,C.SEA.net,C.sd);m.init(st,g);const d=dlg();let out={t:''},lock=false;
+function moment(g,kind){return new Promise(done=>{const m=M[kind||C.sport],st=newState(g,C.SEA.net,C.sd);m.init(st,g);if(g.min){const k=Math.max(0,g.min[0]-st.us,g.min[1]-st.them);st.us+=k;st.them+=k}const d=dlg();let out={t:''},lock=false;
  const close=v=>{d.close();d.oncancel=null;done(v)};
  d.oncancel=e=>{e.preventDefault()};
  const draw=()=>{const ch=!st.end&&m.chips(st),ac=st.end?[]:m.acts(st),fin=st.end;
-  d.innerHTML=`<div class="hd" tabindex="-1" autofocus style="outline:0"><span class="big">${m.title}</span><span>${C.unitName} ${g.num}</span></div>${board('Your team',g.opp,st.us,st.them,fin?(C.sport==='soc'?'Full time':'Final'):m.clk(st))}<div id="mscene">${m.scene(st)}</div><div class="bd">
+  d.innerHTML=`<div class="hd" tabindex="-1" autofocus style="outline:0"><span class="big">${m.title}</span><span>${esc(g.tag||`${C.unitName} ${g.num}`)}</span></div>${board('Your team',g.opp,st.us,st.them,fin?(C.sport==='soc'?'Full time':'Final'):m.clk(st)+(g.note?` · ${g.note}`:''))}<div id="mscene">${m.scene(st)}</div><div class="bd">
 <div class="out ${out.c||''}" role="status">${esc(out.t||'The game is on the line. What’s the call?')}</div>
-${fin?`<div class="big" style="font-size:44px">${st.us>st.them?'You won it':st.us<st.them?'Tough loss':'A draw'}</div><div class="acts" style="grid-template-columns:1fr"><button data-a="done">Back to the season</button></div>`:`<div><div class="sit">${esc(m.sit(st))}</div>${m.sub(st)?`<div class="lab" style="margin:2px 0 0">${esc(m.sub(st))}</div>`:''}</div><div class="read">${esc(m.read(st))}</div>
+${fin?`<div class="big" style="font-size:44px">${st.us>st.them?'You won it':st.us<st.them?'Tough loss':g.note?'All level. Penalties!':'A draw'}</div><div class="acts" style="grid-template-columns:1fr"><button data-a="done">${g.tag?'Continue':'Back to the season'}</button></div>`:`<div><div class="sit">${esc(m.sit(st))}</div>${m.sub(st)?`<div class="lab" style="margin:2px 0 0">${esc(m.sub(st))}</div>`:''}</div><div class="read">${esc(m.read(st))}</div>
 ${ch?`<div><div class="lab">${m.chipLab}</div><div class="chips" role="group" aria-label="${m.chipLab}">${ch.map(s=>`<button data-w="${s}" class="${st.who===s?'on':''}" aria-pressed="${st.who===s}">${LABEL(C,s)} ${esc(last(st.L[s].name))}</button>`).join('')}</div></div>`:''}
 <div class="acts">${ac.map(([k,l,s,alt])=>`<button data-a="${k}" class="${alt?'alt':''}">${esc(l)}${s?`<small>${esc(s)}</small>`:''}</button>`).join('')}</div><button class="quit" data-a="quit">Let it play out without me</button>`}</div>`};
  const go=async k=>{if(lock)return;if(k==='done')return close(st);if(k==='quit')return close(null);
@@ -406,7 +426,7 @@ let cur=null,busy=false,mom=new Set(),breaks=[],T=0;
 const on=k=>pref(k)!=='off';
 function choose(from){const G=C.SEA.games,N=G.length,n=C.moments,done=[...mom].filter(i=>i<from);mom=new Set(done);
  for(let s=0;s<n;s++){const a=Math.floor(s*N/n),b=Math.floor((s+1)*N/n);if(done.some(i=>i>=a&&i<b)||b<=from)continue;const c=[];for(let i=Math.max(a,from,1);i<b;i++)if(Math.abs(G[i].us-G[i].them)<=C.close)c.push(i);if(c.length)mom.add(pick(c))}}
-function begin(){cur=C.SEA;document.body.classList.add('inSeason');busy=false;clearTimeout(T);plan={p:'bal',w:'nor'};mom=new Set();choose(0);const N=cur.games.length;breaks=[.25,.5,.75].map(f=>Math.round(N*f));$('live').hidden=true}
+function begin(){cur=C.SEA;poTok++;$('grid').before($('live'));document.body.classList.add('inSeason');busy=false;clearTimeout(T);plan={p:'bal',w:'nor'};mom=new Set();choose(0);const N=cur.games.length;breaks=[.25,.5,.75].map(f=>Math.round(N*f));$('live').hidden=true}
 async function run(){clearTimeout(T);C.clearTimer();const S=C.SEA;if(!S)return;if(S!==cur)begin();if(busy){if(W){W.skip=true;if(W.wake)W.wake()}return}
  const N=S.games.length,k=S.shown,sp=C.speed;
  if(k>=N){C.finish();return}
@@ -423,7 +443,7 @@ async function run(){clearTimeout(T);C.clearTimer();const S=C.SEA;if(!S)return;i
  if(sp<0){busy=true;await watch(g,g.us,g.them);busy=false;if(C.SEA!==S||$('season').style.display==='none')return;C.step();next(C.speed<0?900:0);return}
  $('live').hidden=true;C.step();next(sp)}
 function setupSeason(){
- $('againBtn').addEventListener('click',()=>document.body.classList.remove('inSeason'));addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.t==='h2h')document.body.classList.remove('inSeason')});
+ $('againBtn').addEventListener('click',()=>{poTok++;if(W){W.skip=true;if(W.wake)W.wake()}});$('againBtn').addEventListener('click',()=>document.body.classList.remove('inSeason'));addEventListener('message',e=>{if(e.origin===location.origin&&e.data&&e.data.t==='h2h')document.body.classList.remove('inSeason')});
  const sp=$('speed'),w=document.createElement('button');w.dataset.s='-1';w.textContent='Watch live';sp.prepend(w);
  const row=document.createElement('div');row.className='pctl';row.innerHTML='<button id="bigT"></button><button id="brkT"></button><button id="coachBtn">Coach now</button>';sp.after(row);
  const draw=()=>{for(const[id,k,l]of[['bigT','big','Big moments'],['brkT','coach','Breaks']]){const v=on(k);$(id).textContent=`${l}: ${v?'on':'off'}`;$(id).classList.toggle('on',v);$(id).setAttribute('aria-pressed',v)}};draw();
@@ -431,11 +451,49 @@ function setupSeason(){
  $('coachBtn').onclick=async()=>{const S=C.SEA;if(!S||S.shown>=S.games.length)return;if(busy){if(W){W.skip=true;if(W.wake)W.wake();setTimeout(()=>$('coachBtn').click(),80)}return}clearTimeout(T);C.clearTimer();busy=true;await coach(false);busy=false;run()};
  const live=document.createElement('div');live.id='live';live.hidden=true;$('grid').before(live);
 }
+/* ================= playoffs, one game at a time ================= */
+let poTok=0;
+async function playoffs(){const B=C.bracket(),S=C.SEA,tok=++poTok,sp=C.sport,soc=sp==='soc',box=$('po'),ok=()=>tok===poTok&&C.SEA===S;
+ const out=[];let ri_=0,g=null,plan='bal',auto=0,msg='',mc='',champ=true;$('poBtn').disabled=true;box.before($('live'));$('live').hidden=true;
+ const late={nba:10,nfl:14,mlb:3,nhl:2,soc:2}[sp];
+ const score=(rd,home)=>{const pl=PLANS[plan],MD={net:0,sd:pl[3],base:pl[4]*C.baseStep};if(B.match)return B.match(rd.o,home,MD);
+  const m=S.net-(rd.o.net+B.boost)+(home?B.home[0]:B.home[1])+B.noise()*B.sd*pl[3],b={nba:106,nfl:24,mlb:4.4,nhl:2.9}[sp]+MD.base+(R()-.5)*{nba:16,nfl:10,mlb:2.4,nhl:1.4}[sp];
+  let u=Math.max(0,Math.round(b+m/2)),t=Math.max(0,Math.round(b-m/2));if(u===t||(u>t)!==(m>0)){const e=sp==='nfl'?3:sp==='nba'?ri(2,5):1,x=Math.max(u,t);m>0?(u=x+e,t=x):(t=x+e,u=x)}return[u,t]};
+ const start=()=>{const rd=B.rounds[ri_];g={rd,a:0,b:0,res:[]}};
+ const row=x=>`<div class="ser ${x.won?'win':'loss'}"><span>${esc(x.r)}<br><small style="color:var(--mute)">vs ${esc(x.opp)}${x.extra?esc(x.extra):''}</small></span><b>${x.lab}</b></div>`;
+ const head=()=>(B.bye?`<div class="ser win"><span>${esc(B.bye[0])}<br><small style="color:var(--mute)">${esc(B.bye[1])}</small></span><b>Bye</b></div>`:'')+out.map(row).join('');
+ const name=()=>{const n=g.res.length+1,l=g.rd.len;return soc?(l===1?'the final':`leg ${n}`):l===1?'the game':`game ${n}`};
+ const finish=()=>{S.po={out,champ,bye:!!B.bye};$('live').hidden=true;box.innerHTML=head()+`<div class="verdict big" style="margin-top:8px" tabindex="-1" id="poEnd">${esc(champ?B.champ:B.lose)}</div>`;$('poEnd').scrollIntoView({behavior:calm?'auto':'smooth',block:'center'})};
+ const draw=()=>{const rd=g.rd,ser=rd.len>1,lead=soc?`${g.a}–${g.b} on aggregate`:g.a===g.b?`Series tied ${g.a}–${g.b}`:g.a>g.b?`You lead ${g.a}–${g.b}`:`You trail ${g.a}–${g.b}`;
+  box.innerHTML=head()+`<div class="pocard"><div class="lab">${ri_===B.rounds.length-1?'Play for the title':`Round ${ri_+1} of ${B.rounds.length}`}</div><div class="big" style="font-size:34px">${esc(rd.r)}</div><div style="font-weight:800">vs ${esc(rd.o.n)}${ser?` · ${soc?'two legs':`best of ${rd.len}`}`:''}</div>
+${ser&&g.res.length?`<div style="font-weight:600">${lead}</div><div class="popips">${g.res.map(([u,t],i)=>`<span class="${u>t?'w':u<t?'l':''}">${soc?'Leg':'G'}${soc?' ':''}${i+1} ${u}–${t}</span>`).join('')}</div>`:''}
+<div class="out ${mc}" role="status">${esc(msg)}</div><div class="lab">Game plan</div><div class="chips" role="group" aria-label="Game plan">${Object.entries(PLANS).map(([k,p])=>`<button data-pl="${k}" class="${plan===k?'on':''}" aria-pressed="${plan===k}">${p[0]}</button>`).join('')}</div>
+<div class="acts"><button data-go="play">Play ${name()}</button><button data-go="watch">Watch it live</button>${ser?'<button class="alt" data-go="round">Skip this round</button>':''}<button class="alt" data-go="all">Skip to the end</button></div></div>`};
+ const one=async mode=>{const rd=g.rd,n=g.res.length,need=Math.ceil(rd.len/2),home=!!rd.hp[n];let[u,t]=score(rd,home);const fin=ri_===B.rounds.length-1;
+  const tag=rd.len===1?rd.r:`${rd.r}, ${soc?'leg':'game'} ${n+1}`,G={opp:rd.o.n,home,us:u,them:t,o:{net:rd.o.net+B.boost},tag};
+  const clinch=rd.len===1||(soc?n===1:g.a===need-1||g.b===need-1),lim=fin&&clinch?late:C.close;
+  const A=g.a+u,Bb=g.b+t,hot=mode&&on('big')&&(soc?clinch&&Math.abs(rd.len===2?A-Bb:u-t)<=lim:Math.abs(u-t)<=lim);
+  if(mode==='watch')await watch(G,hot?Math.max(0,Math.min(u,t)):u,hot?Math.min(u,t):t,hot?.93:1);if(!ok())return;
+  if(hot){if(soc&&rd.len===2){G.us=A;G.them=Bb;G.min=[g.a,g.b];G.note='aggregate'}else if(soc)G.note='final';
+   const st=await moment(G);if(!ok())return;if(st){u=st.us-(G.min?g.a:0);t=st.them-(G.min?g.b:0)}}
+  g.res.push([u,t]);if(soc){g.a+=u;g.b+=t}else u>t?g.a++:g.b++;
+  const w=u>t;msg=rd.len===1?'':`${w?'Win':u<t?'Loss':'Draw'}, ${u}–${t}.`;mc=w?'good':u<t?'bad':'';
+  let won=null,txt='';if(soc){if(g.res.length===rd.len){if(g.a===g.b){let p=null;if(mode&&on('big'))p=await moment({opp:rd.o.n,home,us:0,them:0,o:G.o,tag:rd.r,num:''},'pens');if(!ok())return;
+     if(!p){const x=3+Math.floor(R()*3),y=R()<cl(.5+(S.net-rd.o.net)*.1,.2,.8)?x-1:x+1;p={us:x,them:y}}won=p.us>p.them;txt=` · ${won?'won':'lost'} ${Math.max(p.us,p.them)}–${Math.min(p.us,p.them)} on penalties`}else won=g.a>g.b}}
+  else if(g.a===need||g.b===need)won=g.a>g.b;
+  if(won!==null){const sc=rd.len===1?g.res[0].join('–'):`${g.a}–${g.b}`;out.push({r:rd.r,round:rd.r,opp:rd.o.n,a:rd.len===1&&!soc?u:g.a,b:rd.len===1&&!soc?t:g.b,won,extra:soc&&rd.len===2?` (${g.res.map(x=>x.join('–')).join(', ')})${txt}`:txt,lab:`${won?'Won':'Lost'} ${sc}${soc&&rd.len===2?' agg.':''}`});
+   msg=won?`You beat ${rd.o.n}! On to the next round.`:'';mc='good';ri_++;if(!won){champ=false;g=null}else if(ri_>=B.rounds.length)g=null;else start();return true}
+  return false};
+ box.onclick=async e=>{const b=e.target.closest('button');if(!b||b.disabled||!ok()||!g)return;if(b.dataset.pl){plan=b.dataset.pl;draw();const f=box.querySelector(`[data-pl="${plan}"]`);if(f)f.focus({preventScroll:true});return}
+  const go=b.dataset.go;if(!go)return;box.querySelectorAll('button').forEach(x=>x.disabled=true);
+  if(go==='all'){while(g)await one(null)}else if(go==='round'){while(g&&!(await one(null)));}else await one(go);
+  if(!ok())return;if(go!=='watch')$('live').hidden=true;if(!g)finish();else{draw();const f=box.querySelector('[data-go=play]');f.focus({preventScroll:true});f.closest('.pocard').scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'})}};
+ start();draw();box.scrollIntoView({behavior:calm?'auto':'smooth',block:'nearest'})}
 const BASE={nba:{sd:11,baseStep:4,close:4,moments:5},nfl:{sd:13,baseStep:3,close:8,moments:4},mlb:{sd:3.2,baseStep:.5,close:1,moments:5},nhl:{sd:2.2,baseStep:.4,close:1,moments:5},soc:{sd:.55,baseStep:.2,close:1,moments:5}};
 const P={keep:null,mod:()=>P.keep?P.keep.mod:{net:0,sd:1,base:0},snap:clone,wheel,
  attach(ctx){C=ctx;Object.assign(C,BASE[C.sport]);C.unit=C.sport==='soc'?'match':C.sport==='nfl'?'week':'game';C.unitName={match:'Match',week:'Week',game:'Game'}[C.unit];
   const s=getComputedStyle(document.documentElement);document.documentElement.style.setProperty('--pf',getComputedStyle($('rT')).fontFamily);document.documentElement.style.setProperty('--pa',(s.getPropertyValue('--py')||s.getPropertyValue('--or')).trim());
-  setupDraft();setupSeason();return{run,afterDraw}},
+  setupDraft();setupSeason();return{run,afterDraw,playoffs}},
  /* for testing the balance without a screen */
  _sim(policy,net=null){const g={opp:'X',home:R()<.5,us:3,them:C.sport==='nba'?104:C.sport==='nfl'?20:3,o:{net:0}},m=M[C.sport],st=newState(g,net===null?C.sd*.5:net,C.sd);m.init(st,g);let n=0;while(!st.end&&n++<80)m.act(st,policy(st,m.acts(st).map(a=>a[0]),m.chips(st)));return{d:st.us-st.them,n,us:st.us,them:st.them}}};
 return P})();
