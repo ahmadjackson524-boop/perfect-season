@@ -20,7 +20,7 @@ function injuries(slots,N,c){const out={},missed={},per=[],ev=[];slots.forEach(s
  return{per,ev,missed}}
 function hurt(p,rep){const q=Object.assign({},p,{imp:Math.min(p.imp,rep)});for(const k of['pts','reb','ast','stl','blk'])if(typeof q[k]==='number')q[k]*=.5;return q}
 /* team strength for game g, with injured players replaced by a backup */
-function netFn(L,inj,f,rep){const memo={};return g=>{const k=inj.per[g].join();if(!(k in memo)){const X={...L};inj.per[g].forEach(s=>X[s]=hurt(L[s],rep));memo[k]=f(X)}return memo[k]}}
+function netFn(L,inj,f,rep){const memo={};return g=>{const pl=(inj.rush&&inj.rush[g])||[];const k=inj.per[g].join()+'|'+pl.join();if(!(k in memo)){const X={...L};inj.per[g].forEach(s=>X[s]=hurt(L[s],rep));pl.forEach(s=>{if(!inj.per[g].includes(s))X[s]=Object.assign({},L[s],{imp:L[s].imp-6})});memo[k]=f(X)}return memo[k]}}
 /* live chemistry line under the lineup while drafting */
 function chem(lineup,slots,o,LBL){const el=document.getElementById('chem');if(!el)return;const l=links(lineup,slots);if(!l.n){el.textContent='Chemistry: draft teammates from the same squad for a boost. Players away from their main position play a bit worse.';return}
  const b=bonusOf(l,slots,o),pct=Math.round(b/(o.cap||2)*100);const off=slots.filter(s=>lineup[s]&&offPos(lineup[s],s,o)).map(s=>`${last(lineup[s].name)} at ${(LBL||{})[s]||s}`);
